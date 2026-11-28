@@ -12,7 +12,7 @@
 #fishOv .fo-bar{position:relative;width:64px;height:100%;border-radius:14px;background:linear-gradient(#0f2a40,#173d5c);border:2px solid #5d87a6;overflow:hidden}
 #fishOv .fo-zone{position:absolute;left:4px;right:4px;border-radius:10px;background:rgba(126,224,138,.35);border:2px solid #7ee08a}
 #fishOv .fo-zone.off{background:rgba(126,224,138,.15);border-color:rgba(126,224,138,.5)}
-#fishOv .fo-fish{position:absolute;left:50%;width:34px;height:22px;margin:-11px 0 0 -17px;font-size:24px;line-height:22px;text-align:center}
+#fishOv .fo-fish{position:absolute;left:50%;width:44px;height:30px;margin:-15px 0 0 -22px;font-size:24px;line-height:30px;text-align:center}#fishOv .fo-fish img{width:44px;height:44px;margin-top:-7px;object-fit:contain;transform:scaleX(-1)}#fishOv .fo-big{display:block;width:96px;height:96px;margin:4px auto 0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,210,110,.6))}
 #fishOv .fo-prog{position:relative;width:16px;height:100%;border-radius:8px;background:#120d18;border:1px solid #2e2540;overflow:hidden}
 #fishOv .fo-prog i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#f3d9a4,#e8b866)}
 #fishOv .fo-prog i.low{background:linear-gradient(#ff9a7a,#e06a4a)}
@@ -21,7 +21,7 @@
 #fishOv .fo-timer i{display:block;height:100%;background:#e8b866;width:100%}
 #fishOv .fo-x{background:transparent;color:#a89cb4;border:1px solid #2e2540;border-radius:10px;padding:8px 14px;font:500 14px Rubik,system-ui,sans-serif;cursor:pointer}
 #fishOv.done .fo-x{visibility:hidden}`;
-  let st = 'off', tok = '', fishD = 0.3, zoneH = 0.2, name = '', raf = 0, last = 0, hold = false, until = 0;
+  let fid = '', st = 'off', tok = '', fishD = 0.3, zoneH = 0.2, name = '', raf = 0, last = 0, hold = false, until = 0;
   let zy = 0, zv = 0, fy = 0.3, fv = 0, ft = 0.5, fn = 0, prog = 0.3;
   const ICON = { karas: '🐟', okun: '🐟', yorsh: '🐡', shuka: '🐟', som: '🐋', karp: '🐠', chest: '🎁' };
   const FILT = { okun: 'hue-rotate(60deg)', shuka: 'hue-rotate(100deg) saturate(1.5)', karp: 'drop-shadow(0 0 6px gold)' };
@@ -46,7 +46,7 @@
     const o = el(); st = 'bite'; tok = fs.tok; fishD = +fs.d || 0.3; zoneH = +fs.z || 0.2; name = fs.nm || 'Рыба'; until = Date.now() + Math.max(3, +fs.left || 20) * 1000;
     o.hidden = false; o.classList.remove('play', 'done'); document.body.classList.add('fishing');
     $('#foTitle').textContent = 'Клюёт!'; $('#foHint').textContent = 'Жми в любом месте, чтобы подсечь!'; $('#foArea').style.visibility = 'hidden';
-    const f = $('#foFish'); f.textContent = ICON[fs.f] || '🐟'; f.style.filter = FILT[fs.f] || '';
+    const f = $('#foFish'); fid = fs.f || ''; f.innerHTML = fid && fid !== 'chest' ? `<img src="img/fish/${fid}.png?v=1" alt="" onerror="this.replaceWith('🐟')">` : (ICON[fid] || '🐟'); f.style.filter = fid === 'karp' ? FILT.karp : ''; // 28.11: картинки рыб
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
   }
   function start() {
@@ -56,7 +56,7 @@
   }
   function finish(ok) {
     st = 'done'; hold = false; cancelAnimationFrame(raf); send(ok ? 'ок' : 'срыв');
-    $('#fishOv').classList.add('done'); $('#foTitle').textContent = ok ? 'Есть!' : 'Сорвалась…'; $('#foHint').textContent = ok ? `${name} на крючке — смотри улов в игре` : `${name} ушла подо лёд`;
+    $('#fishOv').classList.add('done'); $('#foTitle').textContent = ok ? 'Есть!' : 'Сорвалась…'; $('#foHint').textContent = ok ? `${name} на крючке — смотри улов в игре` : `${name} ушла подо лёд`; if (ok && fid && fid !== 'chest') $('#foHint').insertAdjacentHTML('afterbegin', `<img class="fo-big" src="img/fish/${fid}.png?v=1" alt="">`);
     setTimeout(close, 2200);
   }
   function tick(t) {
