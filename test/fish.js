@@ -4,23 +4,29 @@
   const $ = s => document.querySelector(s);
   const CSS = `#fishOv{position:fixed;inset:0;z-index:9999;background:rgba(10,8,18,.55);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #fishOv[hidden]{display:none}
-#fishOv .fo-card{width:min(320px,92vw);background:#1f1829;border:1px solid rgba(232,184,102,.35);border-radius:18px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:Rubik,system-ui,sans-serif;color:#efe6d8;position:relative;overflow:hidden}
-#fishOv .fo-title{font-size:22px;font-weight:600;color:#e8b866}
+#fishOv .fo-card,#wishOv .fo-card{width:min(320px,92vw);background:#1f1829;border:1px solid rgba(232,184,102,.35);border-radius:18px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:Rubik,system-ui,sans-serif;color:#efe6d8;position:relative;overflow:hidden}
+#fishOv .fo-title,#wishOv .fo-title{font-size:22px;font-weight:600;color:#e8b866}
 #fishOv:not(.play):not(.done) .fo-title{animation:foP .6s infinite}
 @keyframes foP{50%{transform:scale(1.12)}}
 #fishOv .fo-area{display:flex;gap:10px;height:min(340px,52vh)}
 #fishOv .fo-bar{position:relative;width:64px;height:100%;border-radius:14px;background:linear-gradient(#0f2a40,#173d5c);border:2px solid #5d87a6;overflow:hidden}
 #fishOv .fo-zone{position:absolute;left:4px;right:4px;border-radius:10px;background:rgba(126,224,138,.35);border:2px solid #7ee08a}
 #fishOv .fo-zone.off{background:rgba(126,224,138,.15);border-color:rgba(126,224,138,.5)}
-#fishOv .fo-fish{position:absolute;left:50%;width:44px;height:30px;margin:-15px 0 0 -22px;font-size:24px;line-height:30px;text-align:center}#fishOv .fo-fish img{width:44px;height:44px;margin-top:-7px;object-fit:contain;transform:scaleX(-1)}#fishOv .fo-big{display:block;width:96px;height:96px;margin:4px auto 0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,210,110,.6))}
+#fishOv .fo-fish{position:absolute;left:50%;width:44px;height:30px;margin:-15px 0 0 -22px;font-size:24px;line-height:30px;text-align:center}#fishOv .fo-fish img{width:44px;height:44px;margin-top:-7px;object-fit:contain;transform:scaleX(-1)}#fishOv .fo-big,#wishOv .fo-big{display:block;width:96px;height:96px;margin:4px auto 0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,210,110,.6))}
 #fishOv .fo-prog{position:relative;width:16px;height:100%;border-radius:8px;background:#120d18;border:1px solid #2e2540;overflow:hidden}
 #fishOv .fo-prog i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#f3d9a4,#e8b866)}
 #fishOv .fo-prog i.low{background:linear-gradient(#ff9a7a,#e06a4a)}
-#fishOv .fo-hint{font-size:14px;color:#cfc3dc;text-align:center;min-height:20px}
+#fishOv .fo-hint,#wishOv .fo-hint{font-size:14px;color:#cfc3dc;text-align:center;min-height:20px}
 #fishOv .fo-timer{position:absolute;left:0;right:0;top:0;height:4px}
 #fishOv .fo-timer i{display:block;height:100%;background:#e8b866;width:100%}
 #fishOv .fo-x{background:transparent;color:#a89cb4;border:1px solid #2e2540;border-radius:10px;padding:8px 14px;font:500 14px Rubik,system-ui,sans-serif;cursor:pointer}
-#fishOv.done .fo-x{visibility:hidden}`;
+#fishOv.done .fo-x{visibility:hidden}
+#wishOv{position:fixed;inset:0;z-index:9998;background:rgba(10,6,20,.6);display:flex;align-items:center;justify-content:center}
+#wishOv .fo-card.wish{max-width:380px;width:calc(100% - 32px);text-align:center;box-shadow:0 0 40px rgba(255,210,110,.35)}
+#wishOv .wish-b{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#wishOv .wish-b button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:12px;border:1px solid #f0c060;background:#3a2c47;color:#f3e9d2;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer}
+#wishOv .wish-b button small{font-weight:400;font-size:12px;color:#cdb8e0}#wishOv .wish-b button:hover{background:#4a3858}
+#wishOv.done .wish-b{opacity:.4;pointer-events:none}`;
   let fid = '', st = 'off', tok = '', fishD = 0.3, zoneH = 0.2, name = '', raf = 0, last = 0, hold = false, until = 0;
   let zy = 0, zv = 0, fy = 0.3, fv = 0, ft = 0.5, fn = 0, prog = 0.3;
   const ICON = { karas: '🐟', okun: '🐟', yorsh: '🐡', shuka: '🐟', som: '🐋', karp: '🐠', chest: '🎁' };
@@ -85,7 +91,21 @@
       const P = window.__panel; if (!P || !P.state) return;
       const me = P.state.me, fs = me && me.fs; if (!fs) return;
       if (fs.ph === 'bite' && fs.tok && fs.tok !== tok && st === 'off') bite(fs);
+      if (fs.wish > 0 && st === 'off') wishOpen(fs.wish); else if (!(fs.wish > 0)) wishClose();
     } catch (e) {}
   }, 300);
+  // 28.11: Золотая рыбка — «Отпусти меня, исполню желание»
+  let wishEl = null, wishSent = false;
+  function wishOpen(left) {
+    if (!wishEl) { el(); wishEl = document.createElement('div'); wishEl.id = 'wishOv';
+      wishEl.innerHTML = '<div class="fo-card wish"><img class="fo-big" src="img/fish/zolotaya.png?v=1" alt=""><div class="fo-title">✨ Золотая рыбка!</div><div class="fo-hint">«Отпусти меня — исполню любое желание…»</div>' +
+        '<div class="wish-b"><button type="button" data-w="1">🪙 Мешочек золота<small>+150 з</small></button><button type="button" data-w="2">🎣 Мастерство<small>+1 уровень рыбалки</small></button><button type="button" data-w="3">🍀 Удача рыбака<small>3 заброса — редкая рыба ×2</small></button></div><div class="fo-hint" id="wishT"></div></div>';
+      document.body.appendChild(wishEl);
+      wishEl.addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if (!b || wishSent) return; wishSent = true; try { if (window.PanelActions) PanelActions.fire('желание', b.dataset.w, 'Золотая рыбка'); } catch (x) {} wishEl.classList.add('done'); setTimeout(wishClose, 900); }); }
+    if (wishEl.hidden !== false || wishEl.style.display === 'none') { wishSent = false; wishEl.classList.remove('done'); }
+    wishEl.hidden = false; wishEl.style.display = ''; const t = document.getElementById('wishT'); if (t) t.textContent = wishSent ? 'желание исполняется…' : `если не выбрать — через ${left} с рыбка решит сама`;
+  }
+  function wishClose() { if (wishEl) { wishEl.style.display = 'none'; } }
+  window.__wishTest = () => wishOpen(60);
   window.__fishTest = fs => bite(Object.assign({ ph: 'bite', d: 0.4, z: 0.2, left: 25, nm: 'Окунь', f: 'okun' }, fs || {}, { tok: 't' + Math.random() }));
 })();
