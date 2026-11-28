@@ -261,7 +261,8 @@
         const bag = fs && fs.bag ? Object.entries(fs.bag) : [], nb = bag.reduce((s, x) => s + x[1], 0);
         const r = ['🎣', 'Рыбачить', 'рыбалка', '', sub], sl = ['💰', 'Продать рыбу', 'продать', 'рыба', nb ? bag.map(([k, n]) => `${FN[k] || k} ×${n}`).join(', ') : 'сумка пуста'];
         if (fs && fs.ph !== 'bite' && (fs.ph || fs.cd > 0 || fs.cl === 0)) r._soft = 1; if (!nb) sl._soft = 1;
-        return [...xmasBtn(), r, sl]; })(),
+        const tkb = ['🧰', 'Снасти', 'удочка', () => { tackleSheet(); }, fs && fs.bs ? `наживка: ${({ worm: 'червяк', blood: 'мотыль', spoon: 'блесна' })[fs.bs] || fs.bs} ×${(fs.bt || {})[fs.bs] || 0}` : 'удочки и наживка'];
+        return [...xmasBtn(), r, tkb, sl]; })(),
       camp: [...xmasBtn(),
         ['🏰', 'Гильдия', 'гильдия', guildMenu, me && me.gd ? me.gd : 'выбрать'],
         ['✔', 'Да', 'да', '', 'подтвердить гильдию'], ['✖', 'Нет', 'нет', '', 'отменить выбор'], ['🏗', 'Вклад', 'вклад', () => bldPick('camp'), 'костёр, палатка']],
@@ -367,6 +368,7 @@
     { const AU9 = { 'Пламя': 'fire', 'Иней': 'frost', 'Листопад': 'leaf', 'Лунная пыль': 'moon', 'Тень': 'shadow', 'Золотое сияние': 'gold' }, m = /^Аура:\s*(.+)$/.exec(x); if (m && AU9[m[1].trim()]) return Object.assign(I(`img/auras/${AU9[m[1].trim()]}.png?v=6`, m[1].trim() === 'Золотое сияние' ? 'L' : 'r', 'аура', 'надеть: Мой герой → Аура'), { x: m[1].trim(), nw: 1 }); }
     { const m = /^(Аура|Шляпа|Сет|Питомец):\s*(.+)$/.exec(x); if (m) return Object.assign(E({ Аура: '✨', Шляпа: '🎩', Сет: '👘', Питомец: '🐾' }[m[1]], 'r', m[1].toLowerCase(), 'надеть: Мой герой'), { x: m[2] }); }
     if (/золот/i.test(x)) { const m = /^(.*?золот\S*)\s*\((.+)\)$/i.exec(x); return Object.assign(E('🪙', 'g', '', m ? m[2] : ''), { x: m ? m[1] : x }); }
+    if (/блесна/i.test(x)) return I('img/fish/spoon.png?v=1', 'r', 'наживка', 'на новогоднего карпа: Озеро → Снасти');
     if (/пряник/i.test(x)) return I('img/ic/pryanik.png?v=1', 'u', 'снек', 'съест сам перед походом');
     if (/эликсир/i.test(x)) return I('img/ic/pot_gold.png', 'r', 'зелье', 'в инвентарь');
     if (/удач/i.test(x)) return I('img/ic/pot_green.png', 'u', 'зелье', 'в инвентарь');
@@ -417,6 +419,27 @@
 @keyframes grvPop{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @media(max-width:480px){.grv-row{gap:8px}.grv-card{min-width:96px;max-width:150px;padding:8px 6px;font-size:12px}.grv-box{font-size:54px}}
 @media(prefers-reduced-motion:reduce){.grv *{animation:none!important}}`; document.head.appendChild(st); }
+  // 28.11: «Снасти» на озере — удочки (навсегда) и наживка (1 на заброс)
+  function tackleSheet() {
+    const P9 = window.__panel, me = P9 && P9.state && P9.state.me, fs = (me && me.fs) || {}, tk = fs.tk, lv = +fs.lv || 1, gold = me && me.gold != null ? +me.gold : null, own = fs.rods || [], cur = fs.rod || 'rod0', bt = fs.bt || {}, sel = fs.bs || '';
+    if (!tk) return sheet('🧰 Снасти', [{ note: 1, label: 'Снасти появятся, когда игра обновится', sub: 'обнови страницу чуть позже' }]);
+    const ri = tk[0].findIndex(r => r[0] === cur), s0 = document.getElementById('sheet'); s0.hidden = false;
+    const rods = tk[0].map(([id, nm, price, need, d], i) => { const has = !i || own.includes(id), best = id === cur, worse = i < ri, lock = lv < need;
+      return `<div class="tk-row${best ? ' on' : ''}"><img src="img/fish/${id}.png?v=1" alt=""><div class="tk-t"><b>${esc(nm)}</b><small>${esc(d)}${!has && lock ? ` · нужна рыбалка ${need} ур. (у тебя ${lv})` : ''}</small></div>${best ? '<span class="tk-ok">в руках ✓</span>' : has || worse ? '<span class="tk-ok dim">есть</span>' : `<button type="button" class="tk-b" data-c="удочка" data-a="${i}" data-q="Купить «${esc(nm)}» за ${price} з?"${lock ? ' disabled' : ''}>${price} з</button>`}</div>`; }).join('');
+    const baits = tk[1].map(([id, nm, price, d]) => { const n = +bt[id] || 0, on = sel === id;
+      return `<div class="tk-row${on ? ' on' : ''}"><img src="img/fish/${id}.png?v=1" alt=""><div class="tk-t"><b>${esc(nm)} <span class="tk-n">×${n}</span></b><small>${esc(d)}</small></div><div class="tk-bs">${price ? `<button type="button" class="tk-b" data-c="наживка" data-a="${esc(nm.split(' ')[0].toLowerCase())} 10" data-q="Купить ${esc(nm.toLowerCase())} ×10 за ${price * 10} з?">+10 · ${price * 10} з</button>` : ''}${on ? '<span class="tk-ok">на крючке ✓</span>' : n ? `<button type="button" class="tk-b sec" data-c="наживка" data-a="${esc(nm.split(' ')[0].toLowerCase())}">насадить</button>` : ''}</div></div>`; }).join('');
+    s0.innerHTML = `<div class="sbox tk"><h3>🧰 Снасти</h3>${gold != null ? `<div class="tk-g">у тебя ${gold} з · рыбалка ${lv} ур.</div>` : ''}<div class="tk-h">Удочки — навсегда, работает лучшая</div>${rods}<div class="tk-h">Наживка — одна на заброс</div>${baits}${sel ? '<button type="button" class="tk-b sec wide" data-c="наживка" data-a="нет">Рыбачить без наживки</button>' : ''}<button type="button" class="tk-x" data-o="x">Закрыть</button></div>`;
+    s0.onclick = e => { if (e.target === s0 || e.target.closest('.tk-x')) return close(); const b = e.target.closest('.tk-b'); if (!b || b.disabled) return;
+      const go = () => { close(); fire(b.dataset.c, b.dataset.a, 'Снасти'); }; if (b.dataset.q) sheet(b.dataset.q, [{ label: 'Да', go }]); else go(); };
+  }
+  if (!document.getElementById('tk-css')) { const st = document.createElement('style'); st.id = 'tk-css'; st.textContent = `
+.sbox.tk{max-width:520px}.tk-g{font-size:12px;color:#cdb8e0;margin:-4px 0 6px}.tk-h{font-size:12px;font-weight:700;color:#ffd36b;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 6px}
+.tk-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#3a2c47;border:1px solid #4d3d5f;margin-bottom:6px}.tk-row.on{border-color:#f0c060;box-shadow:0 0 10px rgba(240,192,96,.3)}
+.tk-row img{width:46px;height:46px;object-fit:contain;flex:none}.tk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.tk-t small{font-size:11.5px;color:#cdb8e0;line-height:1.25}.tk-n{font-weight:500;color:#cdb8e0}
+.tk-bs{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.tk-b{border:1px solid #f0c060;background:linear-gradient(#f6c75a,#c8902e);color:#2a1606;font:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.tk-b.sec{background:#2a1f33;color:#f3e9d2;border-color:#8a7aa0}.tk-b[disabled]{opacity:.45;cursor:default}.tk-b.wide{width:100%;margin-top:4px}.tk-ok{font-size:12px;color:#9fe0a0;white-space:nowrap}.tk-ok.dim{color:#a99bbd}
+.tk-x{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:2px solid #8a7aa0;background:#3a2c47;color:#f3e9d2;font:inherit;font-weight:700;cursor:pointer}`; document.head.appendChild(st); }
+  window.__tackle = () => tackleSheet(); // тест
   function sheet(title, opts) {
     const s = document.getElementById('sheet'); s.hidden = false;
     s.innerHTML = `<div class="sbox"><h3>${esc(title)}</h3><div class="sopts">${opts.length ? opts.map((o, i) => o.note ? (o.lines ? `<div class="snote sinfo">${o.label ? `<b>${esc(o.label)}</b>` : ''}${o.lines.map(([k, v, c]) => `<div class="sl${c ? ' ' + c : ''}"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : `<p class="snote"><b>${esc(o.label)}</b><br>${esc(o.sub || '')}</p>`) : `<button data-o="${i}"${o.dis ? ' disabled' : ''}${o.pic ? ' class="hasp"' : ''}>${o.pic ? `<img class="opic" src="${esc(o.pic)}" alt="" onerror="this.remove()"><span class="otx">` : ''}<span class="al">${o.ic ? `<img class="oic" src="img/ic/${esc(String(o.ic).split('~')[0])}.png" alt=""${+String(o.ic).split('~')[1] ? ` style="filter:hue-rotate(${+String(o.ic).split('~')[1]}deg)"` : ''} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'oic icfb',textContent:'${/^ring/.test(o.ic) ? '💍' : /^(amu|t\d)/.test(o.ic) ? '📿' : '🎒'}'}))">` : ''}${esc(o.label)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.pic ? '</span>' : ''}</button>`).join('') : '<p class="note">Выбрать пока нечего.</p>'}</div><button class="scancel" data-o="x">Отмена</button></div>`;
