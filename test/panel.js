@@ -407,7 +407,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('.logf button'); if (b && !b.disabled) { logMine = b.dataset.lf === '1'; render(); } });
   // v7panel26: картинки героев (спрайт heroes6 из игры + волосы + окраска сета) и мобов в карточке и блоке боя. Нет картинки — значок, страница не ломается.
   const CLS_IC = { warrior: '⚔️', archer: '🏹', mage: '🔮', priest: '✝️', paladin: '🛡️', assassin: '🗡️' };
-  const MOBS = ['goblin', 'slime', 'wolf', 'rat', 'tree_spirit', 'ogre_boss', 'queen_boss', 'treant_king_boss', 'mimic'];
+  const MOBS = ['goblin', 'slime', 'wolf', 'rat', 'tree_spirit', 'ogre_boss', 'queen_boss', 'treant_king_boss', 'zubo_boss', 'mimic'];
   const PIC = new Map();
   function rampsOf() { const r = {}; ((state && state.ref && state.ref.hair) || []).forEach(z => { if (z[2]) r[z[0]] = z[2]; }); return r; }
   function heroPic(k6, hid, dy, cls, cl) {
@@ -455,11 +455,15 @@
     const f = me && me.fm; if (!f) return '';
     return `<div class="fight me"><span class="fwho">${heroPic(me.k6, me.hair, me.dy, me.cls)}</span><span class="fvs">⚔️</span><span class="fmob">${mobPic(f[0])}<b>${esc(f[1])}</b>${hpLine(f[2] / (f[3] || 1) * 100)}<small>${esc(f[2])} / ${esc(f[3])}${f[4] ? ' · отряд' : ''}</small></span></div>`;
   }
+  // 29.11: Зубопил — пила, подручные, корни Древня, чудо 25.12
+  function zbLine(b) { const z = b && b.zb; if (!z || typeof z !== 'object') return ''; const p = [];
+    p.push(z.sw ? '🪚 пила — СЕЙЧАС!' : `🪚 пила через ${esc(+z.sn || 0)}с`); if (+z.h) p.push(`👺 подручных ${esc(+z.h)} (−50% урона)`); if (+z.rt) p.push(`🌿 корни ${esc(+z.rt)}с · урон ×2`); if (+z.mir) p.push(`✨ чудо +${esc(+z.mir)}%`); return ' · ' + p.join(' · '); }
+  window.__zbLine = zbLine;
   function fightsHtml(l) {
     if (l === 'boss') { const b = state.boss; if (!b || !b.key) return '';
       const L = (state.locs && state.locs.boss) || [];
       const timer = bossTimerText();
-      return `<div class="fights"><h2>👹 ${esc(b.name || 'Босс')}</h2>${timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : ''}<div class="fight boss">${mobPic(b.key, b.flt, 'big')}<span class="fmob">${b.mhp ? hpLine(b.hp / b.mhp * 100) + `<small>${esc(b.hp)} / ${esc(b.mhp)}${Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : ''}</small>` : `<small>${b.ph === 'wait' ? 'ещё не пришёл' : b.ph === 'signup' ? 'идёт запись' : b.ph === 'done' ? (b.win ? 'побеждён' : 'ушёл') : ''}</small>`}</span></div>`
+      return `<div class="fights"><h2>👹 ${esc(b.name || 'Босс')}</h2>${timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : ''}<div class="fight boss">${mobPic(b.key, b.flt, 'big')}<span class="fmob">${b.mhp ? hpLine(b.hp / b.mhp * 100) + `<small>${esc(b.hp)} / ${esc(b.mhp)}${Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : ''}${zbLine(b)}</small>` : `<small>${b.ph === 'wait' ? 'ещё не пришёл' : b.ph === 'signup' ? 'идёт запись' : b.ph === 'done' ? (b.win ? 'побеждён' : 'ушёл') : ''}</small>`}</span></div>`
         + (L.length ? `<div class="fteam">${L.slice(0, 30).map(t => `<span title="${esc(t[0])}">${heroPic(t[6], t[7], t[8], t[3], 'sm')}<em>${esc(t[0])}</em></span>`).join('')}</div>` : '') + '</div>'; }
     const L = ((state.locs && state.locs[l]) || []).filter(t => t[12]);
     if (!L.length) return l === 'forest' ? '<div class="fights"><h2>⚔️ Бои</h2><div class="dim">сейчас никто не бьётся</div></div>' : '';
@@ -815,11 +819,12 @@
     }
     { // большой экран: макеты логов (?mock=1&tab=boss&ogre=1|stone=1|treant=1). Не влияет на живой пульт.
       const q = location.search, squad = [['demo_viewer', 1230, 1100, 'warrior', 12, 'boss', 'moon_m_warrior', 'black', '', 0, 120, 'm'], ['ironpaw', 1450, 1180, 'paladin', 14, 'boss', 'gold_f_paladin', '', '', 0, 120, 'f'], ['tima_pal', 1100, 1220, 'warrior', 16, 'boss', 'silver_f_warrior', 'chestnut', '', 0, 120, 'f'], ['kira_k', 1320, 1240, 'warrior', 11, 'boss', 'moon_f_warrior', 'blond', '', 0, 120, 'f'], ['mira77', 860, 980, 'mage', 12, 'boss', 'fire_f_mage', 'red', '', 0, 120, 'f'], ['redhood', 1680, 1080, 'archer', 6, 'boss', 'gold_f_archer', 'black', '', 0, 120, 'f'], ['luna_owl', 1540, 960, 'priest', 8, 'boss', 'silver_f_priest', 'blond', '', 0, 120, 'f'], ['gnomik', 980, 1160, 'priest', 11, 'boss', 'none_m_priest', 'blond', '', 0, 120, 'm']];
-      if (/[?&](ogre|stone|treant)=1/.test(q)) {
+      if (/[?&](ogre|stone|treant|zubo)=1/.test(q)) {
         locs.boss = squad; state.locs.boss = squad;
         state.ref = Object.assign({}, state.ref, { px: Math.max(499, +((state.ref && state.ref.px) || 0)) });
         const n = squad.length;
-        if (/[?&]treant=1/.test(q)) state.boss = { ph: 'fight', name: 'Король Трентов', key: 'treant_king_boss', lair: 'boss_treant', flt: '', hp: 61000, mhp: 96000, in: 0, n, tr: { r: [['ironpaw', 5, 1], ['kira_k', 4, 0]], sp: 2, st: 0, fh: 3 } };
+        if (/[?&]zubo=1/.test(q)) state.boss = { ph: 'fight', name: 'Бригадир Зубопил', key: 'zubo_boss', lair: 'boss_zubo', flt: '', hp: 48000, mhp: 126000, in: 0, n, zb: { h: 2, hs: 1, rt: 5, sw: 0, sn: 12, en: 0, mir: 60 }, pl: 'Фаза 2 · Метки — танки, !прикрыть' };
+        else if (/[?&]treant=1/.test(q)) state.boss = { ph: 'fight', name: 'Король Трентов', key: 'treant_king_boss', lair: 'boss_treant', flt: '', hp: 61000, mhp: 96000, in: 0, n, tr: { r: [['ironpaw', 5, 1], ['kira_k', 4, 0]], sp: 2, st: 0, fh: 3 } };
         else if (/[?&]stone=1/.test(q)) state.boss = { ph: 'fight', name: 'Каменный', key: 'troll_boss', flt: 'saturate(.4) brightness(.9)', hp: 18000, mhp: 24000, in: 0, n };
         else state.boss = { ph: 'fight', name: 'Огр', key: 'ogre_boss', flt: '', hp: 131400, mhp: 214000, in: 0, n };
         state.me.loc = 'boss'; state.me.st = 'boss';

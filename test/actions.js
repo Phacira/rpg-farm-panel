@@ -223,7 +223,7 @@
     const hairBtn = hairOk ? ['💈', 'Парикмахер', 'парикмахер', hair, `${ref.hairPrice || 250} з`] : ['💈', 'Парикмахер', 'парикмахер', '', HAIR_OFF_TEXT, null, true];
     // 27.11: все новогодние активности — одной кнопкой «🎄 Новый год» в каждой локации (на телефоне не уезжают в «ещё»)
     const xmasBtn = () => { const W = (() => { const xm = me && (me.xm || (/[?&]winter=1/.test(location.search) ? { adv: 0, st: 0, own: [], on: '', gl: 3, gc: 40, sb: 0 } : null)); if (!xm) return []; // v13: зима — подарок дня, наряд, снежок, подарить
-          const DS9 = { kolpak: 'колпак', mish: 'мишура', roga: 'рожки', snezh: 'снежинка', venok: 'венок', zvezda: 'звезда' }, DN9 = { kolpak: 'Колпак Деда Мороза', mish: 'Мишура', roga: 'Оленьи рожки', snezh: 'Снежинка-заколка', venok: 'Венок из остролиста', zvezda: 'Звезда над головой' };
+          const DS9 = { kolpak: 'колпак', mish: 'мишура', roga: 'рожки', snezh: 'снежинка', venok: 'венок', zvezda: 'звезда', ushanka: 'ушанка' }, DN9 = { ushanka: 'Ушанка лесоруба', kolpak: 'Колпак Деда Мороза', mish: 'Мишура', roga: 'Оленьи рожки', snezh: 'Снежинка-заколка', venok: 'Венок из остролиста', zvezda: 'Звезда над головой' };
           const near = () => { const P = window.__panel, st = P && P.state, mine = String((me && me.n) || '').toLowerCase(), seen = {}, L = [];
             Object.values((st && st.locs) || {}).forEach(arr => (arr || []).forEach(t => { const n = String(t[0]); if (!n || n.toLowerCase() === mine || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = 1; L.push(n); })); return L.sort((a, b) => a.localeCompare(b)); };
           const adv = ['🎁', 'Подарок дня', 'подарок', '', xm.adv ? `есть · серия ${xm.st}` : `серия ${xm.st}${(xm.st + 1) % 7 === 0 ? ' · ★ легенд.' : (xm.st + 1) % 3 === 0 ? ' · редкий' : ''}`]; if (xm.adv) adv._soft = 1;
@@ -360,7 +360,7 @@
   }
   // окно выбора/подтверждения
   // 28.11: окно «подарок открыт» (макет A) — коробка раскрывается, лут вылетает карточками. Для !подарок, !распаковать, !ёлка.
-  const GR_DECO = { 'Колпак Деда Мороза': 'kolpak', 'Мишура': 'mish', 'Оленьи рожки': 'roga', 'Снежинка-заколка': 'snezh', 'Венок из остролиста': 'venok', 'Звезда над головой': 'zvezda' };
+  const GR_DECO = { 'Ушанка лесоруба': 'ushanka', 'Ушанка лесоруба (за Зубопила)': 'ushanka', 'Колпак Деда Мороза': 'kolpak', 'Мишура': 'mish', 'Оленьи рожки': 'roga', 'Снежинка-заколка': 'snezh', 'Венок из остролиста': 'venok', 'Звезда над головой': 'zvezda' };
   const GR_VEG = { 'Огурец': 'cucumber', 'Помидор': 'tomato', 'Морковь': 'carrot', 'Баклажан': 'eggplant', 'Золотая тыква': 'pumpkin' };
   function grItem(t) {
     const x = t.trim().replace(/^./, c => c.toUpperCase()), I = (src, cls, tag, hint) => ({ x, ic: `<img src="${src}" alt="">`, cls, tag, hint }), E = (e, cls, tag, hint) => ({ x, ic: `<span>${e}</span>`, cls, tag, hint });
