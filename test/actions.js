@@ -247,11 +247,23 @@
       if (!W || Array.isArray(W)) return []; return [['🎄', 'Новый год', 'подарок', () => W.L, W.sub]]; };
     // 28.11: подарки от других игроков — лежат нераспакованными, открываются отсюда (и из инвентаря)
     // 30.11: набег эльфов — кнопка уборки во всех локациях, открывает мини-игру (test/elf.js); итог игра получает как «купить уборка <очки> <tok>»
+    // 30.11: задания дня (7 в день, награды за 3/5/7) и бродячий торговец (вт/пт)
+    const dailyBtn = () => { const d = me && me.dl; if (!d) return []; const done = d.l.filter(t => t[1] >= t[2]).length, J = n => n === 1 ? 'жетон' : n < 5 ? 'жетона' : 'жетонов';
+      const tr = d.tr.map(t => [`${t[0]} из ${d.l.length}`, (t[3] ? `${t[3]} з` : '') + (t[2] && t[3] ? ' + ' : '') + (t[2] ? String(t[2]).toLowerCase() : '') + (t[4] ? ` + ${t[4]} ${J(t[4])}` : '') + (t[1] ? ' ✓' : ''), t[1] ? 'nx' : '']);
+      return [['📋', 'Задания дня', '', () => [{ note: 1, label: `Выполнено ${done} из ${d.l.length}`, lines: d.l.map(t => [t[0], t[1] >= t[2] ? '✓' : `${t[1]}/${t[2]}`, t[1] >= t[2] ? 'nx' : '']) },
+        { note: 1, label: 'Награды за рубежи', lines: tr.concat([[`Неделя: все задания ${d.wn} дн.`, d.wg ? 'получено ✓' : `${d.wk}/${d.wn} · золотой сундук + 5 ${J(5)}`, d.wg ? 'nx' : '']]) },
+        { note: 1, label: `Жетоны: ${d.tok}`, lines: [['Тратятся у бродячего торговца', 'вт и пт', '']] }], `${done}/${d.l.length}${d.tok ? ` · ${d.tok} ${J(d.tok)}` : ''}`]]; };
+    const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
+      const pr = it => [it[2] ? `${it[2]} з` : '', it[3] ? `${it[3]} жет.` : '', it[4] ? `${it[4]} рыб` : ''].filter(Boolean).join(' + ');
+      const can = it => gold >= it[2] && (my.tok || 0) >= it[3] && (my.fish || 0) >= it[4];
+      return [['🛒', 'Торговец', 'купить', () => [{ note: 1, label: m.w, lines: m.it.map(it => [(it[7] ? '★ ' : '') + it[0], it[1], it[7] ? 'nx' : '']).concat(m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', ''])) }]
+        .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили', arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?`, dis: it[5] <= 0 || !can(it) })))
+        .concat([{ note: 1, label: 'У тебя', lines: [['золото', String(gold), ''], ['жетоны', String(my.tok || 0), ''], ['рыба', String(my.fish || 0), '']] }]), m.w.split(' ')[0] + ' · ' + m.it.filter(it => it[5] > 0).length + ' товаров']]; };
     const elfBtn = () => { const e = me && me.el; if (!e) return []; const ok = e.left > 0 && !!window.ElfGames;
       return [['⛺', 'Убрать палатку', 'купить', () => { if (ok) window.ElfGames.open({ g: e.g, tok: e.tok }); return null; }, e.left > 0 ? `эльфы! убрано ${e.pr}%` : 'на этот стрим хватит', null, !ok]]; };
     const giftQ = me && me.xm && me.xm.gq || [], giftBtn = giftQ.length ? [['🎁', 'Подарки', 'распаковать', '', `открыть · от ${giftQ[0]}${giftQ.length > 1 ? ' и ещё ' + (giftQ.length - 1) : ''}`]] : [];
     return {
-      town: [...elfBtn(), ...xmasBtn(), ['📜', 'Задание', 'квест', quests, me && me.rw && me.rw.quest > 0 ? `осталось: ${me.rw.quest}` : 'квесты кончились'],
+      town: [...elfBtn(), ...merchBtn(), ...dailyBtn(), ...xmasBtn(), ['📜', 'Задание', 'квест', quests, me && me.rw && me.rw.quest > 0 ? `осталось: ${me.rw.quest}` : 'квесты кончились'],
         ['✖', 'Отменить квест', 'снять', 'квест', !px494 ? 'обновите игру до v49.4' : me && me.q ? 'квест сгорит' : 'нет квеста', me && me.q ? 'Отменить квест? Он сгорит.' : null, !px494 || !(me && me.q)], // v49.4: relay не знает «отмена» — шлём «снять квест» (понимает game.js v49.4)
         ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me && me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn(), hairBtn,
         ['🏗', 'Вклад', 'вклад', () => bldPick('town'), 'в постройку города'], ['💰', 'Продать', 'продать', () => crops, 'овощи на рынке']],
@@ -266,7 +278,7 @@
         if (fs && fs.ph !== 'bite' && (fs.ph || fs.cd > 0 || fs.cl === 0)) r._soft = 1; if (!nb) sl._soft = 1;
         const tkb = ['🧰', 'Снасти', 'удочка', () => { tackleSheet(); }, fs && fs.luck > 0 ? `🍀 удача ещё ${fs.luck}` : fs && fs.bs ? `наживка: ${({ worm: 'червяк', blood: 'мотыль', spoon: 'блесна' })[fs.bs] || fs.bs} ×${(fs.bt || {})[fs.bs] || 0}` : 'удочки и наживка'];
         return [...elfBtn(), ...xmasBtn(), r, tkb, sl]; })(),
-      camp: [...elfBtn(), ...xmasBtn(),
+      camp: [...elfBtn(), ...dailyBtn(), ...xmasBtn(),
         ['🏰', 'Гильдия', 'гильдия', guildMenu, me && me.gd ? me.gd : 'выбрать'],
         ['✔', 'Да', 'да', '', 'подтвердить гильдию'], ['✖', 'Нет', 'нет', '', 'отменить выбор'], ['🏗', 'Вклад', 'вклад', () => bldPick('camp'), 'костёр, палатка']],
       forest: [...elfBtn(), ...xmasBtn(), ...g9FocusBtn, ['⚔', 'В поход', 'поход', '', hike], ...(me ? [turnBtn] : []), ['🛡', 'Пати-поход', 'пати', '', me && me.pty ? 'вы в очереди' : 'вместе с другими']],
