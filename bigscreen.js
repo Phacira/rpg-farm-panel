@@ -31,19 +31,21 @@
 
   // как в game.js: ogre/queen нарисованы лицом вправо — зеркалим, голова влево к героям; трент почти анфас.
   const BOSS_MIRROR = { ogre_boss: 1, troll_boss: 1, queen_boss: 1 };
-  const BOSS_FILE = { ogre_boss: 'ogre_boss.png', troll_boss: 'ogre_boss.png', queen_boss: 'queen_boss.png', treant_boss: 'treant_king_boss.png', treant_king_boss: 'treant_king_boss.png' };
+  const BOSS_FILE = { ogre_boss: 'ogre_boss.png', troll_boss: 'ogre_boss.png', queen_boss: 'queen_boss.png', treant_boss: 'treant_king_boss.png', treant_king_boss: 'treant_king_boss.png', zubo_boss: 'zubo_boss.png' };
   // Сцена 2560×1440. Смена фона — правь только эти числа и файл img/<lair>.jpg.
   // floorY0/Y1 — полоса пола (ноги); rows — Y рядов (зад, середина, перед); scale — масштаб ряда (перспектива);
   // x0 — левый край строя; boss — ноги босса; clear — зазор до героев; h — высота спрайта босса.
   const BOSS_LAIR = {
     boss:        { floorY0: 860, floorY1: 1240, rows: [900, 1060, 1220], scale: [0.90, 0.95, 1], x0: 400, boss: [2040, 1140], clear: 420, h: 460 },
     boss_treant: { floorY0: 820, floorY1: 1240, rows: [940, 1080, 1220], scale: [0.86, 0.93, 1], x0: 400, boss: [2020, 1160], clear: 440, h: 500 },
+    boss_zubo:   { floorY0: 930, floorY1: 1330, rows: [1000, 1150, 1300], scale: [0.80, 0.92, 1.04], x0: 400, boss: [1990, 1190], clear: 470, h: 520 }, // 30.11: вырубка Зубопила
     boss_queen:  { floorY0: 840, floorY1: 1240, rows: [960, 1090, 1220], scale: [0.86, 0.93, 1], x0: 400, boss: [2020, 1160], clear: 470, h: 460 }
   };
   function lairKeyOf(st) {
     const k = st && st.boss && st.boss.lair;
     if (k && BOSS_LAIR[k]) return k;
     const id = (st && st.boss && st.boss.key) || '';
+    if (/zubo/.test(id)) return 'boss_zubo';
     if (/treant/.test(id)) return 'boss_treant';
     if (/queen/.test(id)) return 'boss_queen';
     return 'boss';
