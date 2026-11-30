@@ -740,6 +740,7 @@
     }
     // v7panel42: «Надето» берёт me.eqS (как live snapshot). Раньше mock заполнял только eqOn → карточка «ничего», кузница при этом показывала «надето».
     syncMockEqS(state.me);
+    if (/fight=1/.test(location.search)) state.mobs = [['goblin', 1300, 1200, 60, 'regen'], ['wolf', 1500, 1220, 35, 'armor'], ['mimic', 1700, 1180, 90, ''], ['dragon', 1900, 1180, 50, 'rage']]; // 30.11: свойства мобов в макете
     // v7panel37: макет тест-режима // v7panel35: макет — стрим идёт (иначе с v7panel32 пульт в ?mock=1 пустой)
     { const m = /[?&]pet=(\w+)/.exec(location.search); if (m) { state.me.pt = [['slime', 'Слизень'], ['fairy', 'Фея'], ['cat', 'Котёнок'], ['dragon', 'Дракончик']]; state.me.ptOn = m[1]; } } // v7panel35: ?pet=dragon — макет питомца
     // v7panel45: ?guild=moon|fire|gold|silver|none  и ?case=loaded|normal — для визуальной проверки единой карточки
