@@ -4,9 +4,9 @@
   const CFG = window.PANEL_CONFIG || {}, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const W = 2560, H = 1440;
-  const TABS = [['town', 'Город'], ['garden', 'Огород'], ['camp', 'Лагерь'], ['forest', 'Лес'], ['boss', 'Босс'], ['me', 'Мой герой']];
+  const TABS = [['town', 'Город'], ['garden', 'Огород'], ['lake', 'Озеро'], ['camp', 'Лагерь'], ['forest', 'Лес'], ['boss', 'Босс'], ['me', 'Мой герой']];
   const ST = { camp: 'в лагере', garden: 'на огороде', cooking: 'готовит еду', expedition: 'в походе', town: 'в городе', boss: 'бьётся с боссом', sleep: 'спит', dead: 'отдыхает после поражения' };
-  const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс' };
+  const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', lake: 'Озеро' };
   const VEG = { cucumber: '🥒', tomato: '🍅', carrot: '🥕', eggplant: '🍆', pumpkin: '🎃' };
   const mock = /[?&]mock=1/.test(location.search); let MOCK_CAST = null;
   let user = null, state = null, tab = 'me', ws = null, retry = 1500, imgs = {};
@@ -283,14 +283,14 @@
     const cell = o => `<span class="ob-c${o.n === 0 || o.n === '0' ? ' zero' : ''}${o.act ? ' on' : ''}" title="${esc(o.nm + (o.tip ? ' — ' + o.tip : ''))}">${o.html}${o.n !== '' && o.n != null ? `<i>${esc(o.n)}</i>` : ''}</span>`;
     const fromIv = (a, def) => (a || []).map(x => { const o = invItem(x, def); return { html: o.veg ? vegImg(o.veg, o.ic) : icoH(o.ic), n: o.n, nm: o.nm, act: o.act, tip: o.act ? 'активно' : '' }; });
     const T = {
-      mat: ['Материалы', fromIv(iv.m, '🪨')],
+      mat: ['Материалы', ((me.xm && me.xm.gq) || []).map(f => ({ html: '<span class="vegi icfb">🎁</span>', n: '', nm: 'подарок от ' + f + ' — открыть: «Мой герой → Подарки»', act: 1 })).concat(fromIv(iv.m, '🪨'))],
       food: ['Еда', fromIv(iv.f, '🍲').concat(Object.entries(me.veg || {}).map(([k, n]) => ({ html: vegImg(k), n, nm: k })))],
       pot: ['Зелья', fromIv(iv.p, '🧪')],
       tro: ['Трофеи', (me.lgs || []).map(r => { const act = r.length > 5 ? !!r[5] : true; return { html: '<span class="vegi icfb">🏆</span>', n: act ? '✓' : '', nm: 'Трофей: ' + r[1], act, tip: (act ? 'активный: ' : 'не действует (активен только один) · дал бы ') + (r[4] || '') + (r[3] != null ? ' · продать ' + r[3] + ' з' : '') }; })], // v49.8: трофеи — отдельно от снаряжения
       seed: ['Семена', [{ html: '<span class="vegi icfb">🌱</span>', n: me.sd || 0, nm: 'Семена' }, { html: '<span class="vegi icfb">✨</span>', n: me.sdp || 0, nm: 'Волшебные семена' }]],
       gear: ['Снаряжение', (me.eqOwn || []).map(id => { const e = E[id], on = Object.values(eqOn).includes(id); return { html: icOf(id), n: on ? '✓' : '', nm: e ? e[1] : id, act: on, tip: (e && e[6] || '') + (on ? ' · надето' : '') }; })
         .concat(!(me.lgs && me.lgs.length) ? ((me.iv && me.iv.g) || []).map(x => ({ html: '<span class="vegi icfb">⚔️</span>', n: '★', nm: x[1] || 'лут', act: 1 })) : [])
-        .concat(me.ttOn ? [{ html: '<span class="vegi icfb">🏷️</span>', n: '', nm: 'титул: ' + me.ttOn, act: 1 }] : [], (me.pt || []).map(([id, n]) => ({ html: '<span class="vegi icfb">🐾</span>', n: me.ptOn === id ? '✓' : '', nm: 'питомец: ' + n, act: me.ptOn === id })))]
+        .concat(me.ttOn ? [{ html: '<span class="vegi icfb">🏷️</span>', n: '', nm: 'титул: ' + me.ttOn, act: 1 }] : [], (me.pt || []).map(([id, n]) => ({ html: '<span class="vegi icfb">🐾</span>', n: me.ptOn === id ? '✓' : '', nm: 'питомец: ' + n, act: me.ptOn === id })), ((me.au && me.au.own) || []).map(id => ({ html: '<span class="vegi icfb">✨</span>', n: me.au.on === id ? '✓' : '', nm: 'аура: ' + ((((state.ref && state.ref.au) || []).find(a => a[0] === id) || [])[1] || id), act: me.au.on === id })))]
     };
     const cur = T[obsTab] || T.mat, cells = cur[1].map(cell), pad = Math.max(0, (cells.length <= 12 ? 12 : Math.ceil(cells.length / 6) * 6) - cells.length);
     return `<div class="obsinv"><div class="ob-top"><div class="ob-left"><div class="ob-port">${heroPic(me.k6, me.hair, me.dy, me.cls, 'big')}<div><b>${esc(me.n)}</b><small>${esc(me.cn || '')} · ур. ${esc(me.lv)}</small></div></div>
@@ -413,6 +413,8 @@
   function heroPic(k6, hid, dy, cls, cl) {
     const fb = `<span class="hpic fb ${cl || ''}" title="${esc(cls || '')}">${CLS_IC[cls] || '🧝'}</span>`;
     k6 = String(k6 || '').replace(/_sit$/, ''); if (!k6) return fb;
+    { const hk = (hid && !/_(black|blond|chestnut|red|chestnut_loose)(_beard)?$/.test(k6)) ? k6 + '_' + hid : k6; // 28.11: новые спрайты h7 (как на большом экране), старые — запасной вариант
+      if (/_(m|f)_[a-z]+_/.test(hk) && !dy) return `<img class="hpic h7 ${cl || ''}" style="image-rendering:auto" src="img/h7/${esc(hk)}.webp?v=${/_priest_/.test(hk) ? 'h8p' : /_f_assassin_|_paladin_/.test(hk) ? 'h8f' : 'h8'}" alt="${esc(cls || '')}" onerror="this.onerror=null;this.style.imageRendering='pixelated';this.src='img/h/${esc(k6)}.webp?v=h8'">`; }
     const H = window.HeroSprites;
     // v7panel45b: canvas если движок готов; иначе webp по k6 из snap (emoji только при 404)
     if (H && H.has(k6)) {
@@ -598,6 +600,9 @@
     const pet = me.ptOn
       ? `<span class="uc-tag pet"><img src="img/pet/${esc(me.ptOn)}.png" alt="" onerror="this.replaceWith(document.createTextNode('🐾'))"> ${esc(petName)}</span>`
       : '<span class="uc-tag lab">питомец: нет</span>';
+    // 28.11: аура — как питомец (в окне героя)
+    const AUF = { fire: 'fire', frost: 'frost', leaf: 'leaf', moondust: 'moon', gold: 'gold', shadow: 'shadow', xmas: 'xmas' }, auM = me.au || null, auNm = auM && auM.on ? (((state.ref && state.ref.au) || []).find(a => a[0] === auM.on) || [])[1] || auM.on : '';
+    const aur = !auM ? '' : auM.on ? `<span class="uc-tag pet">${AUF[auM.on] ? `<img src="img/auras/${AUF[auM.on]}.png?v=5" alt="" style="object-fit:contain">` : '✨'} ${esc(auNm)}</span>` : '<span class="uc-tag lab">аура: нет</span>';
     const bfs = (me.bf || []);
     const bfHtml = bfs.length
       ? bfs.map(([n, t, c]) => `<span class="uc-tag bf"><b>${esc(n)}</b> — ${esc(t)}${c != null && c !== '' ? ` · осталось ${esc(hikeLeft(c))}` : ''}</span>`).join('')
@@ -614,7 +619,7 @@
       ${meter('HP' + hpBonusOf(me), me.hp, me.mhp, 'hp')}${me.mmp ? meter('Мана', me.mp || 0, me.mmp, 'mp') : ''}${meter('Опыт', me.xp, me.xpN, 'xp')}
       ${eqBlock}
       ${tab === 'me' || document.body.classList.contains('bs-on') ? (INV_OBS ? '' : statHtml(me)) : ''} <!-- v10: на большом экране в инвентаре тоже видны атака и защита -->
-      <div class="uc-status"><div class="uc-row">${ttl}${pet}</div><div class="uc-row">${bfHtml}</div></div>
+      <div class="uc-status"><div class="uc-row">${ttl}${pet}${aur}</div><div class="uc-row">${bfHtml}</div></div>
       <div class="uc-day">${dayBits.join('')}</div>
       ${tab === 'me' ? questHtml(me) : ''}
       <div class="hveg">${veg}</div>
@@ -661,7 +666,7 @@
     { const sg = $('sg499'), g = on && +((state.ref && state.ref.px) || 0) >= 499 && Array.isArray(state.ref.sg) ? state.ref.sg : null; // v49.8 (px ≥ 499): цель стрима, как плашка в OBS
       if (sg) { sg.hidden = !g; if (g) { const [t, pr, nd, dn] = g, _g4 = g[4], pc = Math.max(0, Math.min(100, Math.round(100 * pr / (nd || 1))));
         sg.innerHTML = `<span class="sgt">🎯 Цель стрима: ${esc(t)}</span><b class="sgn">${dn ? '✔ выполнено' : `${pr}/${nd}`}</b><span class="sgb"><i style="width:${dn ? 100 : pc}%"></i></span>${dn || !g[4] ? '' : `<small>награда: ${esc(g[4])} каждому участнику стрима</small>`}`; sg.className = 'sg499' + (dn ? ' done' : ''); } } }
-    $('tabs').innerHTML = TABS.map(([id, t]) => `<button data-t="${id}" class="tab${id === tab ? ' on' : ''}" aria-pressed="${id === tab}">${t}</button>`).join('');
+    $('tabs').innerHTML = TABS.filter(([id]) => id !== 'lake' || !!(state && state.locs && state.locs.lake)).map(([id, t]) => `<button data-t="${id}" class="tab${id === tab ? ' on' : ''}" aria-pressed="${id === tab}">${t}</button>`).join('');
     const l = curLoc(), list = on && state.locs ? (state.locs[l] || []) : [];
     let info = on ? `${LOCN[l] || l}: героев ${list.length}` : 'Когда стример запустит игру, здесь появится карта.';
     if (on && state.boss) { const tm = bossTimerText(), b = state.boss;
@@ -699,11 +704,13 @@
     const SC = { camp: 192, town: 192, garden: 152, forest: 120, boss: 120 }, pos = { camp: [[1180, 1180], [760, 1240], [1640, 1150], [2050, 1290], [420, 1300]], town: [[1100, 1240], [1700, 1180], [600, 1300]], garden: [[900, 1150], [1500, 1220], [2000, 1160]], forest: [[1200, 1200]], boss: [] }, used = {};
     names.forEach((n, i) => { const l = ls[i], cl = i === 0 ? 'warrior' : CL[i % 6], g = i % 2 ? 'f' : 'm', p = (pos[l] || [])[used[l] = (used[l] || 0)] || [R(300, 2260), R(1000, 1300)]; used[l]++;
       const sit = l === 'camp' && i === 4, key = (i === 0 ? 'moon' : GU[i % 6]) + '_' + g + '_' + cl + (sit ? '_sit' : '');
-      locs[l].push([n, p[0], p[1], cl, R(1, 20), sit ? 'sleep' : l, i === 9 ? 'nosuch_sprite' : key, /assassin|paladin/.test(cl) ? '' : HR[i % 8], i === 7 ? '#3a8ad8' : '', i % 3 === 1 ? 1 : 0, SC[l], g]); });
+      locs[l].push([n, p[0], p[1], cl, R(1, 20), sit ? 'sleep' : l, key, ['black', 'red', 'blond', 'chestnut'][i % 4], i === 7 ? '#3a8ad8' : '', i % 3 === 1 ? 1 : 0, SC[l], g]); });
+    { const AU = ['fire', '', 'frost', 'leaf', 'moondust', 'gold', 'shadow', 'xmas', '', 'fire']; let q = 0; Object.values(locs).forEach(a => a.forEach(t => { while (t.length < 19) t.push(''); t[19] = AU[q++ % AU.length]; })); } // 27.11: макет — ауры у героев
+    if (/lake=1/.test(location.search)) locs.lake = [['demo_viewer', 640, 900, 'warrior', 7, 'camp', 'moon_m_warrior', 'black', '', 0, 120, 'm'], ['lisa_fox', 1060, 860, 'archer', 5, 'camp', 'fire_f_archer', 'red', '', 0, 120, 'f']]; // v11: макет озера
     if (/queen=1/.test(location.search)) locs.boss.push(['demo_viewer', 1230, 1100, 'warrior', 12, 'boss', 'moon_m_warrior', 'black', '', 0, 120, 'm'], ['ironpaw', 1450, 1000, 'paladin', 14, 'boss', 'gold_f_paladin', '', '', 0, 120, 'f'], ['gnomik', 890, 1180, 'priest', 11, 'boss', 'none_m_priest', 'blond', '', 0, 120, 'm'], ['mira77', 810, 900, 'mage', 13, 'boss', 'fire_f_mage', 'red', '', 0, 120, 'f'], ['redhood', 1920, 1020, 'assassin', 12, 'boss', 'silver_m_assassin', '', '#3a8ad8', 1, 120, 'm']); // v48: макет боя с Маткой (?mock=1&tab=boss&queen=1)
     if (/fight=1/.test(location.search)) { locs.forest.push(['demo_viewer', 1300, 1200, 'warrior', 7, 'forest', 'moon_m_warrior', 'black', '', 0, 120, 'm', 'goblin', 60], ['mira77', 1500, 1220, 'mage', 5, 'forest', 'fire_f_mage', 'red', '', 0, 120, 'f', 'wolf', 35], ['gnomik', 1700, 1180, 'priest', 3, 'forest', 'none_m_priest', 'blond', '', 0, 120, 'm', 'mimic', 90], ['oddone', 1900, 1180, 'archer', 2, 'forest', 'nosuch', '', '', 0, 120, 'm', 'dragon', 50]); locs.boss.push(['ironpaw', 1, 1, 'paladin', 9, 'boss', 'gold_f_paladin', '', '', 0, 120, 'f'], ['redhood', 1, 1, 'assassin', 8, 'boss', 'silver_m_assassin', '', '#3a8ad8', 0, 120, 'm']); }
     state = { type: 'state', online: !/offline=1/.test(location.search), t: Date.now(), cam: 'camp', locs, boss: /queen=1/.test(location.search) ? { ph: 'fight', name: 'Королева-Матка', key: 'queen_boss', flt: '', hp: 11800, mhp: 17100, in: 0, n: 5, lair: /nolair=1/.test(location.search) ? undefined : 'boss_queen', sw: /nolair=1/.test(location.search) ? undefined : [4, 2] } : /fight=1/.test(location.search) ? { ph: 'fight', name: 'Проклятый огр', key: 'ogre_boss', flt: 'hue-rotate(220deg) saturate(.8) brightness(.9)', hp: 4200, mhp: 9000, in: 0, n: 2 } : { ph: 'wait', name: 'Тролль', in: 540000, n: 0 },
-      me: { g9: /[?&]g9=1/.test(location.search) ? { vote: 'lisa_fox', dep: 200, medal: Date.now() + 2 * 864e5, inQ: false, went: 0, fight: /g9fight=1/.test(location.search) ? ['Тотем', 60, 0, 0] : null } : undefined, k6: 'moon_m_warrior', dy: '', fm: /fight=1/.test(location.search) ? ['goblin', 'Гоблин', 31, 52, 0] : null, n: 'demo_viewer', cls: 'warrior', cn: 'Воин', lv: 7, xp: 210, xpN: 350, hp: 86, mhp: 120, gold: 340, pot: 2, food: 3, sd: 4, sdp: 1, gd: 'Лунные тени', gid: 'moon', eqOwn: ['w_sword1', 'r_str', 'r_def', 'a_light', 'r_hp'], eqOn: { weapon: 'w_sword1', ring1: 'r_str', ring2: 'r_def', trinket: 'a_light' }, sr: [['❤', 'Здоровье', '86/120 (+15)'], ['⚔', 'Урон', '14 (+2)'], ['🛡', 'Защита', '9 (+2)'], ['🔮', 'Магия', '+3 к урону'], ['💖', 'Лечение', '—'], ['🥋', 'Броня', 'нет'], ['🌱', 'Семена', '4 · ✨ волшебные 1'], ['🍲', 'Готовка (наград сегодня)', '1'], ['⭐', 'Уровень', '7 · 210/350 XP'], ['💰', 'Золото', '340']], tt: ['Огородник', 'Гроза крыс'], ttOn: 'Огородник', ttOn: 'Огородник', hair: 'black', of: ['plant2', 'carrot2', 'harv4'], pty: false, st: 'camp', loc: 'camp', mode: 'idle',
+      me: { fs: /lake=1/.test(location.search) ? { lv: 4, xp: 20, xn: 400, z: 0.21, cd: 0, n: 3, bag: { karas: 2, okun: 1 }, ph: /bite=1/.test(location.search) ? "bite" : undefined, f: "shuka", d: 0.6, nm: "Щука", left: 25, tok: "m1" } : undefined, g9: /[?&]g9=1/.test(location.search) ? { vote: 'lisa_fox', dep: 200, medal: Date.now() + 2 * 864e5, inQ: false, went: 0, fight: /g9fight=1/.test(location.search) ? ['Тотем', 60, 0, 0] : null } : undefined, k6: 'moon_m_warrior', dy: '', fm: /fight=1/.test(location.search) ? ['goblin', 'Гоблин', 31, 52, 0] : null, n: 'demo_viewer', cls: 'warrior', cn: 'Воин', lv: 7, xp: 210, xpN: 350, hp: 86, mhp: 120, gold: 340, pot: 2, food: 3, sd: 4, sdp: 1, gd: 'Лунные тени', gid: 'moon', eqOwn: ['w_sword1', 'r_str', 'r_def', 'a_light', 'r_hp'], eqOn: { weapon: 'w_sword1', ring1: 'r_str', ring2: 'r_def', trinket: 'a_light' }, sr: [['❤', 'Здоровье', '86/120 (+15)'], ['⚔', 'Урон', '14 (+2)'], ['🛡', 'Защита', '9 (+2)'], ['🔮', 'Магия', '+3 к урону'], ['💖', 'Лечение', '—'], ['🥋', 'Броня', 'нет'], ['🌱', 'Семена', '4 · ✨ волшебные 1'], ['🍲', 'Готовка (наград сегодня)', '1'], ['⭐', 'Уровень', '7 · 210/350 XP'], ['💰', 'Золото', '340']], tt: ['Огородник', 'Гроза крыс'], ttOn: 'Огородник', ttOn: 'Огородник', hair: 'black', of: ['plant2', 'carrot2', 'harv4'], pty: false, st: 'camp', loc: 'camp', mode: 'idle',
         veg: { cucumber: 4, tomato: 2, carrot: 0, eggplant: 1, pumpkin: 0 }, wd: 7, rw: { hike: 1, cook: 1, quest: 2 }, qs: /quest=0/.test(location.search) ? { c: 0, d: 0, l: [] } : { c: ['Сходить в 2 похода', 1, 2, '+30 золота, +20 опыта'], d: 3, l: [['Приготовить 2 блюда', '+20 золота, +10 опыта'], ['Посадить 2 грядки', '+15 золота, +5 опыта, +2 семян'], ['Победить 5 монстров', '+25 золота, +15 опыта']] }, mg: { left: 1, max: 2, cd: 1260, seeds: 1 }, sal: { left: 3, max: 4, reset: 1900000, can: false, total: 1 }, rcp: [3, 1, 1, 0, 3, 0], cd: 75, buffs: 1, q: null, iv: { m: [['🪵', 'Дерево', 12], ['🪨', 'Камень', 5], ['⛓️', 'Железо', 1]], f: [['🥗', 'Овощной салат', 1], ['crop_carrot', 'Тушёная морковь (активно)', 8]], p: [['❤️', 'Зелье лечения', 2]], c: [] } },
       ref: /bc=1/.test(location.search) ? Object.assign({}, MOCK_REF, { bc: 5 }) : MOCK_REF };
     // v48.2: ?cast=1[&win=red|yellow|purple&cls=priest|mage|paladin|archer] — макет полосы каста босса (идёт по кругу)
@@ -893,7 +900,7 @@
       const R = setRows(me, set, {}, MOCK_REF), ch = R.filter(r => r.k === 'new'); ch.forEach(r => { me.eqOn[r.s] = r.id; }); Z.a = n; syncMockEqS(me); render();
       const sk = R.filter(r => r.k === 'sold' || r.k === 'cls'); return { id: m.id, ok: true, msg: `👕 надевает сет ${n}: ${ch.length} ${ch.length === 1 ? 'вещь' : 'вещи'}${sk.length ? '; пропущено: ' + sk.map(r => r.name).join(', ') : ''} (демо)` }; }
     return { id: m.id, ok: false, msg: 'как пользоваться: !сет 1 / !сет 2 (демо)' }; }
-  const MOCK_REF = { g9: /[?&]g9=1/.test(location.search) ? { gm: true, bank: true, hike: true, minVotes: 2, rewardGold: 150, medalDays: 3, medalEvery: 14, maxDep: 1000, waves: 5, hmin: 2, hmax: 5, hwait: 10, noGmMin: 200, elect: 0, // v9: демо меню гильдии (?mock=1&g9=1)
+  const MOCK_REF = { wn: /[?&]winter=1/.test(location.search) ? { on: 1, intro: 1, st: 1, d: 3, need: 15, cost: 25, per: 5, dc: 0, dn: [], ds: [], top: [['Phacia', 64], ['aascron', 51], ['meyrint', 37]], mp: 50, sv: 4 } : undefined, /* 27.11: макет — Древень пришёл (кнопка «Украсить») */ g9: /[?&]g9=1/.test(location.search) ? { gm: true, bank: true, hike: true, minVotes: 2, rewardGold: 150, medalDays: 3, medalEvery: 14, maxDep: 1000, waves: 5, hmin: 2, hmax: 5, hwait: 10, noGmMin: 200, elect: 0, // v9: демо меню гильдии (?mock=1&g9=1)
     buffs: [['gold', 'Знамя богатства', '+15% золота в походах', 'buff_gold'], ['xp', 'Знамя мудрости', '+15% опыта', 'buff_xp'], ['hp', 'Знамя стойкости', '+10% здоровья', 'buff_hp'], ['dmg', 'Знамя ярости', '+8% урона', 'buff_dmg']],
     g: [{ id: 'moon', gm: 'demo_viewer', gmu: 'demo_viewer', gv: 3, lead: [['lisa_fox', 3], ['kotik_mag', 1]], bank: 1650, buff: null, bwk: 0, prices: [1500, 1500, 1200, 2000], hq: 2, hleft: 7, hsec: 412, hmax: 5, hmin: 3, hu: [['demo_viewer', 'warrior'], ['lisa_fox', 'archer']], rew: 0, members: [['demo_viewer', 'demo_viewer', 0], ['lisa_fox', 'lisa_fox', 0], ['kotik_mag', 'kotik_mag', 1], ['redhood', 'redhood', 0]] },
       { id: 'fire', gm: 'gnomik', gmu: 'gnomik', gv: 4, bank: 300, buff: ['gold', 'Знамя богатства', '+15% золота в походах', Date.now() + 5 * 864e5], prices: [2000, 2000, 1600, 2650], hq: 0, hl: 1, rew: 1, members: [] }] } : undefined, guilds: [['fire', 'Огненный клинок', '#d9482b', 9, 14, 14], ['silver', 'Серебряный лист', '#9fc7d6', 7, 12, 14], ['moon', 'Лунные тени', '#8a6ad8', 6, 11, 14], ['gold', 'Золотой колос', '#e8b830', 5, 10, 14]],
@@ -907,7 +914,7 @@
     gear: [['sword1','Острый меч',1,40,'+5% урон'],['sword2','Рунный клинок',2,80,'+10% урон'],['armor2','Кольчуга',2,80,'+4 защита'],['sword3','Клинок героя',3,120,'+18% урон']] };
   // отправка команды: в бою — через relay (ника нет, его подставит relay из токена); в демо — ответ имитируется на странице
   window.__panelSend = m => {
-    if (mock) { window.__lastMockCmd = m; return setTimeout(() => PanelActions.done(mockReply(m)), 350); }
+    if (mock) { window.__lastMockCmd = m; return setTimeout(() => { const r = mockReply(m); PanelActions.done(r); try { if (r && r.ok && r.msg && state.ref) { const L = state.ref.log || (state.ref.log = []); L.push([Date.now(), ((state.me && state.me.n) || 'demo_viewer') + ' ' + String(r.msg).replace(/\s*\(демо\)\s*$/, '').trim(), 'e']); if (L.length > 60) L.splice(0, L.length - 60); render(); } } catch (e) {} }, 350); } // 28.11: в демо результаты команд пишутся и в журнал (в живой игре журнал ведёт сама игра)
     if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else PanelActions.done({ id: m.id, ok: false, msg: 'нет связи с сервером' });
   };
   function mockReply(m) {
@@ -942,6 +949,7 @@
       const tot = rows.reduce((s, x) => s + x[2], 0); if (me.gold < tot) return { id: m.id, ok: false, msg: `нужно ${tot} з, у тебя ${me.gold} (демо)` }; me.gold -= tot;
       if (all) { dr.i = []; dr.t = 0; dr.ok = 0; dr.w = 'всё целое'; } else { dr.i = dr.i.filter(x => x[0] !== m.arg); dr.t = dr.i.reduce((s, x) => s + x[2], 0); dr.ok = dr.i.length && me.gold >= dr.t ? 1 : 0; }
       syncMockEqS(me); render(); return { id: m.id, ok: true, msg: `кузнец чинит (−${tot} з) (демо)` }; }
+    if (me.au && ((m.cmd === 'экип' && me.au.own.includes(m.arg)) || (m.cmd === 'снять' && m.arg === 'аура'))) { me.au.on = m.cmd === 'экип' ? m.arg : ''; Object.values(state.locs || {}).forEach(L => L.forEach(r => { if (r[0] === me.n) { while (r.length < 19) r.push(''); r[19] = me.au.on; } })); render(); try { window.__auraRefresh && __auraRefresh(); } catch (e) {} return { id: m.id, ok: true, msg: me.au.on ? 'надевает ауру (демо)' : 'аура снята (демо)' }; } // 28.11
     return { id: m.id, ok: true, msg: `выполнено (демо): !${m.cmd}${m.arg ? ' ' + m.arg : ''}` };
   }
   // ---------- v48.2: полоса каста босса (видна на любой вкладке, секундомер идёт сам между снимками) ----------

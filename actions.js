@@ -58,7 +58,15 @@
       const can = cnt > wn, e = me && me.esp && me.esp[id], extra = can && wn > 0, lv = e && !extra ? e[1] : 0;
       const pr = e ? (extra ? Math.round((price || 0) * 0.3) : e[0]) : Math.round((price || 0) * 0.3), nm = n + (lv ? ` +${lv}` : '');
       return { can, pr, lv, extra, nm, row: { ic: ref.ic ? (window.__eqIcK ? window.__eqIcK(id) : id) : '', label: nm + (extra ? ' (лишняя копия)' : ''), sub: can ? `кузня · ${pr} з${lv ? ' · с учётом заточки' : ''}` : 'сначала сними вещь', dis: !can, arg: id, cmd: 'продать', confirm: can ? `Продать «${nm}» за ${pr} золота?${lv ? `\nЗаточка +${lv} пропадёт.` : ''}` : '' } }; };
-    const shop = () => (ref.eq || []).filter(i => !i[4] || (me && i[4].includes(me.cls))).map(([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
+    // 28.11: ауры в кузнице — надеть / снять свои (ауры только из сундуков, не продаются)
+    const RAR9 = { rare: 'редкая', epic: 'эпическая', legendary: 'легендарная' };
+    const auraShop = () => { const A = ref.au || [], my = (me && me.au) || null; if (!A.length || !my) return [];
+      const L = A.filter(a => a[2] > 0 || my.own.includes(a[0])).map(([id, name, price, r]) => { const own = my.own.includes(id), on = my.on === id;
+        if (own) return { label: '✨ Аура «' + name + '»', sub: on ? 'надета · нажми, чтобы снять' : 'есть · надеть', arg: on ? 'аура' : id, cmd: on ? 'снять' : 'экип' };
+        return { label: '✨ Аура «' + name + '»', sub: `${price} з · ${RAR9[r] || r} · только вид`, dis: gold < price, arg: id, confirm: `Купить ауру «${name}» за ${price} золота? Это только внешний вид.` }; });
+      return L.length ? [{ note: 1, label: 'Ауры', sub: 'твои ауры · только вид · редко выпадают из сундуков' }].concat(L) : []; };
+    const shop = () => shopGear().concat(auraShop());
+    const shopGear = () => (ref.eq || []).filter(i => !i[4] || (me && i[4].includes(me.cls))).map(([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
       const own = me && (me.eqOwn || []).includes(id), on = me && eqWorn(id);
       const ic = ref.ic ? (window.__eqIcK ? window.__eqIcK(id) : id) : ''; // v7panel21 п.1: иконка вещи на кнопке
       const so9 = +(me && me.g9 && me.g9.so) || 0, pp = so9 ? Math.round(price * (1 - so9 / 100)) : price; // v9d: скидка гильдии недели
@@ -213,23 +221,58 @@
     const sharpBtn = () => shp || shr.cost ? [['✨', 'Заточка', 'заточка', sharpen, shp ? `✦${shp.s} 🍀${shp.l}` : 'обновите игру']] : [];
     const px494 = +(ref && ref.px) >= 494; // v49.4: игра понимает «снять квест» и «купить семена N»
     const hairBtn = hairOk ? ['💈', 'Парикмахер', 'парикмахер', hair, `${ref.hairPrice || 250} з`] : ['💈', 'Парикмахер', 'парикмахер', '', HAIR_OFF_TEXT, null, true];
+    // 27.11: все новогодние активности — одной кнопкой «🎄 Новый год» в каждой локации (на телефоне не уезжают в «ещё»)
+    const xmasBtn = () => { const W = (() => { const xm = me && (me.xm || (/[?&]winter=1/.test(location.search) ? { adv: 0, st: 0, own: [], on: '', gl: 3, gc: 40, sb: 0 } : null)); if (!xm) return []; // v13: зима — подарок дня, наряд, снежок, подарить
+          const DS9 = { kolpak: 'колпак', mish: 'мишура', roga: 'рожки', snezh: 'снежинка', venok: 'венок', zvezda: 'звезда' }, DN9 = { kolpak: 'Колпак Деда Мороза', mish: 'Мишура', roga: 'Оленьи рожки', snezh: 'Снежинка-заколка', venok: 'Венок из остролиста', zvezda: 'Звезда над головой' };
+          const near = () => { const P = window.__panel, st = P && P.state, mine = String((me && me.n) || '').toLowerCase(), seen = {}, L = [];
+            Object.values((st && st.locs) || {}).forEach(arr => (arr || []).forEach(t => { const n = String(t[0]); if (!n || n.toLowerCase() === mine || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = 1; L.push(n); })); return L.sort((a, b) => a.localeCompare(b)); };
+          const adv = ['🎁', 'Подарок дня', 'подарок', '', xm.adv ? `есть · серия ${xm.st}` : `серия ${xm.st}${(xm.st + 1) % 7 === 0 ? ' · ★ легенд.' : (xm.st + 1) % 3 === 0 ? ' · редкий' : ''}`]; if (xm.adv) adv._soft = 1;
+          const own = (xm.own || []).map((id, i) => ({ label: (DN9[id] || id) + (xm.on === id ? ' ✓' : ''), sub: xm.on === id ? 'надето' : 'надеть', arg: String(i + 1), dis: xm.on === id }));
+          const dress = ['🎀', 'Наряд', 'наряд', () => own.length ? own.concat(xm.on ? [{ label: 'Снять украшение', arg: 'снять' }] : []) : [{ label: 'Украшений пока нет', sub: 'они бывают в новогодних коробках', dis: true }], xm.on ? DS9[xm.on] || xm.on : own.length ? 'не надето' : 'пока нет'];
+          const snow = ['❄', 'Снежок', 'снежок', () => [{ label: 'В кого попадётся', sub: 'случайный герой рядом', arg: '' }].concat(near().slice(0, 30).map(n => ({ label: n, sub: 'нужно быть в одной локации', arg: n }))), xm.sb > 0 ? `лепится… ${xm.sb} с` : 'кинуть!']; if (xm.sb > 0) snow._soft = 1;
+          const gift = ['🎁', 'Подарить', 'подарить', () => near().slice(0, 40).map(n => ({ label: n, sub: `коробка за ${xm.gc} з`, arg: n, confirm: `Подарить ${n} новогоднюю коробку за ${xm.gc} золота?`, dis: (me.gold || 0) < xm.gc || xm.gl <= 0 })), xm.gl > 0 ? `ещё ${xm.gl} · ${xm.gc} з` : 'на стрим всё']; if (xm.gl <= 0) gift._soft = 1;
+          const wn0 = ref && ref.wn, hor = ['🎶', 'Хоровод', 'хоровод', () => { if (window.__hor) window.__hor.open(); return null; }, xm.hd ? `сегодня ${xm.hd}%` : 'у ёлки, под музыку'];
+          const top0 = (wn0 && wn0.top) || (/[?&]winter=1/.test(location.search) ? [['Phacia', 64], ['aascron', 51], ['meyrint', 37]] : []), mp = (wn0 && wn0.mp) || 50, my = xm.pts || 0;
+          const rate = ['🏆', 'Рейтинг ивента', '', () => [{ note: 1, label: `Твои очки: ${my}` + (my >= mp ? ' ✓' : ` из ${mp}`), lines: [[my >= mp ? 'Подарок 28.12' : 'До подарка 28.12', my >= mp ? 'будет под ёлкой ✓' : `ещё ${mp - my} очк.`, my >= mp ? 'nx' : '']].concat(top0.map((t, i) => [`${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${t[0]}`, `${t[1]} очк.`, i < 3 ? 'nx' : ''])).concat(xm.tn ? [['Реальные призы', `дней с общением: ${xm.td || 0} из ${xm.tn}` + ((xm.td || 0) >= xm.tn ? ' ✓' : ''), (xm.td || 0) >= xm.tn ? 'nx' : ''], ['Правило', `реальные призы получают те, кто регулярно общается в чате: ${xm.tn}+ разных дней, когда написал ${xm.tm || 3}+ обычных сообщений (команды не считаются)`, 'mx']] : []).concat([['Как получать очки', 'подарок дня 5 · хоровод до 4 · подарить 3 · украсить ёлку 2 · снежки до 3', 'mx']]) }], my >= mp ? `${my} ✓` : `${my} из ${mp}`];
+          const horOn = (wn0 && wn0.intro) || /[?&]winter=1/.test(location.search);
+          const deco = (() => { const wn = ref && ref.wn; if (!wn || !wn.intro) return []; // v12: нарядить Древня
+          const full = wn.st >= 5, mine = me ? +me.wd9 || 0 : 0, d = ['🎄', 'Украсить Древня', 'украсить', '', full ? 'наряжен полностью ✨' : mine >= wn.per ? 'на этот стрим хватит' : `${wn.d}/${wn.need} · этап ${wn.st}/5 · ${wn.cost} з`];
+          if (full || mine >= wn.per) d._soft = 1; return [d]; })()[0];
+          const it = (b, extra) => Object.assign({ label: b[0] + ' ' + b[1], sub: b[4] || '', cmd: b[2], arg: typeof b[3] === 'string' ? b[3] : '' }, typeof b[3] === 'function' ? { next: b[3]().map(o => Object.assign({ cmd: b[2] }, o)) } : {}, b._soft ? { soft: 1 } : {}, extra || {});
+          const L = [it(adv)]; if (horOn) L.push({ label: '🎶 Хоровод', sub: hor[4], fn: () => { if (window.__hor) window.__hor.open(); } }); if (deco) L.push(it(deco));
+          if (me && me.xm && me.xm.tg > 0) L.unshift(me.xm.tg === 1 ? { label: '🎄 Подарок под ёлкой', sub: 'итоги ивента — открыть!', cmd: 'ёлка' } : { label: '🎄 Подарок под ёлкой', sub: 'уже открыт ✓', dis: 1, cmd: 'ёлка' }); // 28.11: финал ивента
+          if (me && me.xm && me.xm.gq && me.xm.gq.length) L.unshift({ label: '🎁 Открыть подарок', sub: 'от ' + me.xm.gq[0] + (me.xm.gq.length > 1 ? ` · всего ${me.xm.gq.length}` : ''), cmd: 'распаковать' });
+          L.push(it(dress), /* снежок и подарок — нажатием на героя (wint.js) */ { label: '🏆 Рейтинг ивента', sub: `твои очки: ${my}`, next: rate[3]() });
+          return { L, sub: xm.adv ? (xm.hd ? `хоровод ${xm.hd}%` : 'хоровод, ёлка, снежки') : 'подарок дня ждёт!' }; })();
+      if (!W || Array.isArray(W)) return []; return [['🎄', 'Новый год', 'подарок', () => W.L, W.sub]]; };
+    // 28.11: подарки от других игроков — лежат нераспакованными, открываются отсюда (и из инвентаря)
+    const giftQ = me && me.xm && me.xm.gq || [], giftBtn = giftQ.length ? [['🎁', 'Подарки', 'распаковать', '', `открыть · от ${giftQ[0]}${giftQ.length > 1 ? ' и ещё ' + (giftQ.length - 1) : ''}`]] : [];
     return {
-      town: [['📜', 'Задание', 'квест', quests, me && me.rw && me.rw.quest > 0 ? `осталось: ${me.rw.quest}` : 'квесты кончились'],
+      town: [...xmasBtn(), ['📜', 'Задание', 'квест', quests, me && me.rw && me.rw.quest > 0 ? `осталось: ${me.rw.quest}` : 'квесты кончились'],
         ['✖', 'Отменить квест', 'снять', 'квест', !px494 ? 'обновите игру до v49.4' : me && me.q ? 'квест сгорит' : 'нет квеста', me && me.q ? 'Отменить квест? Он сгорит.' : null, !px494 || !(me && me.q)], // v49.4: relay не знает «отмена» — шлём «снять квест» (понимает game.js v49.4)
         ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me && me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn(), hairBtn,
         ['🏗', 'Вклад', 'вклад', () => bldPick('town'), 'в постройку города'], ['💰', 'Продать', 'продать', () => crops, 'овощи на рынке']],
-      garden: [['🚶', 'На огород', 'огород', '', 'к своей грядке'], ['🌰', 'Семена', 'семена', '', '3 в день'], (px494 ? ['💰', 'Купить семена', 'купить', () => [1, 3, 5].map(k => ({ label: k + ' шт.', sub: k * 150 + ' з', arg: 'семена ' + k, confirm: `Купить ${k} шт. семян за ${k * 150} золота?` })), '150 з/шт'] : ['💰', 'Купить семена', 'купить', '', 'обновите игру до v49.4', null, true]), ['🌱', 'Посадить', 'посадить', '', ''],
+      garden: [...xmasBtn(), ['🚶', 'На огород', 'огород', '', 'к своей грядке'], ['🌰', 'Семена', 'семена', '', '3 в день'], (px494 ? ['💰', 'Купить семена', 'купить', () => [1, 3, 5].map(k => ({ label: k + ' шт.', sub: k * 150 + ' з', arg: 'семена ' + k, confirm: `Купить ${k} шт. семян за ${k * 150} золота?` })), '150 з/шт'] : ['💰', 'Купить семена', 'купить', '', 'обновите игру до v49.4', null, true]), ['🌱', 'Посадить', 'посадить', '', ''],
         ['⏳', 'Грядка', 'грядка', '', 'сколько ждать'], ['🐞', 'Жуки', 'жуки', '', 'отогнать'], ['🧺', 'Собрать', 'собрать', '', 'урожай'],
         ['✨', 'Магия', 'магия', '', magicSub], ['🔁', 'Обмен', 'обмен', '', '10 сорняков → овощ', 'Обменять 10 сорняков на овощ?'], ['🥗', 'Салат', 'салат', '', 'на переработке — скоро вернётся', null, true /* 30.11: выключен */], ['📦', 'Урожай', 'урожай', '', 'что у меня есть'],
         ['🍲', 'Готовить', 'готовить', recipes, me && me.ccd > 0 ? `КД ${Math.floor(me.ccd / 60)}:${String(me.ccd % 60).padStart(2, '0')}` : 'можно'], ['💰', 'Продать', 'продать', () => crops, 'овощи'], ['🏗', 'Вклад', 'вклад', () => bldPick('garden'), 'в сарай']],
-      camp: [['🏰', 'Гильдия', 'гильдия', guildMenu, me && me.gd ? me.gd : 'выбрать'],
+      lake: (() => { const fs = me && me.fs, FN = { karas: 'карась', okun: 'окунь', yorsh: 'ёрш', shuka: 'щука', som: 'сом', karp: 'нов. карп', zolotaya: 'золотая рыбка', boot: 'сапог', hook: 'крючок' }; // v11: рыбалка
+        const sub = !fs ? 'на озеро с удочкой' : fs.ph === 'bite' ? 'КЛЮЁТ! жми' : fs.ph === 'pull' ? 'тянем…' : fs.ph === 'wait' || fs.ph === 'go' ? 'ждём поклёвку…' : fs.cl === 0 ? (fs.ph9 ? 'в этот час всё' : 'на этот стрим всё') : fs.cd > 0 ? `через ${Math.floor(fs.cd / 60)}:${String(fs.cd % 60).padStart(2, '0')} · ещё ${fs.cl}` : `ур. ${fs.lv} · забросов ${fs.cl} из ${fs.cm || 5}${fs.ph9 ? ' в час' : ''}`;
+        const bag = fs && fs.bag ? Object.entries(fs.bag) : [], nb = bag.reduce((s, x) => s + x[1], 0);
+        const r = ['🎣', 'Рыбачить', 'рыбалка', '', sub], sl = ['💰', 'Продать рыбу', 'продать', 'рыба', nb ? bag.map(([k, n]) => `${FN[k] || k} ×${n}`).join(', ') : 'сумка пуста'];
+        if (fs && fs.ph !== 'bite' && (fs.ph || fs.cd > 0 || fs.cl === 0)) r._soft = 1; if (!nb) sl._soft = 1;
+        const tkb = ['🧰', 'Снасти', 'удочка', () => { tackleSheet(); }, fs && fs.luck > 0 ? `🍀 удача ещё ${fs.luck}` : fs && fs.bs ? `наживка: ${({ worm: 'червяк', blood: 'мотыль', spoon: 'блесна' })[fs.bs] || fs.bs} ×${(fs.bt || {})[fs.bs] || 0}` : 'удочки и наживка'];
+        return [...xmasBtn(), r, tkb, sl]; })(),
+      camp: [...xmasBtn(),
+        ['🏰', 'Гильдия', 'гильдия', guildMenu, me && me.gd ? me.gd : 'выбрать'],
         ['✔', 'Да', 'да', '', 'подтвердить гильдию'], ['✖', 'Нет', 'нет', '', 'отменить выбор'], ['🏗', 'Вклад', 'вклад', () => bldPick('camp'), 'костёр, палатка']],
-      forest: [...g9FocusBtn, ['⚔', 'В поход', 'поход', '', hike], ...(me ? [turnBtn] : []), ['🛡', 'Пати-поход', 'пати', '', me && me.pty ? 'вы в очереди' : 'вместе с другими']],
+      forest: [...xmasBtn(), ...g9FocusBtn, ['⚔', 'В поход', 'поход', '', hike], ...(me ? [turnBtn] : []), ['🛡', 'Пати-поход', 'пати', '', me && me.pty ? 'вы в очереди' : 'вместе с другими']],
       boss: bossOrder(me, [['☠', 'Записаться', 'босс', '', 'в отряд на босса'], ['👊', 'Удар', 'удар', '', 'раз в 60 с'], ['💚', 'Лечить', 'лечить', '', 'раз в 30 с'],
         ['💫', 'Оглушить', 'оглушить', '', 'красный каст'], ['🕸', 'Связать', 'связать', '', 'жёлтый каст'], ['🔮', 'Очистить', 'очистить', '', 'фиолетовый каст'],
         ['🐌', 'Замедлить', 'замедлить', '', 'замедлить каст'], ['🛡', 'Заслон', 'заслон', '', 'щит отряду'], ['🎯', 'Прикрыть', 'прикрыть', '', 'принять удар Метки'], ['✝', 'Воскресить', 'воскресить', '', 'поднять союзника']]),
-      me: me ? [turnBtn, ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
+      me: me ? [...giftBtn, turnBtn, ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
         ...(me.pt && me.pt.length ? [['🐾', 'Питомец', 'экип', pets, ((me.pt.find(p => p[0] === me.ptOn) || [])[1]) || 'не взят']] : []),
+        ...(me.au && me.au.own && me.au.own.length ? [['✨', 'Аура', 'экип', () => auraShop().filter(o => !o.note), me.au.on ? ((((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on) : 'не надета']] : []), // 28.11
         hairBtn, ['🏰', 'Гильдия', 'гильдия', guildMenu, me.gd || 'выбрать'], ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn()]
         : [['🧙', 'Стать героем', 'вступить', '', 'нужна награда канала']]
     };
@@ -316,6 +359,87 @@
     bossCdTick();
   }
   // окно выбора/подтверждения
+  // 28.11: окно «подарок открыт» (макет A) — коробка раскрывается, лут вылетает карточками. Для !подарок, !распаковать, !ёлка.
+  const GR_DECO = { 'Колпак Деда Мороза': 'kolpak', 'Мишура': 'mish', 'Оленьи рожки': 'roga', 'Снежинка-заколка': 'snezh', 'Венок из остролиста': 'venok', 'Звезда над головой': 'zvezda' };
+  const GR_VEG = { 'Огурец': 'cucumber', 'Помидор': 'tomato', 'Морковь': 'carrot', 'Баклажан': 'eggplant', 'Золотая тыква': 'pumpkin' };
+  function grItem(t) {
+    const x = t.trim().replace(/^./, c => c.toUpperCase()), I = (src, cls, tag, hint) => ({ x, ic: `<img src="${src}" alt="">`, cls, tag, hint }), E = (e, cls, tag, hint) => ({ x, ic: `<span>${e}</span>`, cls, tag, hint });
+    { const m = /^снаряжение:\s*([^(—]+?)\s*(?:\(([^)]*(?:\([^)]*\)[^)]*)*)\))?\s*(?:—.*)?$/i.exec(x); if (m) return Object.assign(E('🛡️', 'r', 'снаряжение', 'надеть: Мой герой'), { x: m[1], st: m[2] || '' }); }
+    { const AU9 = { 'Пламя': 'fire', 'Иней': 'frost', 'Листопад': 'leaf', 'Лунная пыль': 'moon', 'Тень': 'shadow', 'Золотое сияние': 'gold' }, m = /^Аура:\s*(.+)$/.exec(x); if (m && AU9[m[1].trim()]) return Object.assign(I(`img/auras/${AU9[m[1].trim()]}.png?v=6`, m[1].trim() === 'Золотое сияние' ? 'L' : 'r', 'аура', 'надеть: Мой герой → Аура'), { x: m[1].trim(), nw: 1 }); }
+    { const m = /^(Аура|Шляпа|Сет|Питомец):\s*(.+)$/.exec(x); if (m) return Object.assign(E({ Аура: '✨', Шляпа: '🎩', Сет: '👘', Питомец: '🐾' }[m[1]], 'r', m[1].toLowerCase(), 'надеть: Мой герой'), { x: m[2] }); }
+    if (/золот/i.test(x)) { const m = /^(.*?золот\S*)\s*\((.+)\)$/i.exec(x); return Object.assign(E('🪙', 'g', '', m ? m[2] : ''), { x: m ? m[1] : x }); }
+    if (/блесна/i.test(x)) return I('img/fish/spoon.png?v=1', 'r', 'наживка', 'на новогоднего карпа: Озеро → Снасти');
+    if (/пряник/i.test(x)) return I('img/ic/pryanik.png?v=1', 'u', 'снек', 'съест сам перед походом');
+    if (/эликсир/i.test(x)) return I('img/ic/pot_gold.png', 'r', 'зелье', 'в инвентарь');
+    if (/удач/i.test(x)) return I('img/ic/pot_green.png', 'u', 'зелье', 'в инвентарь');
+    if (/зелье|отвар/i.test(x)) return I('img/ic/pot_red.png', 'u', 'зелье', 'в инвентарь');
+    if (/семен|семя/i.test(x)) return E('🌱', 'r', 'семена', 'посадить на огороде');
+    { const m = /украшение «([^»]+)»/i.exec(x); if (m && /^Звезда 2026/.test(m[1])) return Object.assign(I('img/winter/deco_zvezda.png', 'L', 'украшение · эксклюзив', 'уже надето!'), { x: m[1], ic: '<img src="img/winter/deco_zvezda.png" style="filter:hue-rotate(160deg) saturate(1.3)" alt="">' }); if (m) return Object.assign(I(`img/winter/deco_${GR_DECO[m[1]] || 'mish'}.png`, 'r', 'украшение', /надето/.test(x) ? 'уже надето!' : 'надеть: Новый год → Наряд'), { x: m[1], nw: 1 }); }
+    if (/аура/i.test(x)) return Object.assign(I('img/auras/xmas.png?v=6', 'L', 'аура', /надета/.test(x) ? 'уже надета!' : 'надеть: Мой герой → Аура'), { x: x.replace(/\s*\(надета\)/, '').replace(/^аура\s*/i, ''), nw: 1 });
+    if (/^🎟/u.test(x)) return Object.assign(E('🎟', 'L', 'приз', ''), { x: x.replace(/^🎟\s*/u, '') });
+    if (/титул/i.test(x)) return Object.assign(E('👑', 'L', 'титул', ''), { x: x.replace(/^титул\s*/i, ''), nw: 1 });
+    if (/место|сертификат|мемкоин|₽/i.test(x)) { const m = /^(?:🏆\s*)?(\d+ место):\s*(.+)$/u.exec(x); return Object.assign(E('🏆', 'L', m ? 'приз · ' + m[1] : 'приз', ''), { x: m ? m[2] : x.replace(/^🏆\s*/u, '') }); }
+    { const m = /^([А-ЯЁа-яё ]+?) ×(\d+)$/.exec(x); if (m && GR_VEG[m[1]]) return I(`img/veg/${GR_VEG[m[1]]}.png`, '', 'овощи', 'в амбар'); }
+    { const m = /^(Дерево|Камень|Железо)\s*\+(\d+)$/.exec(x); if (m) return I(`img/ic/${{ Дерево: 'wood', Камень: 'stone', Железо: 'iron' }[m[1]]}.png`, '', 'материалы', 'для стройки в городе'); }
+    return E('🎁', '', '', '');
+  }
+  window.__giftReveal = (t, m) => giftReveal(t, m); // тест/макет
+  function grSplit(t, sep) { sep = sep || ', '; const o = []; let d = 0, c = ''; for (let k = 0; k < t.length; k++) { const ch = t[k]; if (ch === '(' || ch === '«') d++; else if ((ch === ')' || ch === '»') && d > 0) d--; if (!d && t.startsWith(sep, k)) { o.push(c); c = ''; k += sep.length - 1; continue; } c += ch; } o.push(c); return o.map(z => z.trim()).filter(Boolean); } // запятые внутри (…) и «…» не делят предметы
+  function giftReveal(title, msg) {
+    let s = String(msg || '').replace(/\s*\(демо\)\s*$/, '').replace(/^[🎁🎄]\s*/u, '');
+    const i = s.indexOf(': '), head = i > 0 ? s.slice(0, i) : '', parts = grSplit(i > 0 ? s.slice(i + 2) : s, ' · '), items = grSplit(parts.shift()).map(grItem), notes = [];
+    parts.forEach(n => { const m = /^(.*?)\s*★\s*(.+?)!?$/u.exec(n); if (m) { items.unshift({ x: m[2].trim(), ic: '<span>🏆</span>', cls: 'L', tag: 'приз', hint: '' }); if (m[1]) notes.push(m[1]); } else notes.push(n); }); // ★ реальный приз из легендарной коробки — отдельной карточкой
+    const sub = /^открывает подарок$/.test(head) ? '' : head.replace(/^подарок от /, 'от ');
+    const s0 = document.getElementById('sheet'); s0.hidden = false;
+    s0.innerHTML = `<div class="sbox grv"><div class="grv-rw"><div class="grv-rays"></div></div><h3>${esc(title)}</h3><div class="grv-box">${/ёлк/.test(title) ? '🎄' : '🎁'}</div>${sub ? `<div class="grv-sub">${esc(sub)}${notes.filter(n => /^серия/.test(n)).map(n => ' · ' + esc(n) + ' 🔥').join('')}</div>` : ''}
+      <div class="grv-row">${items.map((it, k) => `<div class="grv-card ${it.cls}" style="animation-delay:${0.55 + k * 0.18}s">${it.tag ? `<span class="grv-tag">${esc(it.tag)}</span>` : ''}<div class="grv-ic">${it.ic}</div><b${it.nw && it.x.length <= 18 ? ' class="nw"' : ''}>${esc(it.x)}</b>${it.st ? `<small class="grv-st">${esc(it.st)}</small>` : ''}${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</div>`).join('')}</div>
+      ${notes.filter(n => !/^серия/.test(n)).map(n => `<div class="grv-note">${/следующем/.test(n) ? '⭐ ' : ''}${esc(n.replace(/^на следующем/, 'На следующем'))}</div>`).join('')}
+      <button type="button" class="grv-go" data-o="x">Забрать!</button></div>`;
+    s0.onclick = e => { if (e.target === s0 || e.target.closest('.grv-go')) close(); };
+  }
+  if (!document.getElementById('grv-css')) { const st = document.createElement('style'); st.id = 'grv-css'; st.textContent = `
+.sbox.grv{position:relative;overflow-x:hidden;text-align:center;max-width:520px;box-shadow:0 0 40px rgba(255,200,90,.25)}
+.grv>*{position:relative}.grv>.grv-rw{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}.grv h3{font-size:23px;margin:2px 0 0}
+.grv .grv-rays{position:absolute;left:50%;top:92px;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(255,215,120,.17) 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:grvSpin 24s linear infinite,grvFade .5s .35s both;pointer-events:none}
+.grv-box{font-size:68px;line-height:1;margin:8px 0 2px;filter:drop-shadow(0 0 18px rgba(255,210,110,.8));animation:grvBox .7s cubic-bezier(.3,1.6,.5,1) both}
+.grv-sub{font-size:13px;color:#cdb8e0;animation:grvFade .4s .4s both}
+.grv-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.grv-card{min-width:122px;max-width:190px;box-sizing:border-box;padding:10px 6px 8px;border-radius:12px;background:#3a2c47;border:2px solid #6d5a86;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.2;animation:grvPop .5s cubic-bezier(.3,1.5,.5,1) both}
+.grv-card b{font-weight:600}.grv-card b.nw{white-space:nowrap}.grv-card small{font-size:11px;color:#cdb8e0;opacity:.9}
+.grv-ic{height:54px;display:flex;align-items:center;justify-content:center;font-size:42px}.grv-ic img{max-height:54px;max-width:84px}
+.grv-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#a99bbd}
+.grv-card.g{border-color:#f0c060;box-shadow:0 0 14px rgba(240,192,96,.45)}.grv-card.g .grv-tag{color:#f0c060}
+.grv-card.u{border-color:#5fc77a;box-shadow:0 0 14px rgba(95,199,122,.45)}.grv-card.u .grv-tag{color:#5fc77a}
+.grv-card.r{border-color:#b07cff;box-shadow:0 0 14px rgba(176,124,255,.5)}.grv-card.r .grv-tag{color:#b07cff}
+.grv-card.L{border-color:#ffd36b;background:#4a3820;box-shadow:0 0 18px rgba(255,211,107,.6)}.grv-card.L .grv-tag{color:#ffd36b}
+.grv-card small.grv-st{color:#e8d9f5;opacity:.75}.grv-note{font-size:13px;color:#e8d9f5;margin-top:10px}
+.grv-go{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:2px solid #f0c060;background:linear-gradient(#f6c75a,#c8902e);color:#2a1606;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+@keyframes grvSpin{to{transform:rotate(360deg)}}@keyframes grvFade{from{opacity:0}}
+@keyframes grvBox{0%{transform:scale(.3) rotate(-8deg);opacity:0}45%{transform:scale(1.15) rotate(6deg);opacity:1}65%{transform:rotate(-5deg)}100%{transform:none}}
+@keyframes grvPop{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@media(max-width:480px){.grv-row{gap:8px}.grv-card{min-width:96px;max-width:150px;padding:8px 6px;font-size:12px}.grv-box{font-size:54px}}
+@media(prefers-reduced-motion:reduce){.grv *{animation:none!important}}`; document.head.appendChild(st); }
+  // 28.11: «Снасти» на озере — удочки (навсегда) и наживка (1 на заброс)
+  function tackleSheet() {
+    const P9 = window.__panel, me = P9 && P9.state && P9.state.me, fs = (me && me.fs) || {}, tk = fs.tk, lv = +fs.lv || 1, gold = me && me.gold != null ? +me.gold : null, own = fs.rods || [], cur = fs.rod || 'rod0', bt = fs.bt || {}, sel = fs.bs || '';
+    if (!tk) return sheet('🧰 Снасти', [{ note: 1, label: 'Снасти появятся, когда игра обновится', sub: 'обнови страницу чуть позже' }]);
+    const ri = tk[0].findIndex(r => r[0] === cur), s0 = document.getElementById('sheet'); s0.hidden = false;
+    const rods = tk[0].map(([id, nm, price, need, d], i) => { const has = !i || own.includes(id), best = id === cur, worse = i < ri, lock = lv < need;
+      return `<div class="tk-row${best ? ' on' : ''}"><img src="img/fish/${id}.png?v=1" alt=""><div class="tk-t"><b>${esc(nm)}</b><small>${esc(d)}${!has && lock ? ` · нужна рыбалка ${need} ур. (у тебя ${lv})` : ''}</small></div>${best ? '<span class="tk-ok">в руках ✓</span>' : has || worse ? '<span class="tk-ok dim">есть</span>' : `<button type="button" class="tk-b" data-c="удочка" data-a="${i}" data-q="Купить «${esc(nm)}» за ${price} з?"${lock ? ' disabled' : ''}>${price} з</button>`}</div>`; }).join('');
+    const baits = tk[1].map(([id, nm, price, d]) => { const n = +bt[id] || 0, on = sel === id;
+      return `<div class="tk-row${on ? ' on' : ''}"><img src="img/fish/${id}.png?v=1" alt=""><div class="tk-t"><b>${esc(nm)} <span class="tk-n">×${n}</span></b><small>${esc(d)}</small></div><div class="tk-bs">${price ? `<button type="button" class="tk-b" data-c="наживка" data-a="${esc(nm.split(' ')[0].toLowerCase())} 10" data-q="Купить ${esc(nm.toLowerCase())} ×10 за ${price * 10} з?">+10 · ${price * 10} з</button>` : ''}${on ? '<span class="tk-ok">на крючке ✓</span>' : n ? `<button type="button" class="tk-b sec" data-c="наживка" data-a="${esc(nm.split(' ')[0].toLowerCase())}">насадить</button>` : ''}</div></div>`; }).join('');
+    s0.innerHTML = `<div class="sbox tk"><h3>🧰 Снасти</h3>${gold != null ? `<div class="tk-g">у тебя ${gold} з · рыбалка ${lv} ур.</div>` : ''}<div class="tk-h">Удочки — навсегда, работает лучшая</div>${rods}<div class="tk-h">Наживка — одна на заброс</div>${baits}${sel ? '<button type="button" class="tk-b sec wide" data-c="наживка" data-a="нет">Рыбачить без наживки</button>' : ''}<button type="button" class="tk-x" data-o="x">Закрыть</button></div>`;
+    s0.onclick = e => { if (e.target === s0 || e.target.closest('.tk-x')) return close(); const b = e.target.closest('.tk-b'); if (!b || b.disabled) return;
+      const go = () => { close(); fire(b.dataset.c, b.dataset.a, 'Снасти'); }; if (b.dataset.q) sheet(b.dataset.q, [{ label: 'Да', go }]); else go(); };
+  }
+  if (!document.getElementById('tk-css')) { const st = document.createElement('style'); st.id = 'tk-css'; st.textContent = `
+.sbox.tk{max-width:520px}.tk-g{font-size:12px;color:#cdb8e0;margin:-4px 0 6px}.tk-h{font-size:12px;font-weight:700;color:#ffd36b;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 6px}
+.tk-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#3a2c47;border:1px solid #4d3d5f;margin-bottom:6px}.tk-row.on{border-color:#f0c060;box-shadow:0 0 10px rgba(240,192,96,.3)}
+.tk-row img{width:46px;height:46px;object-fit:contain;flex:none}.tk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.tk-t small{font-size:11.5px;color:#cdb8e0;line-height:1.25}.tk-n{font-weight:500;color:#cdb8e0}
+.tk-bs{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.tk-b{border:1px solid #f0c060;background:linear-gradient(#f6c75a,#c8902e);color:#2a1606;font:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.tk-b.sec{background:#2a1f33;color:#f3e9d2;border-color:#8a7aa0}.tk-b[disabled]{opacity:.45;cursor:default}.tk-b.wide{width:100%;margin-top:4px}.tk-ok{font-size:12px;color:#9fe0a0;white-space:nowrap}.tk-ok.dim{color:#a99bbd}
+.tk-x{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:2px solid #8a7aa0;background:#3a2c47;color:#f3e9d2;font:inherit;font-weight:700;cursor:pointer}`; document.head.appendChild(st); }
+  window.__tackle = () => tackleSheet(); // тест
   function sheet(title, opts) {
     const s = document.getElementById('sheet'); s.hidden = false;
     s.innerHTML = `<div class="sbox"><h3>${esc(title)}</h3><div class="sopts">${opts.length ? opts.map((o, i) => o.note ? (o.lines ? `<div class="snote sinfo">${o.label ? `<b>${esc(o.label)}</b>` : ''}${o.lines.map(([k, v, c]) => `<div class="sl${c ? ' ' + c : ''}"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : `<p class="snote"><b>${esc(o.label)}</b><br>${esc(o.sub || '')}</p>`) : `<button data-o="${i}"${o.dis ? ' disabled' : ''}${o.pic ? ' class="hasp"' : ''}>${o.pic ? `<img class="opic" src="${esc(o.pic)}" alt="" onerror="this.remove()"><span class="otx">` : ''}<span class="al">${o.ic ? `<img class="oic" src="img/ic/${esc(String(o.ic).split('~')[0])}.png" alt=""${+String(o.ic).split('~')[1] ? ` style="filter:hue-rotate(${+String(o.ic).split('~')[1]}deg)"` : ''} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'oic icfb',textContent:'${/^ring/.test(o.ic) ? '💍' : /^(amu|t\d)/.test(o.ic) ? '📿' : '🎒'}'}))">` : ''}${esc(o.label)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.pic ? '</span>' : ''}</button>`).join('') : '<p class="note">Выбрать пока нечего.</p>'}</div><button class="scancel" data-o="x">Отмена</button></div>`;
@@ -325,10 +449,12 @@
   function ask(d, arg, label, confirm, cmd) {
     if (confirm && window.__betaNoConfirm && window.__betaNoConfirm(cmd || d[2], arg)) confirm = null; // бета: без «Точно?» на бесплатных действиях
     if (confirm) return sheet(confirm, [{ label: 'Да, выполнить', go: () => { close(); fire(cmd || d[2], arg, label); } }]);
-    close(); fire(cmd || d[2], arg, label);
+    const c = cmd || d[2], cb = c === 'подарок' || c === 'распаковать' || c === 'ёлка' ? (m => m.ok ? giftReveal(c === 'подарок' ? 'Подарок дня!' : c === 'ёлка' ? 'Подарок под ёлкой!' : 'Подарок!', m.msg) : sheet(m.ok ? (c === 'подарок' ? '🎁 Подарок дня' : c === 'ёлка' ? '🎄 Подарок под ёлкой' : '🎁 Подарок') : (c === 'подарок' ? 'Подарок дня' : 'Подарок'), [{ note: 1, label: m.ok ? (c === 'подарок' ? 'Что внутри:' : 'Ты открываешь подарок…') : 'Не получилось', sub: m.msg || '' }])) : null; // 27.11: что выпало — окном, а не мелкой строкой
+    close(); fire(c, arg, label, cb);
   }
   function choose(d, opts, title) {
-    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? choose(d, o.next, o.label) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })));
+    if (!opts) return; // v14: кнопка открыла своё окно (хоровод)
+    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.fn ? (close(), o.fn()) : o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? choose(d, o.next, o.label) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })));
   }
   function click(i) {
     const d = curList[i]; if (!d || d[6]) return; if (bossLeft(d[2])) return; // v7panel10: выключенная кнопка команду не шлёт
