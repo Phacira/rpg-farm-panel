@@ -922,6 +922,15 @@
   function mobMeta(id, name, st) {
     return { id, name: name || MOB_RU[id] || id, h: MOB_H[id] || 140, group: MOB_GROUP[id] || 1, flip: mobFlip(id, st) };
   }
+  // 30.11: свойства мобов (как в игре) — подпись над именем, наведение/тап — описание
+  const MOB_AFF = { regen: ['Живучий', '#7dff9a', 'Понемногу лечится — бейте быстрее.'], armor: ['Бронированный', '#c8d0dc', 'Получает на 35% меньше урона. «Слабое место» (!бей) пробивает броню.'],
+    mirror: ['Зеркальный', '#b9a2ff', 'Отражает 25% урона магов обратно в мага.'], rage: ['Бешеный', '#ff8a6a', 'Бьёт на 30% сильнее, но и сам получает на 20% больше урона.'] };
+  (function () { const css = document.createElement('style'); css.textContent = '#bs .mob .maff{position:absolute;left:0;bottom:198px;transform:translateX(-50%);font:700 19px Rubik,system-ui,sans-serif;white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:auto;cursor:help;padding:2px 10px;border-radius:10px;background:rgba(0,0,0,.45);border:1.5px solid currentColor;z-index:5}'
+    + '#bs .mob .maff::after{content:" ⓘ";font-size:15px;opacity:.8}#bs .mob .maff .tip{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:260px;white-space:normal;background:#1e1309;border:2px solid #c99b4a;border-radius:12px;padding:8px 12px;color:#f3e6c8;font:500 17px/1.35 Rubik,system-ui,sans-serif;text-shadow:none}'
+    + '#bs .mob .maff:hover .tip,#bs .mob .maff.open .tip{display:block}'; document.head.appendChild(css);
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#bs .mob .maff'); document.querySelectorAll('#bs .mob .maff.open').forEach(x => { if (x !== a) x.classList.remove('open'); }); if (a) { a.classList.toggle('open'); e.stopPropagation(); } }, true); })();
+  function mobAffHtml(k) { const A = k && MOB_AFF[k]; return A ? '<div class="maff" style="color:' + A[1] + '" data-a="' + k + '">' + esc(A[0]) + '<div class="tip">' + esc(A[2]) + '</div></div>' : ''; }
+  function setMobAff(el, k) { const cur = el.querySelector('.maff'); if ((cur ? cur.dataset.a : '') === (k || '')) return; if (cur) cur.remove(); const h = mobAffHtml(k); if (h) el.insertAdjacentHTML('beforeend', h); }
   function forestMobs(st, list, meName) {
     const names = {};
     const fm = st && st.me && st.me.fm;
@@ -949,7 +958,8 @@
     }
     return groups.map(g => {
       const key = g.heroes.length > 1 ? ('m:' + g.id + ':' + Math.round(g.y / 50)) : ('m:' + (g.owner || g.id));
-      return Object.assign(mobMeta(g.id, names[g.id], st), { key: key, x: g.x + FOREST_GAP, y: g.y, hp: g.hp, owner: g.owner, id: g.id });
+      let aff = ''; { let bd = 1e9; raw.forEach(r => { if (r && r[0] === g.id && r[4]) { const d = Math.abs(+r[2] - g.y); if (d < bd && d < 160) { bd = d; aff = r[4]; } } }); }
+      return Object.assign(mobMeta(g.id, names[g.id], st), { key: key, x: g.x + FOREST_GAP, y: g.y, hp: g.hp, owner: g.owner, id: g.id, aff: aff });
     });
   }
   function mobSrc(id) {
@@ -1157,7 +1167,7 @@
           el.innerHTML = packHtml()
             + '<div class="mname">' + esc(nm) + '</div>'
             + (hp != null ? '<div class="mhp bar hp"><i style="width:' + Math.max(0, Math.min(100, +hp)) + '%"></i><span>' + esc(hp) + '%</span></div>' : '');
-          el.querySelectorAll('img').forEach(bindImg);
+          el.querySelectorAll('img').forEach(bindImg); setMobAff(el, m.aff);
           box.appendChild(el);
           it = actorTween.nodes[key] = { el, kind: 'mob', id: m.id, owner: m.owner, x: +m.x, y: +m.y, from: null, hp: m.hp };
           applyActorPos(it);
@@ -1174,7 +1184,7 @@
             const tmp = document.createElement('div'); tmp.innerHTML = packHtml();
             const first = it.el.firstChild; [...tmp.children].forEach(im => { it.el.insertBefore(im, first); bindImg(im); });
           }
-          it.id = m.id; it.owner = m.owner; it.hp = m.hp;
+          setMobAff(it.el, m.aff); it.id = m.id; it.owner = m.owner; it.hp = m.hp;
           moveActor(it, +m.x, +m.y, snapAll, dur);
         }
       });
