@@ -7,7 +7,7 @@
   const CAT = { food: { n: 'ЕДУ', i: ['ic/pryanik.png', 'veg/carrot.png', 'veg/tomato.png', 'veg/pumpkin.png', 'veg/cucumber.png', 'veg/eggplant.png'] },
     toys: { n: 'ИГРУШКИ', i: ['winter/deco_zvezda.png', 'winter/deco_snezh.png', 'winter/deco_mish.png', 'winter/deco_venok.png', 'winter/deco_kolpak.png', 'winter/deco_roga.png'] },
     pots: { n: 'ЗЕЛЬЯ', i: ['ic/pot_red.png', 'ic/pot_blue.png', 'ic/pot_green.png', 'ic/pot_purple.png', 'ic/pot_gold.png'] },
-    gear: { n: 'ОРУЖИЕ', i: ['ic/w1.png', 'ic/w2.png', 'ic/w3.png', 'ic/a1.png', 'ic/a2.png', 'ic/a3.png'] } };
+    gear: { n: 'СНАРЯЖЕНИЕ', i: ['ic/w1.png', 'ic/w2.png', 'ic/w3.png', 'ic/a1.png', 'ic/a2.png', 'ic/a3.png'] } };
   const CSS = `#elfOv{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(ellipse at 50% 20%,#2a1d14,#0e0906 75%);color:#f3e6c8;font:600 15px Rubik,system-ui,sans-serif;display:none;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
 #elfOv.on{display:flex}#elfOv .top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#3a2512,#24160a);border-bottom:2px solid #8a6428}
 #elfOv .top b{font:700 19px Georgia,serif;color:#ffd26a;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#elfOv .pill{background:#2a1a0c;border:1px solid #8a6428;border-radius:14px;padding:3px 10px;white-space:nowrap}
@@ -90,7 +90,7 @@
       const W = R.width, H = R.height, sp = 1 + el / 30; elfX += elfV * dt * sp; if (elfX < 0.1 || elfX > 0.9) elfV = -elfV; elfLaugh = Math.max(0, elfLaugh - dt);
       spawnT -= dt; if (spawnT <= 0) { spawnT = Math.max(0.35, 0.95 - el / 70); const good = Math.random() < 0.45, c = good ? goal : rnd(cats.filter(x => x !== goal));
         F.push({ x: elfX * W, y: 180, vx: (Math.random() - 0.5) * 60, vy: 40, c, s: rnd(CAT[c].i), r: (Math.random() - 0.5) * 2, a: 0 }); }
-      const by = H - 70, bw = Math.min(150, W * 0.36), bxx = bw / 2 + bx * (W - bw);
+      const by = H - 70, bw = Math.min(112, W * 0.27), bxx = bw / 2 + bx * (W - bw);
       g.clearRect(0, 0, W, H);
       for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.vy += 260 * sp * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.r * dt;
         if (f.y > by - 10 && f.y < by + 20 && Math.abs(f.x - bxx) < bw / 2) { F.splice(i, 1);
