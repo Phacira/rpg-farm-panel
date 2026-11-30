@@ -397,6 +397,7 @@
     // normalize array-like
     const out = list.map(d => Array.isArray(d) ? d : Object.assign([d[0], d[1], d._ui, '', d[4]], d));
     const xi = out.findIndex(d => d[1] === 'Новый год'); if (xi > 0) out.unshift(out.splice(xi, 1)[0]); // 27.11: новогодняя кнопка всегда первая и на виду
+    const ei = out.findIndex(d => d[1] === 'Убрать палатку'); if (ei > 0) out.unshift(out.splice(ei, 1)[0]); // 30.11: набег эльфов — самой первой
     return out;
   }
 

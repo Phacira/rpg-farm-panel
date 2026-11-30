@@ -769,6 +769,7 @@
       if (!(MOCK_REF.eq || []).some(e => e[0] === 'o_tome')) MOCK_REF.eq.push(['o_tome', 'Гримуар новичка', 110, 'offhand', ['priest', 'mage'], 1, '+4 магия', 'tome']);
       syncMockEqS(me);
     }
+    if (/[?&]elfraid=1/.test(location.search) && state.me) state.me.el = { g: /hog/.test(location.search) ? 'hog' : 'catch', tok: 'mock1', left: 2, gd: 'Золотой колос', pr: 35, my: 0 }; // 30.11: макет набега эльфов
     { const m = /[?&]sg=(\d+)/.exec(location.search); if (m) state.ref = Object.assign({}, state.ref, { px: Math.max(499, +((state.ref || {}).px) || 0), sg: ['Сходить в 15 походов', Math.min(15, +m[1]), 15, +m[1] >= 15 ? 1 : 0, 'Деревянный сундук'] }); } // v49.8: макет цели стрима (?mock=1&sg=6)
     { const pm = /[?&]px=(\d+)/.exec(location.search); if (pm) state.ref = Object.assign({}, state.ref, { px: +pm[1] }); } // v49.4/49.5/49.6: макет — версия игры (494: «снять квест»; 495: корни трента; 496: таймер босса)
     { if (/[?&]bld=1/.test(location.search) || +((state.ref && state.ref.px) || 0) >= 497) { // v49.6: макет «сейчас / улучшение» у построек

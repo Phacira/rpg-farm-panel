@@ -38,7 +38,7 @@
   function close() { cancelAnimationFrame(raf); if (ov) { ov.classList.remove('on'); ov.innerHTML = ''; } document.body.classList.remove('elf-open'); mode = ''; }
   function finish(why) { if (done) return; done = true; cancelAnimationFrame(raf); score = Math.max(0, Math.round(score));
     const e = $('.end'); e.querySelector('.big').textContent = score; e.querySelector('.why').textContent = why; e.classList.add('on');
-    if (!sent && tok) { sent = true; try { if (window.PanelActions) PanelActions.fire('уборка', `${score} ${tok}`, 'Уборка'); } catch (x) {} } }
+    if (!sent && tok) { sent = true; try { if (window.PanelActions) PanelActions.fire('купить', `уборка ${score} ${tok}`, 'Уборка'); } catch (x) {} } }
   const END = `<div class="end"><div class="card"><img src="${IMG}elf_2.png" alt=""><div class="why"></div><div>очки за уборку</div><div class="big">0</div><button class="b" data-x>Готово</button></div></div>`;
   // ---------- «Найди вещи» ----------
   function hog(tent) {
@@ -79,9 +79,11 @@
     const sky = $('#eSky'), cv = $('#eC'), g = cv.getContext('2d');
     const size = () => { const r = sky.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); return r; };
     let R = size(); addEventListener('resize', () => { if (mode === 'catch') R = size(); });
-    const mv = e => { const r = sky.getBoundingClientRect(); bx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
-    sky.addEventListener('pointermove', mv); sky.addEventListener('pointerdown', mv);
-    addEventListener('keydown', e => { if (mode !== 'catch') return; if (e.key === 'ArrowLeft') bx = Math.max(0, bx - 0.06); if (e.key === 'ArrowRight') bx = Math.min(1, bx + 0.06); });
+    // 30.11: корзинка шустрее — палец двигает её в 1.8 раза быстрее (не надо водить через весь экран); мышь — как раньше, под курсором
+    let px = null; const cl = v => Math.min(1, Math.max(0, v));
+    const mv = e => { const r = sky.getBoundingClientRect(); if (e.pointerType === 'mouse') { bx = cl((e.clientX - r.left) / r.width); return; } if (px == null) { px = e.clientX; return; } bx = cl(bx + (e.clientX - px) / r.width * 1.8); px = e.clientX; };
+    sky.addEventListener('pointermove', mv); sky.addEventListener('pointerdown', e => { px = null; mv(e); }); sky.addEventListener('pointerup', () => { px = null; }); sky.addEventListener('pointercancel', () => { px = null; });
+    addEventListener('keydown', e => { if (mode !== 'catch') return; if (e.key === 'ArrowLeft') bx = Math.max(0, bx - 0.1); if (e.key === 'ArrowRight') bx = Math.min(1, bx + 0.1); });
     const setGoal = () => { goal = rnd(cats.filter(c => c !== goal)); goalT = 15; $('#eG').innerHTML = `Лови только <img src="img/${CAT[goal].i[0]}" alt=""> <b>${CAT[goal].n}</b>`; };
     setGoal(); let elfX = 0.5, elfV = 0.25, elfLaugh = 0;
     const frame = t => { const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; const el = (t - T0) / 1000, left = LIM - el; if (done) return;
