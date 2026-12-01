@@ -2,7 +2,7 @@
 // Клюёт → окно «Клюёт! Жми куда угодно» → вываживание (зажать — зона вверх) → «рыбалка ок/срыв». Без ответа игра сама даст обычную рыбу.
 (function () {
   const $ = s => document.querySelector(s);
-  const CSS = `#fishOv{position:fixed;inset:0;z-index:9999;background:rgba(10,8,18,.55);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  const CSS = `#fishOv{position:fixed;inset:0;z-index:9999;background:rgba(10,8,18,.55);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}#fishOv *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #fishOv[hidden]{display:none}
 #fishOv .fo-card,#wishOv .fo-card{width:min(320px,92vw);background:#1f1829;border:1px solid rgba(232,184,102,.35);border-radius:18px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:Rubik,system-ui,sans-serif;color:#efe6d8;position:relative;overflow:hidden}
 #fishOv .fo-title,#wishOv .fo-title{font-size:22px;font-weight:600;color:#e8b866}
@@ -86,11 +86,12 @@
     raf = requestAnimationFrame(tick);
   }
   // следим за снимком: своя поклёвка → открыть окно (один раз на поклёвку)
+  const mgBusy = (...k) => k.some(c => document.body.classList.contains(c)); /* 1.12: мини-игры не наслаиваются — одна за раз */
   setInterval(() => {
     try {
       const P = window.__panel; if (!P || !P.state) return;
       const me = P.state.me, fs = me && me.fs; if (!fs) return;
-      if (fs.ph === 'bite' && fs.tok && fs.tok !== tok && st === 'off') bite(fs);
+      if (fs.ph === 'bite' && fs.tok && fs.tok !== tok && st === 'off' && !mgBusy('elf-open', 'hor-open')) bite(fs); // 1.12: пока идёт уборка/хоровод — поклёвка ждёт
       if (fs.wish > 0 && st === 'off') wishOpen(fs.wish); else if (!(fs.wish > 0)) wishClose();
     } catch (e) {}
   }, 300);

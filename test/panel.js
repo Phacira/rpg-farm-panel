@@ -184,6 +184,10 @@
   const ICON_MAP = { crop_carrot: '🥕', crop_cucumber: '🥒', crop_eggplant: '🍆', crop_pumpkin: '🎃', crop_tomato: '🍅', potion: '🧪', food: '🍲' };
   const VEG_BY_EMO = { '🥒': 'cucumber', '🍅': 'tomato', '🥕': 'carrot', '🍆': 'eggplant', '🎃': 'pumpkin' }; // v7panel11: овощи — настоящими спрайтами игры (img/veg/*.png из assets/crops)
   const vegImg = (id, alt) => `<img class="vegi" src="img/veg/${id}.png" alt="${esc(alt || '')}">`;
+  // 1.12: улов рыбалки — своя вкладка «Рыба» в инвентаре (me.fs.bag: id → штук)
+  const FISH_NM = { karas: 'Карась', okun: 'Окунь', yorsh: 'Ёрш', shuka: 'Щука', som: 'Сом', karp: 'Новогодний карп', zolotaya: 'Золотая рыбка', boot: 'Старый сапог', hook: 'Ржавый крючок' };
+  const fishList = me => Object.entries((me.fs && me.fs.bag) || {}).filter(([, n]) => +n > 0).map(([id, n]) => ({ id, n: +n, nm: FISH_NM[id] || id, html: `<img class="vegi ic fishi" src="img/fish/${esc(id)}.png?v=1" alt="" onerror="this.replaceWith('🐟')">` }));
+  const FISH_TIP = 'продать или приготовить: Озеро → «Продать рыбу», котёл → рыбное блюдо';
   window.__vegImg = vegImg;
   // v7panel20 п.7: железо — серый слиток (тот же пиксельный набор, что в игре) вместо ⛓️
   const INGOT = '<img class="vegi" src="img/ingot.png" alt="железо">';
@@ -246,6 +250,7 @@
       ['food', 'Еда'],
       ['pot', 'Зелья'],
       ['seed', 'Семена'],
+      ...(me.fs ? [['fish', 'Рыба']] : []),
       ...(troChips.length ? [['tro', 'Трофеи']] : [])
     ];
     let pane = '';
@@ -255,6 +260,7 @@
     } else if (meInvTab === 'mat') pane = L(iv.m, '🪨').join('') || '<span class="ivn">пусто</span>';
     else if (meInvTab === 'food') pane = L(iv.f, '🍲').join('') || '<span class="ivn">пусто</span>';
     else if (meInvTab === 'pot') pane = L(iv.p, '🧪').join('') || '<span class="ivn">пусто</span>';
+    else if (meInvTab === 'fish') { const fl = fishList(me); pane = fl.length ? fl.map(f => `<span class="ivi" title="${esc(f.nm + ' — ' + FISH_TIP)}">${f.html} ${esc(f.nm)} <b>×${f.n}</b></span>`).join(' ') + ` <span class="ivn">${esc(FISH_TIP)}</span>` : '<span class="ivn">улова пока нет — рыбачить можно на озере</span>'; }
     else if (meInvTab === 'seed') {
       const seeds = [`<span class="ivi" title="Семена">🌱 Семена <b>×${esc(me.sd || 0)}</b></span>`, `<span class="ivi" title="Волшебные">✨ Волшебные <b>×${esc(me.sdp || 0)}</b></span>`];
       pane = seeds.join(' ');
@@ -287,6 +293,7 @@
       food: ['Еда', fromIv(iv.f, '🍲').concat(Object.entries(me.veg || {}).map(([k, n]) => ({ html: vegImg(k), n, nm: k })))],
       pot: ['Зелья', fromIv(iv.p, '🧪')],
       tro: ['Трофеи', (me.lgs || []).map(r => { const act = r.length > 5 ? !!r[5] : true; return { html: '<span class="vegi icfb">🏆</span>', n: act ? '✓' : '', nm: 'Трофей: ' + r[1], act, tip: (act ? 'активный: ' : 'не действует (активен только один) · дал бы ') + (r[4] || '') + (r[3] != null ? ' · продать ' + r[3] + ' з' : '') }; })], // v49.8: трофеи — отдельно от снаряжения
+      ...(me.fs ? { fish: ['Рыба', fishList(me).map(f => ({ html: f.html, n: f.n, nm: f.nm, tip: FISH_TIP }))] } : {}),
       seed: ['Семена', [{ html: '<span class="vegi icfb">🌱</span>', n: me.sd || 0, nm: 'Семена' }, { html: '<span class="vegi icfb">✨</span>', n: me.sdp || 0, nm: 'Волшебные семена' }]],
       gear: ['Снаряжение', (me.eqOwn || []).map(id => { const e = E[id], on = Object.values(eqOn).includes(id); return { html: icOf(id), n: on ? '✓' : '', nm: e ? e[1] : id, act: on, tip: (e && e[6] || '') + (on ? ' · надето' : '') }; })
         .concat(!(me.lgs && me.lgs.length) ? ((me.iv && me.iv.g) || []).map(x => ({ html: '<span class="vegi icfb">⚔️</span>', n: '★', nm: x[1] || 'лут', act: 1 })) : [])

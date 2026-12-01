@@ -33,11 +33,11 @@
     return head('🎲 Бросок удачи', 'Останови кубик: 1 — промах, 20 — тройной урон') + '<div class="die">?</div><div class="b"><button>Стоп!</button></div>' + bar(); }
   function uiFlee(x) { if (x.me) return head('😱 Ты в панике', 'Сейчас сбежишь… если союзник не удержит') + bar();
     // как в рыбалке: зажимай — стрелка идёт вправо, отпусти — падает влево; держи её в зелёной зоне, пока не наполнится шкала
-    let a = 0.15, v = 0, hold = false, prog = 0, zc = 0.5, zt = 0.5, zT = 0, last = 0, raf = 0; const ZW = 0.19, NEED = 2.4;
+    let a = 0.15, v = 0, hold = false, prog = 0, zc = 0.5, zt = 0.5, zT = 0, last = 0, raf = 0; const ZW = 0.3, NEED = 1.6; /* 1.12: проще — зона шире, держать меньше */
     const loop = t => { const cv = box.querySelector('canvas.g'); if (!cv || done === key) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
       v += (hold ? 1.7 : -1.4) * dt; v *= 0.9; a = Math.max(0, Math.min(1, a + v * dt * 3)); if (a <= 0 || a >= 1) v = 0;
-      zT -= dt; if (zT <= 0) { zT = 0.7 + Math.random() * 1.1; zt = 0.15 + Math.random() * 0.7; } zc += (zt - zc) * dt * 1.8;
-      const inZ = Math.abs(a - zc) < ZW / 2; prog = Math.max(0, Math.min(NEED, prog + (inZ ? dt : -dt * 0.7)));
+      zT -= dt; if (zT <= 0) { zT = 1.4 + Math.random() * 1.4; zt = 0.25 + Math.random() * 0.5; } zc += (zt - zc) * dt * 1.0;
+      const inZ = Math.abs(a - zc) < ZW / 2; prog = Math.max(0, Math.min(NEED, prog + (inZ ? dt : -dt * 0.3)));
       const g = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H - 10, R = H - 22, ang = q => Math.PI + q * Math.PI;
       g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineWidth = 16; g.strokeStyle = '#3a2e4a'; g.beginPath(); g.arc(cx, cy, R, Math.PI, 0); g.stroke();
       g.strokeStyle = inZ ? '#7dff9a' : '#4fae6a'; g.beginPath(); g.arc(cx, cy, R, ang(Math.max(0, zc - ZW / 2)), ang(Math.min(1, zc + ZW / 2))); g.stroke();
@@ -146,6 +146,7 @@
     try {
       const P = window.__panel, me = P && P.state && P.state.me, x = window.__xeMock || (me && me.xe);
       if (!x) { if (box.style.display !== 'none' && done !== key) { box.style.display = 'none'; clearT(); } key = ''; return; }
+      if (['fishing', 'elf-open', 'hor-open'].some(c => document.body.classList.contains(c))) { if (box.style.display !== 'none') { box.style.display = 'none'; clearT(); key = ''; } return; } // 1.12: не поверх другой мини-игры
       show(x);
     } catch (e) {}
   }, 300);

@@ -5,8 +5,8 @@
   const hasLoc = l => l !== 'lake' || !!(window.__panel && window.__panel.state && window.__panel.state.locs && window.__panel.state.locs.lake); // v11: озеро — только если оно есть в игре
   const LOCN = { camp: 'Лагерь', forest: 'Лес', boss: 'Босс', garden: 'Огород', town: 'Город', lake: 'Озеро' };
   const CLSN = { warrior: 'Воин', archer: 'Лучник', mage: 'Маг', priest: 'Жрец', paladin: 'Паладин', assassin: 'Ассасин' };
-  const MOB_RU = { wolf: 'Волк', goblin: 'Гоблин', slime: 'Слизень', rat: 'Стая крыс', tree_spirit: 'Дух дерева', mimic: 'Мимик', ogre_boss: 'Огр', queen_boss: 'Королева-Матка', treant_king_boss: 'Король Трентов' };
-  const MOB_H = { slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120 };
+  const MOB_RU = { wolf: 'Волк', goblin: 'Гоблин', slime: 'Слизень', rat: 'Стая крыс', tree_spirit: 'Дух дерева', mimic: 'Мимик', ogre_boss: 'Огр', queen_boss: 'Королева-Матка', treant_king_boss: 'Король Трентов', goblin_saw: 'Гоблин с пилой', guild_wolf_alpha: 'Вожак стаи', guild_goblin_chief: 'Гоблин-вождь', guild_moss_golem: 'Мшистый голем' }; // 1.12: зимние и гильдейские мобы
+  const MOB_H = { slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120, goblin_saw: 160, guild_wolf_alpha: 300, guild_goblin_chief: 290, guild_moss_golem: 320 };
   const MOB_GROUP = { rat: 3 };
   const MOB_PACK = [[-0.55, -0.34, 0.9], [0.55, -0.34, 0.9], [0, 0, 1]];
   const GUILD_RU = { fire: 'Огненный легион', moon: 'Лунные тени', gold: 'Золотой колос', silver: 'Серебряный лист' };
@@ -350,6 +350,22 @@
     return { online, tab: bsLoc, me: online && st ? st.me : null, ref: st && st.ref, state: st, user };
   }
 
+  const FISHER_OK = /^(archer|assassin|mage|paladin|priest|warrior)$/;
+  function fisherUrl(t) { const k6 = String(t[6] || ''), g = t[11] === 'f' || /_f_/.test(k6) ? 'f' : 'm'; return 'img/fish/fisher_' + t[3] + '_' + g + '.png?v=3'; }
+  // 1.12: украшения на голове, как в OBS. Игра (≥w39) шлёт t[20] = [id, доля ширины, доля высоты спрайта] — точка макушки.
+  const DECO_IMG = { kolpak: { w: 2.35, ay: 0.8, oy: 0.55, flip: 1 }, kolpak_mage: { w: 3.1, ay: 0.82, oy: 0.2, flip: 1 }, mish: { w: 2.25, ay: 0.5, oy: 0.12, sq: 0.52 }, roga: { w: 2.3, ay: 0.92, oy: 0 }, snezh: { w: 0.7, ay: 0.5, oy: 0.3, ox: 0.62 }, venok: { w: 2.3, ay: 0.5, oy: 0.12, sq: 0.52 }, zvezda: { w: 1.2, ay: 0.5, oy: -0.95, bob: 1 } };
+  function decoApply(el, d, flip) {
+    let di = el.querySelector('img.deco'); const D = Array.isArray(d) && DECO_IMG[d[0]];
+    if (!D) { if (di) di.remove(); return; }
+    const im = el.querySelector('img:not(.deco)'); if (!im) return;
+    if (!di) { di = document.createElement('img'); di.className = 'deco'; di.alt = ''; el.insertBefore(di, im.nextSibling); }
+    const src = 'img/winter/deco_' + String(d[0]).replace('_mage', '') + '.png?v=3'; if (di.getAttribute('src') !== src) di.src = src;
+    const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
+      const rx = flip ? 1 - (+d[1] || 0.5) : +d[1] || 0.5, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + D.oy * u;
+      const w = D.w * u, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
+      di.style.cssText = `position:absolute;left:${(hx - w / 2).toFixed(1)}px;top:${(hy - D.ay * h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;transform:${flip && D.flip ? 'scaleX(-1)' : 'none'}` + (D.bob ? ';animation:decoBob 3s ease-in-out infinite' : ';animation:none') + ';filter:none'; };
+    place(); if (!im.complete) im.addEventListener('load', place, { once: true }); if (!di.complete) di.addEventListener('load', place, { once: true });
+  }
   function sprUrl(t) {
     const k6 = String(t[6] || '').replace(/_sit$/, '');
     const sit = t[5] === 'sleep', hair = t[7] || '';
@@ -1051,8 +1067,8 @@
       seen.add(key);
       const mine = String(n).toLowerCase() === meName;
       const g = (k6.split('_')[0] || t[11] || 'none');
-      const flip = faceRight ? false : +t[1] > 1280;
-      const src = sprUrl(t), fb = sprFb(t);
+      const lake = l === 'lake' && cls && FISHER_OK.test(cls), src = lake ? fisherUrl(t) : sprUrl(t), fb = lake ? sprUrl(t) : sprFb(t); // 1.12: на озере — в тулупе и ушанке, как в OBS
+      const flip = l === 'lake' ? +t[9] === 1 : faceRight ? false : +t[1] > 1280; // 1.12: на озере — лицом к лунке, как в игре
       const cn = CLSN[cls] || cls || '';
       const hs = (t._hs || 1) * (l === 'camp' || l === 'town' ? 1.25 : 1) * bigK() * (window.__betaHeroK ? window.__betaHeroK(l) : 1); // v8.6: в лагере/городе герои как в OBS (240 вместо 192) — больше деталей, не мылятся
       const mb = partyMb(st).find(m => String(m[0]).toLowerCase() === String(n).toLowerCase());
@@ -1097,15 +1113,16 @@
           img.src = src;
           img.onerror = (fb && fb !== src) ? function () { img.onerror = null; img.dataset.bad = src; img.src = fb; } : function () { img.remove(); };
         }
-        box.appendChild(el);
+        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip);
         it = actorTween.nodes[key] = { el, kind: 'hero', x: +t[1], y: +t[2], from: null, hp: isFinite(hpN) ? hpN : null, mhp: isFinite(hpM) ? hpM : null, sh: isFinite(shN) ? shN : null };
         applyActorPos(it);
       } else {
         it.el.className = 'hero g-' + g + (mine ? ' me' : '') + (flip ? ' flip' : '') + (showHp ? ' has-hp' : '') + (showSh ? ' has-sh' : '') + (it.el.classList.contains('walk') ? ' walk' : '') + (it.el.classList.contains('lunge') ? ' lunge' : '') + (it.el.classList.contains('hit') ? ' hit' : '');
         it.el.dataset.cls = cls || '';
         it.el.style.setProperty('--hs', hs);
-        const img = it.el.querySelector('img');
+        const img = it.el.querySelector('img:not(.deco)');
         if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
+        decoApply(it.el, l === 'lake' ? '' : t[20], flip);
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
         let bar = it.el.querySelector('.hhp');
@@ -1205,6 +1222,24 @@
         const nm = it.el.querySelector('.mname'); if (nm) nm.textContent = st.boss.name || '';
         moveActor(it, bx, by, true, dur);
       }
+    }
+    // 1.12: набег эльфов, как в OBS — эльф-жонглёр у палатки и табличка «Бардак! Убрано N%»
+    { const E = st && ((st.ref && st.ref.el) || st.el), TN = { moon: { x: 400, y: 735 }, fire: { x: 960, y: 695, bx: 900 }, gold: { x: 1590, y: 695 }, silver: { x: 2140, y: 750, jx: -60, jy: 240 } }, T = E && E.gid && TN[E.gid];
+      if (l === 'camp' && T) {
+        const jk = 'elf:j'; seen.add(jk); let j = actorTween.nodes[jk];
+        if (!j) { const el = document.createElement('div'); el.className = 'mob elfj'; el.innerHTML = '<img alt="" src="img/winter/elf_4.png?v=1" style="height:200px" onerror="this.remove()">'; box.appendChild(el); j = actorTween.nodes[jk] = { el, kind: 'elf', x: T.x + (T.jx || 190), y: T.y + (T.jy || 200), from: null }; applyActorPos(j); }
+        const bk = 'elf:bar'; seen.add(bk); let bb = actorTween.nodes[bk];
+        if (!bb) { const el = document.createElement('div'); el.className = 'mob elfbar'; el.innerHTML = '<div class="eb"><b></b><div class="ebl"><i></i></div><small>сон не лечит · нет щита палатки</small></div>'; box.appendChild(el); bb = actorTween.nodes[bk] = { el, kind: 'elfbar', x: T.bx || T.x, y: T.y - 474, from: null }; applyActorPos(bb); }
+        const pr = Math.max(0, Math.min(100, +E.pr || 0)); bb.el.querySelector('b').textContent = 'Бардак! Убрано ' + pr + '%'; bb.el.querySelector('.ebl i').style.width = pr + '%'; if (E.gd) bb.el.title = 'Палатка «' + E.gd + '»';
+      } }
+    // 1.12: коконы Королевы-Матки, как в OBS. Игра ≥w34 шлёт cc: [[x, y, растёт, hp%]]; старая — только число (sw[1]) → ставим по местам логова
+    if (l === 'boss' && st && st.boss && st.boss.ph === 'fight' && /queen/.test(st.boss.key || '')) {
+      const QC = [[1130, 800], [1650, 820], [2380, 850]];
+      const cc = Array.isArray(st.boss.cc) ? st.boss.cc : (Array.isArray(st.boss.sw) ? QC.slice(0, Math.min(3, +st.boss.sw[1] || 0)).map(p => [p[0], p[1], 1, 100]) : []);
+      cc.forEach((c, i) => { if (!c || !+c[2]) return; const key = 'coc:' + i; seen.add(key); let it = actorTween.nodes[key];
+        if (!it) { const el = document.createElement('div'); el.className = 'mob coc'; el.innerHTML = '<img alt="" src="img/boss/queen_cocoon.png?v=1" style="height:192px" onerror="this.remove()"><div class="chp"><i></i></div>'; box.appendChild(el); it = actorTween.nodes[key] = { el, kind: 'coc', x: +c[0], y: +c[1], from: null }; applyActorPos(it); }
+        const bar = it.el.querySelector('.chp'); if (bar) { const pc = Math.max(0, Math.min(100, +c[3] || 0)); bar.style.display = pc < 100 ? '' : 'none'; bar.firstChild.style.width = pc + '%'; }
+        if (it.x !== +c[0] || it.y !== +c[1]) moveActor(it, +c[0], +c[1], true, dur); });
     }
 
     Object.keys(actorTween.nodes).forEach(k => {
@@ -1750,11 +1785,11 @@
   }
   async function sharpHeroes() {
     // v10: своё уменьшение спрайтов давало мыло (тонкие черты лица пропадали) — браузер рисует чётче. Возвращаем оригиналы
-    if (!window.__sharpOn) { document.querySelectorAll('#bs .hero img').forEach(img => { if (img.dataset.orig) { img.src = img.dataset.orig; delete img.dataset.orig; img.style.height = ''; img.style.translate = ''; } }); return; }
+    if (!window.__sharpOn) { document.querySelectorAll('#bs .hero img:not(.deco)').forEach(img => { if (img.dataset.orig) { img.src = img.dataset.orig; delete img.dataset.orig; img.style.height = ''; img.style.translate = ''; } }); return; }
     if (sharpBusy || !on || !window.createImageBitmap) return; sharpBusy = true;
     try {
       const dpr = window.devicePixelRatio || 1, sc = $('#bsScene'), ss = sc ? (sc.getBoundingClientRect().width / 2560) : 1; if (!ss) return;
-      for (const img of document.querySelectorAll('#bs .hero img')) {
+      for (const img of document.querySelectorAll('#bs .hero img:not(.deco)')) {
         const orig = img.dataset.orig || img.getAttribute('src'); if (!orig || /^blob:/.test(orig)) continue;
         const o = origImg(orig); if (!o.complete || !o.naturalHeight) continue;
         const hero = img.closest('.hero'), hs = parseFloat(getComputedStyle(hero).getPropertyValue('--hs')) || 1, cssH = 192 * hs;

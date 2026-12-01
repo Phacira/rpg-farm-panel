@@ -15,12 +15,15 @@
   function ball(g, cx, cy, R, fill, line, dpr) { g.beginPath(); g.arc(Math.round(cx), Math.round(cy), R, 0, 7); g.fillStyle = fill; g.fill(); g.lineWidth = 3 * dpr; g.strokeStyle = line; g.stroke(); }
   const OPP = [2, 3, 0, 1], KEY = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3 }, CODE = { KeyA: 0, KeyW: 1, KeyD: 2, KeyS: 3 };
   const MOCK = /[?&]mock=1/.test(location.search), TOUCH = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
+  let EASY = false; try { EASY = localStorage.getItem('rpgHorEasy') === '1'; } catch (e) {} // 1.12: лёгкий режим — реже стрелки, медленнее, шире окно попадания, награда ×½
+  const EASY_ST = { 1: ['stream'], 2: ['clap'], 3: ['inv'], 4: ['stream'] };
   const CTL = 'pad'; // 27.11: на телефоне — бегущая строка + крестовина, только режимы «по одной стрелке» (без рядов и комбо)
   const css = `#horOv{position:fixed;inset:0;z-index:2147483600;background:radial-gradient(ellipse at 50% 30%,rgba(40,30,70,.97),rgba(10,8,18,.98));display:none;color:#fff;font:600 15px Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 #horOv.play{background:none;pointer-events:none}body.hor-open #hornBtn,body.hor-open #hornPop,body.hor-open #musBtn,body.hor-open #musPop{visibility:hidden!important}body.hor-play #bs .bars-wrap,body.hor-play #bsFeed,body.hor-play #bsZoom{visibility:hidden}#horOv.play>*{pointer-events:auto}#horOv.play .board{pointer-events:none}
 #horOv .x{position:absolute;right:14px;top:10px;font-size:28px;background:none;border:0;color:#cfc4e0;cursor:pointer}
 #horOv .menu{max-width:560px;margin:6vh auto 0;padding:0 14px;text-align:center}#horOv h2{color:#ffd86b;margin:0 0 4px}#horOv .hint{opacity:.75;font-weight:400;font-size:13px;margin-bottom:14px}
 #horOv .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}#horOv .modes button{min-height:84px;border-radius:12px;border:1.5px solid #c99b4a;background:linear-gradient(#4a3020,#2e1e14);color:#fff;font:700 16px Rubik,system-ui,sans-serif;cursor:pointer;padding:8px}
+#horOv .diff{display:flex;gap:8px;justify-content:center;margin:0 0 12px}#horOv .diff button{flex:1;max-width:220px;min-height:52px;border-radius:12px;border:1.5px solid #6a5a8a;background:#241a36;color:#fff;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer}#horOv .diff button small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}#horOv .diff button.on{border-color:#ffe08a;background:#4a3a20}
 #horOv .modes button small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:4px}#horOv .modes button:hover{border-color:#ffe08a}
 #horOv .vol{position:absolute;right:52px;top:12px;display:flex;align-items:center;gap:6px;font-size:16px;z-index:2}#horOv .vol input{width:110px;accent-color:#ffd86b}
 #horOv .strip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(1000px,98vw);height:clamp(150px,27vh,240px);border-radius:16px;background:linear-gradient(rgba(16,11,30,.45),rgba(16,11,30,.78));box-shadow:0 0 0 1px rgba(255,216,107,.25),0 6px 24px rgba(0,0,0,.35)}
@@ -40,15 +43,17 @@
   const volHtml = () => `<label class="vol" title="Громкость">🔊<input type="range" min="0" max="100" value="${Math.round(VOL * 100)}"></label>`;
   const volBind = () => { const r = ov.querySelector('.vol input'); if (r) r.oninput = () => { VOL = r.value / 100; try { localStorage.setItem('rpgHorVol', VOL); } catch (e) {} if (G && G.au) G.au.volume = VOL; try { window.__music && window.__music.setVol && window.__music.setVol(VOL); } catch (e) {} }; };
   // очки в игру (таблица хоровода): тихо, без всплывашек
-  const sendPts = (sc, mode) => { if (MOCK) return; try { window.__panelSend && window.__panelSend({ type: 'cmd', id: 'hs' + (++hs), cmd: 'хоровод', arg: 'очки:' + Math.round(sc) + ':' + mode }); } catch (e) {} };
+  const sendPts = (sc, mode) => { if (MOCK) return; try { window.__panelSend && window.__panelSend({ type: 'cmd', id: 'hs' + (++hs), cmd: 'хоровод', arg: 'очки ' + Math.round(sc) + ' ' + mode } /* 1.12: relay не пропускает «:» */); } catch (e) {} };
   function close() { stop(); document.body.classList.remove('hor-play', 'hor-open'); if (!MOCK) try { window.__panelSend && window.__panelSend({ type: 'cmd', id: 'hs' + (++hs), cmd: 'хоровод', arg: 'стоп' }); } catch (e) {} /* 27.11: закрыла хоровод — герой свободен */ ov.style.display = 'none'; ov.innerHTML = ''; ov.classList.remove('play'); window.__horDemo = false; }
   function stop() { try { window.__music && window.__music.pause(false); } catch (e) {} if (G) { try { G.au.pause(); } catch (e) {} document.removeEventListener('keydown', G.kd, true); } G = null; cancelAnimationFrame(raf); }
   function menu() { stop(); document.body.classList.remove('hor-play'); ov.classList.remove('play'); ov.innerHTML = `<button class="x" title="Закрыть">✕</button>${volHtml()}<div class="menu"><h2>🎄 Хоровод у Древня</h2><div class="hint">${TOUCH ? 'Жми на крестовине стрелку, когда она в кольце (красная — в обратную сторону), ХЛОП — на хлопок.' : 'Стрелки (или W A S D) и пробел.'} Каждый раз выпадает свой вариант: ${TOUCH ? 'перевёртыши, метель, ускорение…' : 'поток стрелок, ряды на скорость, комбо с пробелом, эхо, метель…'}<br>Твой герой уже идёт на городскую площадь — в хоровод вокруг Древня. Очки всех танцующих — в общей таблице.<br>Очки ивента — раз за стрим, за лучший результат. Звук включи!</div>
-      <div class="modes">${MODES.map(m => `<button data-m="${m.id}">${m.name}<small>${m.sub}</small></button>`).join('')}</div></div>`;
+      <div class="diff"><button data-e="0" class="${EASY ? '' : 'on'}">Обычный<small>полная награда</small></button><button data-e="1" class="${EASY ? 'on' : ''}">Лёгкий<small>реже и медленнее · награда ×½</small></button></div>
+      <div class="modes">${MODES.map(m => `<button data-m="${m.id}">${m.name}<small>${EASY ? 'лёгкий: ' + ({ 1: 'спокойные стрелки', 2: 'хлопки и редкие стрелки', 3: 'немного перевёртышей', 4: 'без разгона' })[m.id] : m.sub}</small></button>`).join('')}</div></div>`;
     volBind(); ov.querySelector('.x').onclick = close; ov.querySelectorAll('.modes button').forEach(b => b.onclick = () => start(+b.dataset.m));
+    ov.querySelectorAll('.diff button').forEach(b => b.onclick = () => { EASY = b.dataset.e === '1'; try { localStorage.setItem('rpgHorEasy', EASY ? '1' : '0'); } catch (e) {} menu(); });
     ov.querySelectorAll('.ctl button').forEach(b => b.onclick = () => { CTL = b.dataset.c; try { localStorage.setItem('rpgHorCtl2', CTL); } catch (e) {} ov.querySelectorAll('.ctl button').forEach(x => x.classList.toggle('on', x === b)); }); }
   function start(id) {
-    const M = MODES.find(m => m.id === id), beats = CH[M.song], notes = [], bars = [], SP = TOUCH ? M.styles.filter(x => !/^(parapa|rows|echo|duet)/.test(x)) : M.styles, ST = SP.length ? SP[Math.floor(Math.random() * SP.length)] : 'stream';
+    const M = MODES.find(m => m.id === id), beats = CH[M.song], notes = [], bars = [], SP = EASY ? EASY_ST[M.id] || ['stream'] : TOUCH ? M.styles.filter(x => !/^(parapa|rows|echo|duet)/.test(x)) : M.styles, ST = SP.length ? SP[Math.floor(Math.random() * SP.length)] : 'stream';
     const BARS = /^(parapa|rows|echo|duet)/.test(ST), ROWS = /^(rows|echo|duet)/.test(ST), INV = /Inv$|^inv$/.test(ST);
     if (BARS) { const B = M.bar; let bi = 0; for (let k = B; k < beats.length; k += B, bi++) { const t0 = beats[k - B], t1 = beats[k - 1]; if (t1 < 1.2) continue;
       const len = ROWS ? Math.max(5, Math.min(11, Math.round((t1 - t0) * 2) + Math.floor(bi / 3) - (ST === 'echo' ? 1 : 0))) : Math.min(9, 4 + Math.floor(bi / 2)); const seq = [];
@@ -59,11 +64,12 @@
       beats.forEach((t, k) => { if (M.gap && t - lastT < M.gap) return; const ty = clap ? M.pick(t, k) : M.song === 'shchedryk' ? (k % 3 !== 2 ? 'a' : null) : M.pick(t, k); if (!ty) return;
         if (ty === 's') { notes.push({ t, sp: 1 }); lastT = t; return; }
         let ln = Math.floor(Math.random() * 4); if (ln === last && Math.random() < 0.6) ln = (ln + 1 + Math.floor(Math.random() * 3)) % 4; last = ln; lastT = t;
-        const inv = INV && Math.random() < (M.inv || 0.3); notes.push({ t, ln, key: inv ? OPP[ln] : ln, inv }); }); }
+        const inv = INV && Math.random() < (EASY ? 0.15 : M.inv || 0.3); notes.push({ t, ln, key: inv ? OPP[ln] : ln, inv }); }); }
+    if (EASY && !BARS) { let k = 0; for (let i = notes.length - 1; i >= 0; i--) if (!notes[i].sp && (k++ % 2)) notes.splice(i, 1); } // лёгкий: каждая вторая стрелка
     ov.classList.add('play'); document.body.classList.add('hor-play'); ov.innerHTML = `<div class="board"></div><div class="strip${TOUCH ? ' touch ' + (ST === 'tap' ? 'swipe' : CTL === 'pad' ? 'padm' : 'swipe') : ''}"><canvas></canvas><div class="hud"></div><button class="x" title="Выйти">✕</button>${volHtml()}${ST === 'tap' ? '<div class="shint">тапни по полоске, когда кружок в кольце</div>' : TOUCH && CTL === 'pad' ? '<div class="pad"><div class="cross"><i></i><button data-k="1">↑</button><i></i><button data-k="0">←</button><i></i><button data-k="2">→</button><i></i><button data-k="3">↓</button><i></i></div>' + (notes.some(n => n.sp) ? '<button data-k="4" class="sp">ХЛОП</button>' : '') + '</div>' : TOUCH ? '<div class="shint">проведи пальцем в сторону стрелки · тап — хлоп / пробел</div>' : ''}<div class="cred">♪ ${M.credit}</div></div>`;
     ov.querySelector('.x').onclick = menu; volBind();
     const cv = ov.querySelector('canvas'), au = new Audio(M.file); au.preload = 'auto'; au.volume = VOL;
-    G = { M, ST, BARS, ROWS, notes, bars, au, cv, pts: 0, sc: 0, tsc: 0, n: bars.length || notes.length, per: 0, good: 0, miss: 0, combo: 0, best: 0, flash: [0, 0, 0, 0, 0], fb: '', fbC: '#fff', fbT: 0, spd: 1, snow: [], fog: { t: 0, on: 0 },
+    G = { M, ST, BARS, ROWS, notes, bars, au, cv, pts: 0, sc: 0, tsc: 0, n: bars.length || notes.length, easy: EASY, per: 0, good: 0, miss: 0, combo: 0, best: 0, flash: [0, 0, 0, 0, 0], fb: '', fbC: '#fff', fbT: 0, spd: 1, snow: [], fog: { t: 0, on: 0 },
       end: (beats[beats.length - 1] || 30) + 1.2, cd0: performance.now(), CD: 3.6, started: false, a0: 0, p0: 0, sent: -1, sentAt: 0, fake: MOCK ? [['mira77', 0], ['gnomik', 0], ['ёлочка_42', 0]] : null };
     sendPts(0, M.id);
     const fbk = (txt, c) => { G.fb = txt; G.fbC = c; G.fbT = performance.now(); };
@@ -79,8 +85,8 @@
         else { b.idx = 0; b.errT = performance.now(); } return; }
       let bi = -1, bd = 9;
       G.notes.forEach((n, i) => { if (n.done) return; const ok = k === 4 ? n.sp : !n.sp && n.key === k; if (!ok) return; const d = Math.abs(n.t - t); if (d < bd) { bd = d; bi = i; } });
-      if (bi < 0 || bd > 0.18) { gain(0, false); return; } const n = G.notes[bi]; n.done = 1;
-      if (bd < 0.07) { G.pts += 2; G.per++; n.res = 'p'; gain(100, true); fbk('Идеально!', '#ffd86b'); } else { G.pts += 1; G.good++; n.res = 'g'; gain(50, true); fbk('Хорошо', '#9fe0ff'); } };
+      if (bi < 0 || bd > (G.easy ? 0.26 : 0.18)) { gain(0, false); return; } const n = G.notes[bi]; n.done = 1;
+      if (bd < (G.easy ? 0.1 : 0.07)) { G.pts += 2; G.per++; n.res = 'p'; gain(100, true); fbk('Идеально!', '#ffd86b'); } else { G.pts += 1; G.good++; n.res = 'g'; gain(50, true); fbk('Хорошо', '#9fe0ff'); } };
     G.kd = e => { const k = e.code === 'Space' ? 4 : KEY[e.key] ?? CODE[e.code]; if (k == null) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) hit(k); };
     document.addEventListener('keydown', G.kd, true);
     ov.querySelectorAll('.pad button').forEach(b => b.onpointerdown = e => { e.preventDefault(); hit(+b.dataset.k); });
@@ -124,11 +130,11 @@
   // поток: стрелки едут справа налево к кругу попадания
   function drawStream(g, W, H, t, now, dpr, cy) { const M = G.M, hx = Math.max(H * 0.42, W * 0.09), R = Math.min(H * 0.15, W * 0.07), L = W - hx + R;
     const tgt = G.ST === 'speed' ? 1 + Math.min(1, G.combo / 30) * 0.9 : 1; G.spd += (tgt - G.spd) * 0.02; if (G.ST === 'speed' && G.combo === 0) G.spd += (1 - G.spd) * 0.2;
-    const pxs = L / (M.fall * Math.min(1, W / dpr / 760)) * G.spd;
+    const pxs = L / (M.fall * (G.easy ? 1.3 : 1) * Math.min(1, W / dpr / 760)) * G.spd;
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, cy - R * 1.25, W, R * 2.5);
     const fl = Math.max(G.flash[0], G.flash[1], G.flash[2], G.flash[3], G.flash[4]), f = Math.max(0, 1 - (now - fl) / 160);
     g.beginPath(); g.arc(hx, cy, R * 1.12, 0, 7); g.lineWidth = 4 * dpr; g.strokeStyle = `rgba(255,216,107,${0.6 + 0.4 * f})`; g.stroke(); if (f) { g.fillStyle = `rgba(255,216,107,${0.25 * f})`; g.fill(); }
-    for (const n of G.notes) { if (!n.done && t - n.t > 0.18) { n.done = 1; n.res = 'm'; G.miss++; G.combo = 0; G.fb = 'Мимо'; G.fbC = '#ff9c9c'; G.fbT = now; }
+    for (const n of G.notes) { if (!n.done && t - n.t > (G.easy ? 0.26 : 0.18)) { n.done = 1; n.res = 'm'; G.miss++; G.combo = 0; G.fb = 'Мимо'; G.fbC = '#ff9c9c'; G.fbT = now; }
       const x = hx + (n.t - t) * pxs; if (x > W + R * 2 || x < -R * 2 || (n.done && n.res !== 'm')) continue;
       if (n.tap) { ball(g, x, cy, R, n.res === 'm' ? 'rgba(90,80,100,.6)' : '#c98a1e', '#ffe08a', dpr); g.fillStyle = '#fff'; g.font = `900 ${Math.round(R * 1.1)}px system-ui`; g.fillText('♪', x, cy + 2); continue; }
       if (n.sp) { g.beginPath(); g.roundRect ? g.roundRect(x - R * 1.1, cy - R * 0.8, R * 2.2, R * 1.6, R * 0.5) : g.rect(x - R * 1.1, cy - R * 0.8, R * 2.2, R * 1.6); g.fillStyle = n.res === 'm' ? 'rgba(90,80,100,.6)' : '#2e6fa0'; g.fill(); g.lineWidth = 3 * dpr; g.strokeStyle = '#9fe0ff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 ${Math.round(R * 0.55)}px Rubik,system-ui`; g.fillText('ХЛОП', x, cy + 1); continue; }
@@ -160,10 +166,10 @@
     g.fillText(G.ROWS ? (G.ST === 'echo' ? (hide ? 'по памяти!' : 'запоминай…') : 'успей набрать') : ready ? 'ПРОБЕЛ в яркой зоне!' : 'стрелки по порядку', narrow ? W / 2 : bx0 + bw + 12 * dpr, narrow ? by + 22 * dpr : by); g.textAlign = 'center';
   }
   function finish() { const g0 = G; sendPts(g0.sc, g0.M.id); stop(); const pct = g0.n ? Math.round(g0.pts / (2 * g0.n) * 100) : 0, M = g0.M;
-    document.body.classList.remove('hor-play'); ov.classList.remove('play'); ov.innerHTML = `<div class="res"><h2>${M.name}</h2><div class="big">${pct}%</div><div class="hint">${Math.round(g0.sc).toLocaleString('ru')} очков · отлично ${g0.per} · хорошо ${g0.good} · мимо ${g0.miss} · лучшее комбо ${g0.best}${g0.ST === 'duet' ? ` · Древень: ${Math.round(g0.tsc).toLocaleString('ru')} — ${g0.sc >= g0.tsc ? 'ты победил!' : 'Древень победил'}` : ''}</div>
+    document.body.classList.remove('hor-play'); ov.classList.remove('play'); ov.innerHTML = `<div class="res"><h2>${M.name}${g0.easy ? ' · лёгкий' : ''}</h2><div class="big">${pct}%</div><div class="hint">${Math.round(g0.sc).toLocaleString('ru')} очков · отлично ${g0.per} · хорошо ${g0.good} · мимо ${g0.miss} · лучшее комбо ${g0.best}${g0.ST === 'duet' ? ` · Древень: ${Math.round(g0.tsc).toLocaleString('ru')} — ${g0.sc >= g0.tsc ? 'ты победил!' : 'Древень победил'}` : ''}</div>
       <button data-a="again">Ещё раз</button><button data-a="menu">Другой режим</button><button data-a="x">Закрыть</button></div>`;
     ov.querySelector('[data-a=again]').onclick = () => start(M.id); ov.querySelector('[data-a=menu]').onclick = menu; ov.querySelector('[data-a=x]').onclick = close;
-    try { if (window.PanelActions && !MOCK) PanelActions.fire('хоровод', M.id + ':' + pct, 'Хоровод'); } catch (e) {}
+    try { if (window.PanelActions && !MOCK) PanelActions.fire('хоровод', M.id + ' ' + pct + (g0.easy ? ' л' : ''), 'Хоровод'); } catch (e) {}
   }
   function showTown() { try { if (document.body.classList.contains('bs-on')) { const b = [...document.querySelectorAll('#bs button')].find(x => x.textContent.trim() === 'Город'); if (b) b.click(); } else if (window.__panel && window.__panel.setTab) window.__panel.setTab('town'); } catch (e) {} }
   window.__hor = { g: () => G, open() { ov.style.display = 'block'; document.body.classList.add('hor-open'); menu(); showTown(); if (MOCK) { window.__horDemo = true; try { const P = window.__panel, st = P && P.state, L = st && st.locs, me = String((st && st.me && st.me.n) || 'demo_viewer'); let e = null; if (L && !(L.town || []).some(t => t[0] === me)) { for (const k in L) { const i = (L[k] || []).findIndex(t => t[0] === me); if (i >= 0) { e = L[k].splice(i, 1)[0]; break; } } if (e) { e = e.slice(); e[5] = 'town'; (L.town = L.town || []).push(e); if (st.me) st.me.loc = 'town'; P.render(); } } } catch (e) {} } /* 29.11: в макете твой герой тоже идёт в хоровод, как в игре */ try { if (window.PanelActions && !MOCK) PanelActions.fire('хоровод', 'старт', 'Хоровод'); } catch (e) {} }, close };
