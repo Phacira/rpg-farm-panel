@@ -354,6 +354,7 @@
   function fisherUrl(t) { const k6 = String(t[6] || ''), g = t[11] === 'f' || /_f_/.test(k6) ? 'f' : 'm'; return 'img/fish/fisher_' + t[3] + '_' + g + '.png?v=3'; }
   // 1.12: украшения на голове, как в OBS. Игра (≥w39) шлёт t[20] = [id, доля ширины, доля высоты спрайта] — точка макушки.
   const DECO_IMG = { kolpak: { w: 2.35, ay: 0.8, oy: 0.55, flip: 1 }, kolpak_mage: { w: 3.1, ay: 0.82, oy: 0.2, flip: 1 }, mish: { w: 2.25, ay: 0.5, oy: 0.12, sq: 0.52 }, roga: { w: 2.3, ay: 0.92, oy: 0 }, snezh: { w: 0.7, ay: 0.5, oy: 0.3, ox: 0.62 }, venok: { w: 2.3, ay: 0.5, oy: 0.12, sq: 0.52 }, zvezda: { w: 1.2, ay: 0.5, oy: -0.95, bob: 1 } };
+  const DECO_SITE_DY = { kolpak: 0.15, roga: 0.42, mish: 0.15, venok: 0.15, snezh: 0.1, zvezda: 0.1 }, DECO_SITE_K = 0.9; // спрайты сайта (h7) рисованы иначе, чем в OBS — сажаем чуть ниже и мельче
   function decoApply(el, d, flip) {
     let di = el.querySelector('img.deco'); const D = Array.isArray(d) && DECO_IMG[d[0]];
     if (!D) { if (di) di.remove(); return; }
@@ -361,8 +362,8 @@
     if (!di) { di = document.createElement('img'); di.className = 'deco'; di.alt = ''; el.insertBefore(di, im.nextSibling); }
     const src = 'img/winter/deco_' + String(d[0]).replace('_mage', '') + '.png?v=3'; if (di.getAttribute('src') !== src) di.src = src;
     const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
-      const rx = flip ? 1 - (+d[1] || 0.5) : +d[1] || 0.5, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + D.oy * u;
-      const w = D.w * u, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
+      const rx = flip ? 1 - (+d[1] || 0.5) : +d[1] || 0.5, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + (D.oy + (DECO_SITE_DY[d[0]] || 0)) * u;
+      const w = D.w * u * DECO_SITE_K, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
       di.style.cssText = `position:absolute;left:${(hx - w / 2).toFixed(1)}px;top:${(hy - D.ay * h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;transform:${flip && D.flip ? 'scaleX(-1)' : 'none'}` + (D.bob ? ';animation:decoBob 3s ease-in-out infinite' : ';animation:none') + ';filter:none'; };
     place(); if (!im.complete) im.addEventListener('load', place, { once: true }); if (!di.complete) di.addEventListener('load', place, { once: true });
   }
