@@ -352,69 +352,24 @@
 
   const FISHER_OK = /^(archer|assassin|mage|paladin|priest|warrior)$/;
   function fisherUrl(t) { const k6 = String(t[6] || ''), g = t[11] === 'f' || /_f_/.test(k6) ? 'f' : 'm'; return 'img/fish/fisher_' + t[3] + '_' + g + '.png?v=3'; }
-  // 1.12: украшения на голове, как в OBS. Игра (≥w39) шлёт t[20] = [id, доля ширины, доля высоты спрайта] — точка макушки.
+  // 1.12: украшения на голове. Точка макушки приходит из игры (t[20] = [id, доля ширины, доля высоты]), но картинки героев на сайте
+  // нарисованы иначе, чем в OBS, поэтому для каждого класса/пола — своя подгонка FIT (x, y — сдвиг в долях высоты героя, s — размер).
   const DECO_IMG = { kolpak: { w: 2.35, ay: 0.8, oy: 0.55, flip: 1 }, kolpak_mage: { w: 3.1, ay: 0.82, oy: 0.2, flip: 1 }, mish: { w: 2.25, ay: 0.5, oy: 0.12, sq: 0.52 }, roga: { w: 2.3, ay: 0.92, oy: 0 }, snezh: { w: 0.7, ay: 0.5, oy: 0.3, ox: 0.62 }, venok: { w: 2.3, ay: 0.5, oy: 0.12, sq: 0.52 }, zvezda: { w: 1.2, ay: 0.5, oy: -0.95, bob: 1 } };
-  const DECO_SITE_DY = { kolpak: 0.15, roga: 0.42, mish: 0.15, venok: 0.15, snezh: 0.1, zvezda: 0.5 }, DECO_SITE_K = 0.9; // спрайты сайта (h7) рисованы иначе, чем в OBS — сажаем чуть ниже и мельче
-  // 1.12: у мага на картинке сайта своя шляпа — ищем её поля и верхушку по пикселям (кэш по картинке)
-  const HAT = {};
-  function hatOf(im, rx, key) { const k = key || im.currentSrc || im.src; if (k in HAT) return HAT[k]; HAT[k] = null;
-    try { const W = im.naturalWidth, H = im.naturalHeight; if (!W || !H) { delete HAT[k]; return null; } const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const A = g.getImageData(0, 0, W, H).data, op = (x, y) => A[(y * W + x) * 4 + 3] > 140;
-      const cx = Math.round(rx * W); let tipY = -1, tipX = cx; for (let y = 0; y < H * 0.3 && tipY < 0; y++) for (let x = Math.max(0, cx - W * 0.2 | 0); x < Math.min(W, cx + W * 0.2); x++) if (op(x, y)) { tipY = y; tipX = x; break; }
-      if (tipY < 0) return null; let best = null;
-      for (let y = tipY; y < H * 0.34; y++) { let l = tipX, r = tipX; if (!op(tipX, y)) { let f = -1; for (let d = 1; d < W * 0.25; d++) { if (tipX + d < W && op(tipX + d, y)) { f = tipX + d; break; } if (tipX - d >= 0 && op(tipX - d, y)) { f = tipX - d; break; } } if (f < 0) continue; l = r = f; }
-        while (l > 0 && op(l - 1, y)) l--; while (r < W - 1 && op(r + 1, y)) r++; if (!best || r - l > best.w) best = { w: r - l, y, c: (l + r) / 2 }; else if (best.w > W * 0.3 && r - l < best.w * 0.72) break; } // поля шляпы — самое широкое место до того, как силуэт сузится к лицу
-      if (!best || best.w < W * 0.25) return null;
-      let bl = W, br = 0; for (let y = tipY; y <= Math.min(H - 1, best.y + Math.round(0.03 * H)); y++) { let l = -1, r = -1; for (let x = Math.max(0, Math.round(tipX - W * 0.32)); x < Math.min(W, tipX + W * 0.4); x++) if (op(x, y)) { if (l < 0) l = x; r = x; } if (l >= 0) { bl = Math.min(bl, l); br = Math.max(br, r); } } /* вся шляпа целиком */
-      return HAT[k] = { tx: tipX / W, ty: tipY / H, bx: best.c / W, by: best.y / H, bw: best.w / W, bl: bl / W, br: br / W }; } catch (e) { return null; } }
-  // 1.12: маг в колпаке Деда Мороза — свою шляпу снимает: стираем её на картинке (заливка от верхушки до полей) и надеваем колпак
-  const HATL = {};
-  function hatless(orig, rx, cb) { let e = HATL[orig]; if (e) { if (e.url) return e; e.cbs.push(cb); return null; } e = HATL[orig] = { cbs: [cb] };
-    const o = new Image(); o.onload = () => { try { const hat = hatOf(o, rx, 'orig:' + orig); if (!hat) { e.fail = 1; return; } const W = o.naturalWidth, H = o.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(o, 0, 0);
-      const D9 = g.getImageData(0, 0, W, H), A = D9.data, yMax = Math.min(H - 1, Math.round((hat.by + 0.018) * H)), yBrim = Math.min(H - 1, Math.round((hat.by + 0.045) * H)), cx9 = hat.bx * W, hh9 = 0.17 * W, st = [[Math.round(hat.tx * W), Math.round(hat.ty * H)]], seen = new Uint8Array(W * H);
-      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= W || y > yBrim || (y > yMax && Math.abs(x - cx9) < hh9)) continue; /* ниже полей стираем только края шляпы — голову не трогаем */ const i = y * W + x; if (seen[i] || A[i * 4 + 3] < 6) continue; seen[i] = 1; A[i * 4 + 3] = 0; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x + 1, y - 1], [x - 1, y - 1]); }
-      let cut = 0; for (let y = 0; y <= yBrim; y++) for (let x = Math.round(cx9 - hh9); x < cx9 + hh9; x++) if (x >= 0 && x < W && seen[y * W + x]) cut = y; /* нижняя стёртая строка над головой */
-      let hw = 0, hc = cx9; { const y = Math.min(H - 1, cut + Math.round(0.02 * H)); let l = -1, r = -1; for (let d = 0; d < W * 0.25; d++) { for (const x of [Math.round(cx9 + d), Math.round(cx9 - d)]) if (x >= 0 && x < W && A[(y * W + x) * 4 + 3] > 140) { l = r = x; break; } if (l >= 0) break; } if (l >= 0) { while (l > 0 && A[(y * W + l - 1) * 4 + 3] > 140) l--; while (r < W - 1 && A[(y * W + r + 1) * 4 + 3] > 140) r++; hw = r - l; hc = (l + r) / 2; } }
-      hat.cut = cut / H; hat.hw = (hw || 0.24 * W) / W; hat.hc = hc / W;
-      g.putImageData(D9, 0, 0); e.url = c.toDataURL('image/png'); e.hat = hat; e.cbs.forEach(f => { try { f(); } catch (er) {} }); e.cbs = []; } catch (er) { e.fail = 1; } }; o.onerror = () => { e.fail = 1; }; o.src = orig; return null; }
-  // 1.12: голова на картинке сайта — верх, центр и ширина (для колпака «как на фото»: мех над бровями, по ширине головы)
-  const HEADM = {};
-  function headOf(src, rx, cb, cutY) { const k = src + '|' + (cutY == null ? '' : cutY.toFixed(3)); let e = HEADM[k]; if (e) { if (e.ok) return e; if (!e.fail) e.cbs.push(cb); return null; } e = HEADM[k] = { cbs: [cb] };
-    const o = new Image(); o.onload = () => { try { const W = o.naturalWidth, H = o.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(o, 0, 0); const A = g.getImageData(0, 0, W, H).data, op = (x, y) => x >= 0 && x < W && y >= 0 && y < H && A[(y * W + x) * 4 + 3] > 140;
-      const cx = Math.round(rx * W); let y0 = -1; if (cutY != null) y0 = Math.round(cutY * H); else for (let y = 0; y < H * 0.3 && y0 < 0; y++) for (let x = Math.round(cx - W * 0.035); x <= cx + W * 0.035; x++) if (op(x, y)) { y0 = y; break; } /* макушка — узко над головой, без хвостиков */
-      if (y0 < 0) { e.fail = 1; return; }
-      const lim = W * 0.15, span = y => { let f = -1; for (let d = 0; d < W * 0.2 && f < 0; d++) { if (op(cx + d, y)) f = cx + d; else if (op(cx - d, y)) f = cx - d; } if (f < 0) return null; let l = f, r = f; while (op(l - 1, y) && l - 1 > cx - lim) l--; while (op(r + 1, y) && r + 1 < cx + lim) r++; return [l, r]; };
-      const ws = []; for (let y = y0 + Math.round(0.05 * H); y <= y0 + Math.round(0.08 * H); y++) { /* ширина головы — на уровне глаз */ const sp = span(y); if (sp) ws.push(sp); } if (!ws.length) { e.fail = 1; return; }
-      ws.sort((a, b) => (a[1] - a[0]) - (b[1] - b[0])); const m = ws[Math.floor(ws.length * 0.5)], hw = Math.min(m[1] - m[0], W * 0.3);
-      Object.assign(e, { ok: 1, y0: y0 / H, hc: (cx * 0.6 + (m[0] + m[1]) / 2 * 0.4) / W, hw: hw / W, cut: cutY != null }); e.cbs.forEach(f => { try { f(); } catch (er) {} }); e.cbs = []; } catch (er) { e.fail = 1; } }; o.onerror = () => { e.fail = 1; }; o.src = src; return null; }
-  // колпак «как на фото»: широкая меховая полоса — по ширине головы чуть с запасом, нижний край — над бровями
-  function santaPlace(di, hd, W, H, flip) { // мех колпака (на картинке 2…91% ширины, низ меха — 86% высоты) ровно по ширине головы: голова «перетекает» в колпак; низ меха — по линии волос
-    const kw = hd.hw * W / 0.89, kh = di.naturalWidth ? kw * di.naturalHeight / di.naturalWidth : kw * 0.71;
-    const fur = hd.fur != null ? hd.fur * H : hd.y0 * H + 0.06 * H, hcx = -W / 2 + (flip ? 1 - hd.hc : hd.hc) * W;
-    const lx = flip ? hcx - (1 - 0.465) * kw : hcx - 0.465 * kw;
-    di.style.display = ''; di.style.cssText = `position:absolute;left:${lx.toFixed(1)}px;top:${(-H + fur - 0.86 * kh).toFixed(1)}px;width:${kw.toFixed(1)}px;height:${kh.toFixed(1)}px;pointer-events:none;transform:${flip ? 'scaleX(-1)' : 'none'};animation:none;filter:none`; }
-  function hatRestore(im) { if (im && im.dataset.hatless) { const o = im.dataset.hatless; delete im.dataset.hatless; im.src = o; } }
+  const FIT = window.__decoFit = Object.assign({"warrior_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "warrior_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.05}, "priest_m_kolpak": {"x": -0.035, "y": 0.02, "s": 0.85}, "priest_f_kolpak": {"x": -0.015, "y": 0.03, "s": 0.85}, "archer_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "archer_f_kolpak": {"x": -0.02, "y": 0.008, "s": 0.92}, "paladin_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "paladin_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.0}, "assassin_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "assassin_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.0}, "mage_m_kolpak": {"x": 0.06, "y": 0.14, "s": 0.95}, "mage_f_kolpak": {"x": 0.06, "y": 0.14, "s": 0.95}, "mage_m_kolpak_mage": {"x": -0.04, "y": -0.03, "s": 0.95}, "mage_f_kolpak_mage": {"x": -0.04, "y": -0.03, "s": 0.95}} /* 1.12: подогнано с Phacia по шагам */, window.__decoFit || {});
+  const DECO_DY = { roga: 0.06, mish: 0.025, venok: 0.025, snezh: 0.015, zvezda: 0.03 }; // остальные украшения пока — общий сдвиг вниз (картинки сайта ниже макушки)
+  const fitOf = (cls, g, id) => FIT[cls + '_' + g + '_' + id] || FIT[cls + '_' + g] || { x: 0, y: (DECO_DY[id] || 0) * (cls === 'mage' ? 1.6 : 1), s: 1 };
   function decoApply(el, d, flip) {
-    let di = el.querySelector('img.deco'); const D = Array.isArray(d) && DECO_IMG[d[0]];
-    const im = el.querySelector('img:not(.deco)'); hatRestore(im);
-    if (!D) { if (di) di.remove(); hatRestore(im); return; }
+    let di = el.querySelector('img.deco'); const D0 = Array.isArray(d) && DECO_IMG[d[0]];
+    const im = el.querySelector('img:not(.deco)');
+    if (!D0) { if (di) di.remove(); return; }
     if (!im) return;
-    let hl = null; if (false) { const orig = im.dataset.hatless || im.getAttribute('src') || ''; if (orig && !/^data:/.test(orig)) { hl = hatless(orig, +d[1] || 0.5, () => decoApply(el, d, flip)); if (hl && hl.url && im.getAttribute('src') !== hl.url) { im.dataset.hatless = orig; im.src = hl.url; } } } else hatRestore(im);
     if (!di) { di = document.createElement('img'); di.className = 'deco'; di.alt = ''; el.insertBefore(di, im.nextSibling); }
     const src = 'img/winter/deco_' + String(d[0]).replace('_mage', '') + '.png?v=3'; if (di.getAttribute('src') !== src) di.src = src;
     const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
-      let id = d[0], D = DECO_IMG[id], ax = +d[1] || 0.5, ay = +d[2] || 0, dy = DECO_SITE_DY[id] || 0, K = DECO_SITE_K;
-      const hat = hl && hl.hat ? hl.hat : el.dataset.cls === 'mage' && im.complete && !im.dataset.hatless ? hatOf(im, ax) : null; // маг: украшение — на шляпу, к её верхушке/полям
-      if ((id === 'kolpak' || id === 'kolpak_mage') && el.dataset.cls === 'mage') { if (!hat) { di.style.display = 'none'; if (!im.complete) return; return; } { const ar = di.naturalWidth ? di.naturalHeight / di.naturalWidth : 0.71, needW = Math.max((hat.br - hat.bl) * W * 1.02, (hat.by + 0.035 - hat.ty) * H / 0.8 / ar * 0.89); santaPlace(di, { hw: needW / W, hc: (hat.bl + hat.br) / 2 + 0.035 * (hat.br - hat.bl), fur: hat.by + 0.035 }, W, H, flip); } return; } /* маг: большой колпак поверх шляпы, мех — по полям */
-      if ((id === 'kolpak' || id === 'kolpak_mage') && el.dataset.cls !== 'mage') { const src0 = im.dataset.hatless || im.getAttribute('src'); const hd = src0 && !/^data:/.test(src0) ? headOf(src0, ax, () => place()) : null; if (hd) { santaPlace(di, hd, W, H, flip); return; } }
-      if (hat && (id === 'kolpak' || id === 'kolpak_mage') && hl && hl.url && hat.cut != null) { const hd = headOf(im.dataset.hatless, hat.bx, () => place(), hat.by); if (hd) { santaPlace(di, hd, W, H, flip); return; } }
-      if (false) { // колпак нахлобучен: мех — на линии лба, ширина — по голове
-        const kw = Math.max(hat.hw * W * 1.55, u * 1.6), kh = di.naturalWidth ? kw * di.naturalHeight / di.naturalWidth : kw * 0.71, cxh = -W / 2 + (flip ? 1 - hat.hc : hat.hc) * W + fl * kw * 0.04, bot = -H + hat.cut * H + 0.045 * H;
-        di.style.cssText = `position:absolute;left:${(cxh - kw / 2).toFixed(1)}px;top:${(bot - kh).toFixed(1)}px;width:${kw.toFixed(1)}px;height:${kh.toFixed(1)}px;pointer-events:none;transform:${flip ? 'scaleX(-1)' : 'none'};animation:none;filter:none`; return; }
-      if (hat) { if (id === 'kolpak' || id === 'kolpak_mage') { if (!(hl && hl.url)) { di.style.display = 'none'; return; } id = 'kolpak'; D = DECO_IMG.kolpak; ax = hat.bx; ay = hat.by; dy = -0.5; K = Math.max(DECO_SITE_K, hat.bw * W * 1.05 / (D.w * u)); } // колпак вместо шляпы
-        else if (id === 'zvezda') { ax = hat.tx; ay = hat.ty; dy = 0.6; } else { ax = hat.bx + (hat.tx - hat.bx) * 0.35; ay = hat.by - (hat.by - hat.ty) * (id === 'snezh' ? 0.55 : 0.32); dy = 0; } }
-      const rx = flip ? 1 - ax : ax, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + ay * H + (D.oy + dy) * u;
-      const w = D.w * u * K, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
-      di.style.cssText = `position:absolute;left:${(hx - w / 2).toFixed(1)}px;top:${(hy - D.ay * h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;transform:${flip && D.flip ? 'scaleX(-1)' : 'none'}` + (D.bob ? ';animation:decoBob 3s ease-in-out infinite' : ';animation:none') + ';filter:none'; };
+      const id = d[0], mageK = el.dataset.cls === 'mage' && /^kolpak/.test(id), D = mageK ? DECO_IMG.kolpak_mage : DECO_IMG[id], F = fitOf(el.dataset.cls || '', el.dataset.sex || 'm', id); // маг: всегда большой колпак поверх шляпы
+      const ax = (+d[1] || 0.5) + (F.x || 0) * H / W, rx = flip ? 1 - ax : ax, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + D.oy * u + (F.y || 0) * H;
+      const w = D.w * u * (F.s || 1), h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
+      di.style.cssText = `position:absolute;left:${(hx - w / 2).toFixed(1)}px;top:${(hy - D.ay * h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;transform:${flip && D.flip ? 'scaleX(-1)' : 'none'};filter:none`  + (D.bob ? ';animation:decoBob 3s ease-in-out infinite' : ';animation:none'); };
     place(); if (!im.complete) im.addEventListener('load', place, { once: true }); if (!di.complete) di.addEventListener('load', place, { once: true });
   }
   function sprUrl(t) {
@@ -1154,7 +1109,7 @@
         const el = document.createElement('div');
         el.className = 'hero g-' + g + (mine ? ' me' : '') + (flip ? ' flip' : '') + (showHp ? ' has-hp' : '') + (showSh ? ' has-sh' : '');
         el.dataset.n = n;
-        el.dataset.cls = cls || '';
+        el.dataset.cls = cls || ''; el.dataset.sex = t[11] === 'f' ? 'f' : 'm';
         el.style.setProperty('--hs', hs);
         el.innerHTML = '<div class="shadow"></div><div class="ring"></div>'
           + (src ? '<img alt="">' : '')
@@ -1169,10 +1124,10 @@
         applyActorPos(it);
       } else {
         it.el.className = 'hero g-' + g + (mine ? ' me' : '') + (flip ? ' flip' : '') + (showHp ? ' has-hp' : '') + (showSh ? ' has-sh' : '') + (it.el.classList.contains('walk') ? ' walk' : '') + (it.el.classList.contains('lunge') ? ' lunge' : '') + (it.el.classList.contains('hit') ? ' hit' : '');
-        it.el.dataset.cls = cls || '';
+        it.el.dataset.cls = cls || ''; it.el.dataset.sex = t[11] === 'f' ? 'f' : 'm';
         it.el.style.setProperty('--hs', hs);
         const img = it.el.querySelector('img:not(.deco)');
-        if (src && img && (img.dataset.hatless || img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; delete img.dataset.hatless; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
+        if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
         decoApply(it.el, l === 'lake' ? '' : t[20], flip);
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
