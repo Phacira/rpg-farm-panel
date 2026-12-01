@@ -1219,6 +1219,15 @@
         moveActor(it, bx, by, true, dur);
       }
     }
+    // 1.12: набег эльфов, как в OBS — эльф-жонглёр у палатки и табличка «Бардак! Убрано N%»
+    { const E = st && ((st.ref && st.ref.el) || st.el), TN = { moon: { x: 400, y: 735 }, fire: { x: 960, y: 695, bx: 900 }, gold: { x: 1590, y: 695 }, silver: { x: 2140, y: 750, jx: -60, jy: 240 } }, T = E && E.gid && TN[E.gid];
+      if (l === 'camp' && T) {
+        const jk = 'elf:j'; seen.add(jk); let j = actorTween.nodes[jk];
+        if (!j) { const el = document.createElement('div'); el.className = 'mob elfj'; el.innerHTML = '<img alt="" src="img/winter/elf_4.png?v=1" style="height:200px" onerror="this.remove()">'; box.appendChild(el); j = actorTween.nodes[jk] = { el, kind: 'elf', x: T.x + (T.jx || 190), y: T.y + (T.jy || 200), from: null }; applyActorPos(j); }
+        const bk = 'elf:bar'; seen.add(bk); let bb = actorTween.nodes[bk];
+        if (!bb) { const el = document.createElement('div'); el.className = 'mob elfbar'; el.innerHTML = '<div class="eb"><b></b><div class="ebl"><i></i></div><small>сон не лечит · нет щита палатки</small></div>'; box.appendChild(el); bb = actorTween.nodes[bk] = { el, kind: 'elfbar', x: T.bx || T.x, y: T.y - 474, from: null }; applyActorPos(bb); }
+        const pr = Math.max(0, Math.min(100, +E.pr || 0)); bb.el.querySelector('b').textContent = 'Бардак! Убрано ' + pr + '%'; bb.el.querySelector('.ebl i').style.width = pr + '%'; if (E.gd) bb.el.title = 'Палатка «' + E.gd + '»';
+      } }
     // 1.12: коконы Королевы-Матки, как в OBS. Игра ≥w34 шлёт cc: [[x, y, растёт, hp%]]; старая — только число (sw[1]) → ставим по местам логова
     if (l === 'boss' && st && st.boss && st.boss.ph === 'fight' && /queen/.test(st.boss.key || '')) {
       const QC = [[1130, 800], [1650, 820], [2380, 850]];
