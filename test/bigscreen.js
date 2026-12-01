@@ -357,7 +357,7 @@
   const DECO_SITE_DY = { kolpak: 0.15, roga: 0.42, mish: 0.15, venok: 0.15, snezh: 0.1, zvezda: 0.5 }, DECO_SITE_K = 0.9; // спрайты сайта (h7) рисованы иначе, чем в OBS — сажаем чуть ниже и мельче
   // 1.12: у мага на картинке сайта своя шляпа — ищем её поля и верхушку по пикселям (кэш по картинке)
   const HAT = {};
-  function hatOf(im, rx) { const k = im.currentSrc || im.src; if (k in HAT) return HAT[k]; HAT[k] = null;
+  function hatOf(im, rx, key) { const k = key || im.currentSrc || im.src; if (k in HAT) return HAT[k]; HAT[k] = null;
     try { const W = im.naturalWidth, H = im.naturalHeight; if (!W || !H) { delete HAT[k]; return null; } const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const A = g.getImageData(0, 0, W, H).data, op = (x, y) => A[(y * W + x) * 4 + 3] > 140;
       const cx = Math.round(rx * W); let tipY = -1, tipX = cx; for (let y = 0; y < H * 0.3 && tipY < 0; y++) for (let x = Math.max(0, cx - W * 0.2 | 0); x < Math.min(W, cx + W * 0.2); x++) if (op(x, y)) { tipY = y; tipX = x; break; }
       if (tipY < 0) return null; let best = null;
@@ -365,16 +365,26 @@
         while (l > 0 && op(l - 1, y)) l--; while (r < W - 1 && op(r + 1, y)) r++; if (!best || r - l > best.w) best = { w: r - l, y, c: (l + r) / 2 }; else if (best.w > W * 0.3 && r - l < best.w * 0.72) break; } // поля шляпы — самое широкое место до того, как силуэт сузится к лицу
       if (!best || best.w < W * 0.25) return null;
       return HAT[k] = { tx: tipX / W, ty: tipY / H, bx: best.c / W, by: best.y / H, bw: best.w / W }; } catch (e) { return null; } }
+  // 1.12: маг в колпаке Деда Мороза — свою шляпу снимает: стираем её на картинке (заливка от верхушки до полей) и надеваем колпак
+  const HATL = {};
+  function hatless(orig, rx, cb) { let e = HATL[orig]; if (e) { if (e.url) return e; e.cbs.push(cb); return null; } e = HATL[orig] = { cbs: [cb] };
+    const o = new Image(); o.onload = () => { try { const hat = hatOf(o, rx, 'orig:' + orig); if (!hat) { e.fail = 1; return; } const W = o.naturalWidth, H = o.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(o, 0, 0);
+      const D9 = g.getImageData(0, 0, W, H), A = D9.data, yMax = Math.min(H - 1, Math.round((hat.by + 0.018) * H)), yBrim = Math.min(H - 1, Math.round((hat.by + 0.11) * H)), cx9 = hat.bx * W, hh9 = 0.13 * W, st = [[Math.round(hat.tx * W), Math.round(hat.ty * H)]], seen = new Uint8Array(W * H);
+      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= W || y > yBrim || (y > yMax && Math.abs(x - cx9) < hh9)) continue; /* ниже полей стираем только края шляпы — голову не трогаем */ const i = y * W + x; if (seen[i] || A[i * 4 + 3] < 6) continue; seen[i] = 1; A[i * 4 + 3] = 0; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x + 1, y - 1], [x - 1, y - 1]); }
+      g.putImageData(D9, 0, 0); e.url = c.toDataURL('image/png'); e.hat = hat; e.cbs.forEach(f => { try { f(); } catch (er) {} }); e.cbs = []; } catch (er) { e.fail = 1; } }; o.onerror = () => { e.fail = 1; }; o.src = orig; return null; }
+  function hatRestore(im) { if (im && im.dataset.hatless) { const o = im.dataset.hatless; delete im.dataset.hatless; im.src = o; } }
   function decoApply(el, d, flip) {
     let di = el.querySelector('img.deco'); const D = Array.isArray(d) && DECO_IMG[d[0]];
-    if (!D) { if (di) di.remove(); return; }
-    const im = el.querySelector('img:not(.deco)'); if (!im) return;
+    const im = el.querySelector('img:not(.deco)');
+    if (!D) { if (di) di.remove(); hatRestore(im); return; }
+    if (!im) return;
+    let hl = null; if (el.dataset.cls === 'mage' && /^kolpak/.test(d[0])) { const orig = im.dataset.hatless || im.getAttribute('src') || ''; if (orig && !/^data:/.test(orig)) { hl = hatless(orig, +d[1] || 0.5, () => decoApply(el, d, flip)); if (hl && hl.url && im.getAttribute('src') !== hl.url) { im.dataset.hatless = orig; im.src = hl.url; } } } else hatRestore(im);
     if (!di) { di = document.createElement('img'); di.className = 'deco'; di.alt = ''; el.insertBefore(di, im.nextSibling); }
     const src = 'img/winter/deco_' + String(d[0]).replace('_mage', '') + '.png?v=3'; if (di.getAttribute('src') !== src) di.src = src;
     const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
       let id = d[0], D = DECO_IMG[id], ax = +d[1] || 0.5, ay = +d[2] || 0, dy = DECO_SITE_DY[id] || 0, K = DECO_SITE_K;
-      const hat = el.dataset.cls === 'mage' && im.complete ? hatOf(im, ax) : null; // маг: украшение — на шляпу, к её верхушке/полям
-      if (hat) { if (id === 'kolpak' || id === 'kolpak_mage') { id = 'kolpak_mage'; D = DECO_IMG.kolpak_mage; ax = hat.bx; ay = hat.by; dy = 0.1; K = Math.max(0.8, hat.bw * W / (D.w * u)); }
+      const hat = hl && hl.hat ? hl.hat : el.dataset.cls === 'mage' && im.complete && !im.dataset.hatless ? hatOf(im, ax) : null; // маг: украшение — на шляпу, к её верхушке/полям
+      if (hat) { if (id === 'kolpak' || id === 'kolpak_mage') { if (!(hl && hl.url)) { di.style.display = 'none'; return; } id = 'kolpak'; D = DECO_IMG.kolpak; ax = hat.bx; ay = hat.by; dy = -0.5; K = Math.max(DECO_SITE_K, hat.bw * W * 1.05 / (D.w * u)); } // колпак вместо шляпы
         else if (id === 'zvezda') { ax = hat.tx; ay = hat.ty; dy = 0.6; } else { ax = hat.bx + (hat.tx - hat.bx) * 0.35; ay = hat.by - (hat.by - hat.ty) * (id === 'snezh' ? 0.55 : 0.32); dy = 0; } }
       const rx = flip ? 1 - ax : ax, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + ay * H + (D.oy + dy) * u;
       const w = D.w * u * K, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
@@ -1136,7 +1146,7 @@
         it.el.dataset.cls = cls || '';
         it.el.style.setProperty('--hs', hs);
         const img = it.el.querySelector('img:not(.deco)');
-        if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
+        if (src && img && (img.dataset.hatless || img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; delete img.dataset.hatless; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
         decoApply(it.el, l === 'lake' ? '' : t[20], flip);
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
