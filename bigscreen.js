@@ -1219,6 +1219,15 @@
         moveActor(it, bx, by, true, dur);
       }
     }
+    // 1.12: коконы Королевы-Матки, как в OBS. Игра ≥w34 шлёт cc: [[x, y, растёт, hp%]]; старая — только число (sw[1]) → ставим по местам логова
+    if (l === 'boss' && st && st.boss && st.boss.ph === 'fight' && /queen/.test(st.boss.key || '')) {
+      const QC = [[1130, 800], [1650, 820], [2380, 850]];
+      const cc = Array.isArray(st.boss.cc) ? st.boss.cc : (Array.isArray(st.boss.sw) ? QC.slice(0, Math.min(3, +st.boss.sw[1] || 0)).map(p => [p[0], p[1], 1, 100]) : []);
+      cc.forEach((c, i) => { if (!c || !+c[2]) return; const key = 'coc:' + i; seen.add(key); let it = actorTween.nodes[key];
+        if (!it) { const el = document.createElement('div'); el.className = 'mob coc'; el.innerHTML = '<img alt="" src="img/boss/queen_cocoon.png?v=1" style="height:192px" onerror="this.remove()"><div class="chp"><i></i></div>'; box.appendChild(el); it = actorTween.nodes[key] = { el, kind: 'coc', x: +c[0], y: +c[1], from: null }; applyActorPos(it); }
+        const bar = it.el.querySelector('.chp'); if (bar) { const pc = Math.max(0, Math.min(100, +c[3] || 0)); bar.style.display = pc < 100 ? '' : 'none'; bar.firstChild.style.width = pc + '%'; }
+        if (it.x !== +c[0] || it.y !== +c[1]) moveActor(it, +c[0], +c[1], true, dur); });
+    }
 
     Object.keys(actorTween.nodes).forEach(k => {
       if (!seen.has(k)) { actorTween.nodes[k].el.remove(); delete actorTween.nodes[k]; }

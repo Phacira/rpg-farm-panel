@@ -543,3 +543,4 @@ body.bs-on #bs{display:block;position:fixed;top:0;right:0;bottom:0;left:0;width:
 #bs .mob.boss[data-atk="dive"].batk{animation:bs-boss-dive .65s ease-in-out}
 @keyframes bs-boss-dive{0%,100%{transform:translate(0,0)}50%{transform:translate(-55px,36px)}}
 #bs .scene canvas.live[hidden]{display:none} /* 1.12: скрытый живой фон не должен оставаться поверх (озеро показывало огород) */
+#bs .mob.coc{pointer-events:none}#bs .mob.coc .chp{position:absolute;left:-50px;bottom:206px;width:100px;height:9px;background:rgba(0,0,0,.55);border-radius:4px;overflow:hidden}#bs .mob.coc .chp i{display:block;height:100%;background:#d070ff}
