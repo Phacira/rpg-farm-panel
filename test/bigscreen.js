@@ -371,6 +371,9 @@
     const o = new Image(); o.onload = () => { try { const hat = hatOf(o, rx, 'orig:' + orig); if (!hat) { e.fail = 1; return; } const W = o.naturalWidth, H = o.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(o, 0, 0);
       const D9 = g.getImageData(0, 0, W, H), A = D9.data, yMax = Math.min(H - 1, Math.round((hat.by + 0.018) * H)), yBrim = Math.min(H - 1, Math.round((hat.by + 0.11) * H)), cx9 = hat.bx * W, hh9 = 0.13 * W, st = [[Math.round(hat.tx * W), Math.round(hat.ty * H)]], seen = new Uint8Array(W * H);
       while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= W || y > yBrim || (y > yMax && Math.abs(x - cx9) < hh9)) continue; /* ниже полей стираем только края шляпы — голову не трогаем */ const i = y * W + x; if (seen[i] || A[i * 4 + 3] < 6) continue; seen[i] = 1; A[i * 4 + 3] = 0; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x + 1, y - 1], [x - 1, y - 1]); }
+      let cut = 0; for (let y = 0; y <= yBrim; y++) for (let x = Math.round(cx9 - hh9); x < cx9 + hh9; x++) if (x >= 0 && x < W && seen[y * W + x]) cut = y; /* нижняя стёртая строка над головой */
+      let hw = 0, hc = cx9; { const y = Math.min(H - 1, cut + Math.round(0.02 * H)); let l = -1, r = -1; for (let d = 0; d < W * 0.25; d++) { for (const x of [Math.round(cx9 + d), Math.round(cx9 - d)]) if (x >= 0 && x < W && A[(y * W + x) * 4 + 3] > 140) { l = r = x; break; } if (l >= 0) break; } if (l >= 0) { while (l > 0 && A[(y * W + l - 1) * 4 + 3] > 140) l--; while (r < W - 1 && A[(y * W + r + 1) * 4 + 3] > 140) r++; hw = r - l; hc = (l + r) / 2; } }
+      hat.cut = cut / H; hat.hw = (hw || 0.24 * W) / W; hat.hc = hc / W;
       g.putImageData(D9, 0, 0); e.url = c.toDataURL('image/png'); e.hat = hat; e.cbs.forEach(f => { try { f(); } catch (er) {} }); e.cbs = []; } catch (er) { e.fail = 1; } }; o.onerror = () => { e.fail = 1; }; o.src = orig; return null; }
   function hatRestore(im) { if (im && im.dataset.hatless) { const o = im.dataset.hatless; delete im.dataset.hatless; im.src = o; } }
   function decoApply(el, d, flip) {
@@ -384,6 +387,9 @@
     const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
       let id = d[0], D = DECO_IMG[id], ax = +d[1] || 0.5, ay = +d[2] || 0, dy = DECO_SITE_DY[id] || 0, K = DECO_SITE_K;
       const hat = hl && hl.hat ? hl.hat : el.dataset.cls === 'mage' && im.complete && !im.dataset.hatless ? hatOf(im, ax) : null; // маг: украшение — на шляпу, к её верхушке/полям
+      if (hat && (id === 'kolpak' || id === 'kolpak_mage') && hl && hl.url && hat.cut != null) { // колпак нахлобучен: мех — на линии лба, ширина — по голове
+        const kw = Math.max(hat.hw * W * 1.55, u * 1.6), kh = di.naturalWidth ? kw * di.naturalHeight / di.naturalWidth : kw * 0.71, cxh = -W / 2 + (flip ? 1 - hat.hc : hat.hc) * W + fl * kw * 0.04, bot = -H + hat.cut * H + 0.045 * H;
+        di.style.cssText = `position:absolute;left:${(cxh - kw / 2).toFixed(1)}px;top:${(bot - kh).toFixed(1)}px;width:${kw.toFixed(1)}px;height:${kh.toFixed(1)}px;pointer-events:none;transform:${flip ? 'scaleX(-1)' : 'none'};animation:none;filter:none`; return; }
       if (hat) { if (id === 'kolpak' || id === 'kolpak_mage') { if (!(hl && hl.url)) { di.style.display = 'none'; return; } id = 'kolpak'; D = DECO_IMG.kolpak; ax = hat.bx; ay = hat.by; dy = -0.5; K = Math.max(DECO_SITE_K, hat.bw * W * 1.05 / (D.w * u)); } // колпак вместо шляпы
         else if (id === 'zvezda') { ax = hat.tx; ay = hat.ty; dy = 0.6; } else { ax = hat.bx + (hat.tx - hat.bx) * 0.35; ay = hat.by - (hat.by - hat.ty) * (id === 'snezh' ? 0.55 : 0.32); dy = 0; } }
       const rx = flip ? 1 - ax : ax, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + ay * H + (D.oy + dy) * u;
