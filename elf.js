@@ -109,7 +109,7 @@
       draw(); raf = requestAnimationFrame(frame); };
     T0 = performance.now(); raf = requestAnimationFrame(frame);
   }
-  function open(o) { o = o || {}; el(); cancelAnimationFrame(raf); done = false; sent = false; tok = o.tok || ''; mode = o.g === 'catch' ? 'catch' : 'hog';
+  function open(o) { o = o || {}; if (document.body.classList.contains('fishing') && !(o._w > 120)) { o._w = (o._w || 0) + 1; return setTimeout(() => open(o), 500); } /* 1.12: сначала доловить рыбу */ el(); cancelAnimationFrame(raf); done = false; sent = false; tok = o.tok || ''; mode = o.g === 'catch' ? 'catch' : 'hog';
     ov.classList.add('on'); document.body.classList.add('elf-open'); if (mode === 'catch') cat(); else hog(o.tent);
     ov.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (!done && tok && score > 0) finish('Уборка прервана'); close(); });
     ov.addEventListener('click', e => { if (e.target.matches('.end [data-x]')) close(); }); }

@@ -146,6 +146,7 @@
     try {
       const P = window.__panel, me = P && P.state && P.state.me, x = window.__xeMock || (me && me.xe);
       if (!x) { if (box.style.display !== 'none' && done !== key) { box.style.display = 'none'; clearT(); } key = ''; return; }
+      if (['fishing', 'elf-open', 'hor-open'].some(c => document.body.classList.contains(c))) { if (box.style.display !== 'none') { box.style.display = 'none'; clearT(); key = ''; } return; } // 1.12: не поверх другой мини-игры
       show(x);
     } catch (e) {}
   }, 300);
