@@ -354,6 +354,20 @@
 
   const FISHER_OK = /^(archer|assassin|mage|paladin|priest|warrior)$/;
   function fisherUrl(t) { const k6 = String(t[6] || ''), g = t[11] === 'f' || /_f_/.test(k6) ? 'f' : 'm'; return 'img/fish/fisher_' + t[3] + '_' + g + '.png?v=3'; }
+  // 1.12: украшения на голове, как в OBS. Игра (≥w39) шлёт t[20] = [id, доля ширины, доля высоты спрайта] — точка макушки.
+  const DECO_IMG = { kolpak: { w: 2.35, ay: 0.8, oy: 0.55, flip: 1 }, kolpak_mage: { w: 3.1, ay: 0.82, oy: 0.2, flip: 1 }, mish: { w: 2.25, ay: 0.5, oy: 0.12, sq: 0.52 }, roga: { w: 2.3, ay: 0.92, oy: 0 }, snezh: { w: 0.7, ay: 0.5, oy: 0.3, ox: 0.62 }, venok: { w: 2.3, ay: 0.5, oy: 0.12, sq: 0.52 }, zvezda: { w: 1.2, ay: 0.5, oy: -0.95, bob: 1 } };
+  function decoApply(el, d, flip) {
+    let di = el.querySelector('img.deco'); const D = Array.isArray(d) && DECO_IMG[d[0]];
+    if (!D) { if (di) di.remove(); return; }
+    const im = el.querySelector('img:not(.deco)'); if (!im) return;
+    if (!di) { di = document.createElement('img'); di.className = 'deco'; di.alt = ''; el.insertBefore(di, im.nextSibling); }
+    const src = 'img/winter/deco_' + String(d[0]).replace('_mage', '') + '.png?v=3'; if (di.getAttribute('src') !== src) di.src = src;
+    const place = () => { const H = im.offsetHeight || 192, W = im.naturalWidth && im.naturalHeight ? H * im.naturalWidth / im.naturalHeight : H * 0.62, u = H * 0.13, fl = flip ? -1 : 1;
+      const rx = flip ? 1 - (+d[1] || 0.5) : +d[1] || 0.5, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + D.oy * u;
+      const w = D.w * u, h = di.naturalWidth ? w * di.naturalHeight / di.naturalWidth * (D.sq || 1) : w * (D.sq || 1);
+      di.style.cssText = `position:absolute;left:${(hx - w / 2).toFixed(1)}px;top:${(hy - D.ay * h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;transform:${flip && D.flip ? 'scaleX(-1)' : 'none'}` + (D.bob ? ';animation:decoBob 3s ease-in-out infinite' : ';animation:none') + ';filter:none'; };
+    place(); if (!im.complete) im.addEventListener('load', place, { once: true }); if (!di.complete) di.addEventListener('load', place, { once: true });
+  }
   function sprUrl(t) {
     const k6 = String(t[6] || '').replace(/_sit$/, '');
     const sit = t[5] === 'sleep', hair = t[7] || '';
@@ -1110,15 +1124,16 @@
           img.src = src;
           img.onerror = (fb && fb !== src) ? function () { img.onerror = null; img.dataset.bad = src; img.src = fb; } : function () { img.remove(); };
         }
-        box.appendChild(el);
+        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip);
         it = actorTween.nodes[key] = { el, kind: 'hero', x: +t[1], y: +t[2], from: null, hp: isFinite(hpN) ? hpN : null, mhp: isFinite(hpM) ? hpM : null, sh: isFinite(shN) ? shN : null };
         applyActorPos(it);
       } else {
         it.el.className = 'hero g-' + g + (mine ? ' me' : '') + (flip ? ' flip' : '') + (showHp ? ' has-hp' : '') + (showSh ? ' has-sh' : '') + (it.el.classList.contains('walk') ? ' walk' : '') + (it.el.classList.contains('lunge') ? ' lunge' : '') + (it.el.classList.contains('hit') ? ' hit' : '');
         it.el.dataset.cls = cls || '';
         it.el.style.setProperty('--hs', hs);
-        const img = it.el.querySelector('img');
+        const img = it.el.querySelector('img:not(.deco)');
         if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
+        decoApply(it.el, l === 'lake' ? '' : t[20], flip);
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
         let bar = it.el.querySelector('.hhp');
@@ -1781,11 +1796,11 @@
   }
   async function sharpHeroes() {
     // v10: своё уменьшение спрайтов давало мыло (тонкие черты лица пропадали) — браузер рисует чётче. Возвращаем оригиналы
-    if (!window.__sharpOn) { document.querySelectorAll('#bs .hero img').forEach(img => { if (img.dataset.orig) { img.src = img.dataset.orig; delete img.dataset.orig; img.style.height = ''; img.style.translate = ''; } }); return; }
+    if (!window.__sharpOn) { document.querySelectorAll('#bs .hero img:not(.deco)').forEach(img => { if (img.dataset.orig) { img.src = img.dataset.orig; delete img.dataset.orig; img.style.height = ''; img.style.translate = ''; } }); return; }
     if (sharpBusy || !on || !window.createImageBitmap) return; sharpBusy = true;
     try {
       const dpr = window.devicePixelRatio || 1, sc = $('#bsScene'), ss = sc ? (sc.getBoundingClientRect().width / 2560) : 1; if (!ss) return;
-      for (const img of document.querySelectorAll('#bs .hero img')) {
+      for (const img of document.querySelectorAll('#bs .hero img:not(.deco)')) {
         const orig = img.dataset.orig || img.getAttribute('src'); if (!orig || /^blob:/.test(orig)) continue;
         const o = origImg(orig); if (!o.complete || !o.naturalHeight) continue;
         const hero = img.closest('.hero'), hs = parseFloat(getComputedStyle(hero).getPropertyValue('--hs')) || 1, cssH = 192 * hs;

@@ -547,3 +547,4 @@ body.bs-on #bs{display:block;position:fixed;top:0;right:0;bottom:0;left:0;width:
 #bs .mob.elfj{pointer-events:none}#bs .mob.elfj img{animation:elfHop 1.1s ease-in-out infinite;image-rendering:pixelated}@keyframes elfHop{50%{translate:0 -8px}}
 #bs .mob.elfbar{pointer-events:none;z-index:6}#bs .mob.elfbar .eb{position:absolute;left:0;bottom:0;transform:translateX(-50%);width:340px;padding:8px 14px 10px;background:rgba(20,14,10,.8);border:3px solid #ffd26a;border-radius:16px;text-align:center;font:700 26px Rubik,system-ui,sans-serif;color:#ffd6e4}
 #bs .mob.elfbar .ebl{height:16px;background:#3a2a22;margin:6px 0 4px}#bs .mob.elfbar .ebl i{display:block;height:100%;background:#8fe07a}#bs .mob.elfbar small{display:block;font:400 19px Rubik,system-ui,sans-serif;color:#e8d8c0}
+@keyframes decoBob{50%{translate:0 -3px}}
