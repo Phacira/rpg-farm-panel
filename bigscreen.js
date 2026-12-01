@@ -1064,8 +1064,8 @@
       seen.add(key);
       const mine = String(n).toLowerCase() === meName;
       const g = (k6.split('_')[0] || t[11] || 'none');
-      const flip = faceRight ? false : +t[1] > 1280;
       const lake = l === 'lake' && cls && FISHER_OK.test(cls), src = lake ? fisherUrl(t) : sprUrl(t), fb = lake ? sprUrl(t) : sprFb(t); // 1.12: на озере — в тулупе и ушанке, как в OBS
+      const flip = l === 'lake' ? +t[9] === 1 : faceRight ? false : +t[1] > 1280; // 1.12: на озере — лицом к лунке, как в игре
       const cn = CLSN[cls] || cls || '';
       const hs = (t._hs || 1) * (l === 'camp' || l === 'town' ? 1.25 : 1) * bigK() * (window.__betaHeroK ? window.__betaHeroK(l) : 1); // v8.6: в лагере/городе герои как в OBS (240 вместо 192) — больше деталей, не мылятся
       const mb = partyMb(st).find(m => String(m[0]).toLowerCase() === String(n).toLowerCase());
