@@ -352,6 +352,8 @@
     return { online, tab: bsLoc, me: online && st ? st.me : null, ref: st && st.ref, state: st, user };
   }
 
+  const FISHER_OK = /^(archer|assassin|mage|paladin|priest|warrior)$/;
+  function fisherUrl(t) { const k6 = String(t[6] || ''), g = t[11] === 'f' || /_f_/.test(k6) ? 'f' : 'm'; return 'img/fish/fisher_' + t[3] + '_' + g + '.png?v=3'; }
   function sprUrl(t) {
     const k6 = String(t[6] || '').replace(/_sit$/, '');
     const sit = t[5] === 'sleep', hair = t[7] || '';
@@ -1063,7 +1065,7 @@
       const mine = String(n).toLowerCase() === meName;
       const g = (k6.split('_')[0] || t[11] || 'none');
       const flip = faceRight ? false : +t[1] > 1280;
-      const src = sprUrl(t), fb = sprFb(t);
+      const lake = l === 'lake' && cls && FISHER_OK.test(cls), src = lake ? fisherUrl(t) : sprUrl(t), fb = lake ? sprUrl(t) : sprFb(t); // 1.12: на озере — в тулупе и ушанке, как в OBS
       const cn = CLSN[cls] || cls || '';
       const hs = (t._hs || 1) * (l === 'camp' || l === 'town' ? 1.25 : 1) * bigK() * (window.__betaHeroK ? window.__betaHeroK(l) : 1); // v8.6: в лагере/городе герои как в OBS (240 вместо 192) — больше деталей, не мылятся
       const mb = partyMb(st).find(m => String(m[0]).toLowerCase() === String(n).toLowerCase());
