@@ -470,7 +470,8 @@
   function fire(cmd, arg, label, cb) { // v47: cb(ответ) — для кнопок в карточке (сеты)
     const id = 'c' + (++seq); pend[id] = { cmd, label, cb };
     push({ id, label, msg: 'отправляю…', ok: null });
-    window.__panelSend({ type: 'cmd', id, cmd, arg: arg || '' });
+    const wrap = cmd === 'распаковать'; // 1.12: relay не знает «распаковать» — шлём как «купить распаковать», игра (≥w30) разворачивает
+    window.__panelSend({ type: 'cmd', id, cmd: wrap ? 'купить' : cmd, arg: wrap ? 'распаковать' : arg || '' });
     setTimeout(() => { if (pend[id]) done({ id, ok: false, msg: 'нет ответа — проверьте связь' }); }, 12000);
   }
   const resHooks = [];
