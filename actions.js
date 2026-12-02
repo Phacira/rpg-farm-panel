@@ -245,7 +245,8 @@
           const L = [it(adv)]; if (horOn) L.push({ label: '🎶 Хоровод', sub: hor[4], fn: () => { if (window.__hor) window.__hor.open(); } }); if (deco) L.push(it(deco));
           if (me && me.xm && me.xm.tg > 0) L.unshift(me.xm.tg === 1 ? { label: '🎄 Подарок под ёлкой', sub: 'итоги ивента — открыть!', cmd: 'ёлка' } : { label: '🎄 Подарок под ёлкой', sub: 'уже открыт ✓', dis: 1, cmd: 'ёлка' }); // 28.11: финал ивента
           if (me && me.xm && me.xm.gq && me.xm.gq.length) L.unshift({ label: '🎁 Открыть подарок', sub: 'от ' + me.xm.gq[0] + (me.xm.gq.length > 1 ? ` · всего ${me.xm.gq.length}` : ''), cmd: 'распаковать' });
-          L.push(it(dress), /* снежок и подарок — нажатием на героя (wint.js) */ { label: '🏆 Рейтинг ивента', sub: `твои очки: ${my}`, next: rate[3]() });
+          { const gN = gift[3](); L.push(it(snow), gN.length ? it(gift) : { label: '🎁 Подарить', sub: 'рядом никого нет', dis: 1 }); } // 2.12: и на маленьком пульте — снежок и подарок кнопками (на большом экране ещё и нажатием на героя)
+          L.push(it(dress), { label: '🏆 Рейтинг ивента', sub: `твои очки: ${my}`, next: rate[3]() });
           return { L, sub: xm.adv ? (xm.hd ? `хоровод ${xm.hd}%` : 'хоровод, ёлка, снежки') : 'подарок дня ждёт!' }; })();
       if (!W || Array.isArray(W)) return []; return [['🎄', 'Новый год', 'подарок', () => W.L, W.sub]]; };
     // 28.11: подарки от других игроков — лежат нераспакованными, открываются отсюда (и из инвентаря)

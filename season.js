@@ -188,7 +188,7 @@
   // ---------- «Раскат» огра (v49): строка «Раскат через N с», только когда игра прислала boss.rm (огр ≤ 50% HP) ----------
   const rmBox = (() => { const c = document.getElementById('castbox'); if (!c) return null; const d = document.createElement('div'); d.id = 'rm49'; d.className = 'rm49'; d.hidden = true; c.insertAdjacentElement('afterend', d); return d; })();
   function rumbleTick() {
-    if (!rmBox) return; const b = st() && st().online !== false && st().boss, r = b && b.ph === 'fight' && b.rm;
+    if (!rmBox) return; const inBoss9 = () => { const m = window.__panel && window.__panel.state && window.__panel.state.me; return !!(m && (m.bk || m.st === 'boss' || m.mode === 'boss' || m.loc === 'boss')); }; /* 2.12: каст, раскат и корни — только участникам боя */ const b = st() && st().online !== false && st().boss, r = b && b.ph === 'fight' && (inBoss9() || mock) && b.rm;
     if (!r || !(r.e > 0)) { if (!rmBox.hidden) { rmBox.hidden = true; rmBox.textContent = ''; } return; }
     const rx = st()._rx || st().t || Date.now(), dt = (Date.now() - rx) / 1000;
     if (!mock && dt > 6) { rmBox.hidden = true; return; } // связь пропала — не врём
@@ -205,7 +205,8 @@
   function trTick() {
     if (!trBox) return; const s = st(), b = s && s.online !== false && s.boss, t = b && b.ph === 'fight' && b.tr, m = me();
     const hide = () => { if (!trBox.hidden) { trBox.hidden = true; trBox.innerHTML = ''; trHtml = ''; } };
-    if (!t || !(+(ref().px) >= 495) || !m) return hide();
+    const inBoss9 = () => { const m = window.__panel && window.__panel.state && window.__panel.state.me; return !!(m && (m.bk || m.st === 'boss' || m.mode === 'boss' || m.loc === 'boss')); }; /* 2.12: каст, раскат и корни — только участникам боя */ 
+    if (!t || !(+(ref().px) >= 495) || !m || !(inBoss9() || mock)) return hide();
     const rx = s._rx || s.t || Date.now(), dt = (Date.now() - rx) / 1000; if (!mock && dt > 6) return hide(); // связь пропала — не врём
     const nm = String(m.n || '').toLowerCase(), roots = Array.isArray(t.r) ? t.r : [], mine = roots.find(r => String(r[0]).toLowerCase() === nm), others = roots.filter(r => r !== mine);
     const sp = +t.sp || 0, stp = +t.st || 0, tgt = others.length > 0 || sp > 0 || stp > 0;

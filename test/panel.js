@@ -987,7 +987,8 @@
   }
   function castTick() {
     const box = document.getElementById('castbox'); if (!box) return;
-    const n = castNow(); if (!n) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; castSig = ''; } return; }
+    const inBoss9 = () => { const m = window.__panel && window.__panel.state && window.__panel.state.me; return !!(m && (m.bk || m.st === 'boss' || m.mode === 'boss' || m.loc === 'boss')); }; /* 2.12: каст, раскат и корни — только участникам боя */ 
+    const n = inBoss9() || mock ? castNow() : null; if (!n) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; castSig = ''; } return; }
     const W = CAST_W[n.key] || CAST_W.r, mc = state.me && state.me.cls, mine = !!(mc && W.cls.includes(mc)), ex = mc && CAST_X[mc], sig = n.c.o.join('') + '|' + (n.c.nm || '') + '|' + mc + '|' + (n.c.sl ? 1 : 0) + (mine ? 1 : 0);
     if (sig !== castSig || box.hidden) { castSig = sig; box.hidden = false;
       box.innerHTML = `<div class="ct"><b>☠ ${esc(n.c.nm || 'Каст босса')}</b><span class="cl" id="cast-left"></span>${n.c.sl ? '<i class="csl">🐌 замедлен</i>' : ''}</div>

@@ -10,7 +10,7 @@
     const src = cur().f; if (!au.src.endsWith(src)) { au.src = src; }
     if (want && started) au.play().catch(() => {}); else au.pause(); btn.classList.toggle('off', !C.on); }
   const st = document.createElement('style'); st.textContent = `#musBtn{position:fixed;left:10px;bottom:10px;z-index:30;width:38px;height:38px;border-radius:50%;border:1.5px solid #c99b4a;background:rgba(40,26,16,.85);color:#ffd86b;font:700 18px system-ui;cursor:pointer;opacity:.75;display:flex;align-items:center;justify-content:center;padding:0}
-#musBtn:hover{opacity:1}#musBtn.off{color:#7d6a52;text-decoration:line-through}
+#musBtn:hover{opacity:1}@media (max-width:760px),(pointer:coarse){body:not(.bs-on) #panel>h1{padding-right:78px}}#musBtn.off{color:#7d6a52;text-decoration:line-through}
 #musPop{position:fixed;left:10px;bottom:54px;z-index:31;background:rgba(30,20,12,.96);border:1px solid #c99b4a;border-radius:10px;padding:10px 12px;color:#f3e3c2;font:500 13px Rubik,system-ui,sans-serif;width:220px;display:none}
 #musPop label{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}#musPop input[type=range]{width:100%;accent-color:#ffd86b}#musPop b{color:#ffd86b}`;
   document.head.appendChild(st);
