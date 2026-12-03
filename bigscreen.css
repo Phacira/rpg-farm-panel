@@ -548,3 +548,12 @@ body.bs-on #bs{display:block;position:fixed;top:0;right:0;bottom:0;left:0;width:
 #bs .mob.elfbar{pointer-events:none;z-index:6}#bs .mob.elfbar .eb{position:absolute;left:0;bottom:0;transform:translateX(-50%);width:340px;padding:8px 14px 10px;background:rgba(20,14,10,.8);border:3px solid #ffd26a;border-radius:16px;text-align:center;font:700 26px Rubik,system-ui,sans-serif;color:#ffd6e4}
 #bs .mob.elfbar .ebl{height:16px;background:#3a2a22;margin:6px 0 4px}#bs .mob.elfbar .ebl i{display:block;height:100%;background:#8fe07a}#bs .mob.elfbar small{display:block;font:400 19px Rubik,system-ui,sans-serif;color:#e8d8c0}
 @keyframes decoBob{50%{translate:0 -3px}}
+
+/* 3.12: «Заслон» у каждого героя — как в игре */
+#bs .hero .wsh{position:absolute;left:0;bottom:0;width:0;height:0;pointer-events:none;z-index:2}
+#bs .hero .wsh .wr{position:absolute;left:0;bottom:0;width:calc(112px * var(--hs,1));height:calc(30px * var(--hs,1));transform:translate(-50%,45%);border-radius:50%;border:3px solid rgba(255,235,160,.9);background:radial-gradient(ellipse closest-side,rgba(255,230,140,.55),rgba(255,230,140,0));animation:wshP 1.2s ease-in-out infinite}
+#bs .hero .wsh .wb{position:absolute;left:calc(54px * var(--hs,1));bottom:calc(52px * var(--hs,1));width:calc(38px * var(--hs,1));height:calc(46px * var(--hs,1));transform:translateX(-50%);background:linear-gradient(#fff3c0,#d9a63a);border:calc(3px * var(--hs,1)) solid #7a4f12;border-radius:8% 8% 50% 50% / 8% 8% 60% 60%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(255,220,120,.8))}
+#bs .hero .wsh .wb span{color:#5a3508;font:800 calc(22px * var(--hs,1))/1 system-ui,sans-serif}
+#bs .hero.flip .wsh .wb{left:calc(-54px * var(--hs,1))}
+@keyframes wshP{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#bs .hero .wsh .wr{animation:none}}

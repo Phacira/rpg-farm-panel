@@ -259,9 +259,21 @@
     const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
       const pr = it => [it[2] ? `${it[2]} з` : '', it[3] ? `${it[3]} жет.` : '', it[4] ? `${it[4]} рыб` : ''].filter(Boolean).join(' + ');
       const can = it => gold >= it[2] && (my.tok || 0) >= it[3] && (my.fish || 0) >= it[4];
-      return [['🛒', 'Торговец', 'купить', () => [{ note: 1, label: m.w, lines: m.it.map(it => [(it[7] ? '★ ' : '') + it[0], it[1], it[7] ? 'nx' : '']).concat(m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', ''])) }]
+      const st = m.st, WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (st.nw ? ' •' : ''), sub: st.nw ? 'новая история!' : 'поговорить', next: [
+          { label: 'Расскажи о себе', next: [{ note: 1, label: m.w, sub: st.bio }] },
+          { label: 'Что нового?' + (st.nw ? ' • новое' : ''), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
+          ...st.gos.map(g => ({ label: `Что скажешь про ${g[0].replace(/^\S+\s/, '').split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
+      const q = my.fq || [0], qb = fqBtn(q, m);
+      return [['🛒', 'Торговец', 'купить', () => chat.concat(qb).concat([{ note: 1, label: m.w, lines: m.it.map(it => [(it[7] ? '★ ' : '') + it[0], it[1], it[7] ? 'nx' : '']).concat(m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', ''])) }])
         .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили', arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?`, dis: it[5] <= 0 || !can(it) })))
         .concat([{ note: 1, label: 'У тебя', lines: [['золото', String(gold), ''], ['жетоны', String(my.tok || 0), '']] }]), m.w.split(' ')[0] + ' · ' + m.it.filter(it => it[5] > 0).length + ' товаров']]; };
+    // 3.12: квест «Серебряные следы» (лунный лисёнок) — карточка прогресса; сдача шага у нужного торговца в его день
+    const fqBtn = (q, m) => { const WN = { tamer: 'Зверолов Тобиас', seer: 'Гадалка Мирра', dwarf: 'Старьёвщик Бруно' };
+      if (!q || !q[0]) return m && m.id === 'tamer' ? [{ label: '🦊 Серебряные следы', sub: 'взять квест у Тобиаса', arg: 'лавка квест', confirm: 'Взять квест «Серебряные следы»? Это долгий путь: 7 шагов, рыбалка, походы, боссы и все три торговца.' }] : [];
+      if (q[0] >= 8) return [{ note: 1, label: '🦊 Серебряные следы — пройдено', sub: 'Лунный лисёнок с тобой. «Береги его. Я ведь спрошу.»' }];
+      const [n, c, need, t, d, here, miss, say, who] = q, card = { note: 1, label: `🦊 Шаг ${n} из 7 · ${t}`, sub: d + (need ? ` — ${c}/${need}` : '') + (who && !here ? ` · к торговцу: ${WN[who]}` : '') };
+      return [card].concat(here ? [{ label: '🦊 ' + (n === 7 ? 'Забрать лисёнка' : 'Сдать шаг'), sub: miss ? 'не хватает: ' + miss : 'всё собрано', arg: 'лавка квест', dis: !!miss, confirm: `Шаг ${n}: ${d}. Сдать?` }] : []); };
+    const fqMe = () => { const q = me && me.mc && me.mc.fq; if (!q || !q[0]) return []; return [['🦊', 'Серебряные следы', '', () => fqBtn(q, ref && ref.mc), q[0] >= 8 ? 'пройдено ✓' : `шаг ${q[0]}/7` + (q[2] ? ` · ${q[1]}/${q[2]}` : '') + (q[5] ? ' · можно сдать!' : '')]]; };
     const elfBtn = () => { const e = me && me.el; if (!e) return []; const ok = e.left > 0 && !!window.ElfGames;
       return [['⛺', 'Убрать палатку', 'купить', () => { if (ok) window.ElfGames.open({ g: e.g, tok: e.tok }); return null; }, e.left > 0 ? `эльфы! убрано ${e.pr}%` : 'на этот стрим хватит', null, !ok]]; };
     const giftQ = me && me.xm && me.xm.gq || [], giftBtn = giftQ.length ? [['🎁', 'Подарки', 'распаковать', '', `открыть · от ${giftQ[0]}${giftQ.length > 1 ? ' и ещё ' + (giftQ.length - 1) : ''}`]] : [];
@@ -288,7 +300,7 @@
       boss: bossOrder(me, [['☠', 'Записаться', 'босс', '', 'в отряд на босса'], ['👊', 'Удар', 'удар', '', 'раз в 60 с'], ['💚', 'Лечить', 'лечить', '', 'раз в 30 с'],
         ['💫', 'Оглушить', 'оглушить', '', 'красный каст'], ['🕸', 'Связать', 'связать', '', 'жёлтый каст'], ['🔮', 'Очистить', 'очистить', '', 'фиолетовый каст'],
         ['🐌', 'Замедлить', 'замедлить', '', 'замедлить каст'], ['🛡', 'Заслон', 'заслон', '', 'щит отряду'], ['🎯', 'Прикрыть', 'прикрыть', '', 'принять удар Метки'], ['✝', 'Воскресить', 'воскресить', '', 'поднять союзника']]),
-      me: me ? [...giftBtn, turnBtn, ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
+      me: me ? [...giftBtn, ...fqMe(), turnBtn, ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
         ...(me.pt && me.pt.length ? [['🐾', 'Питомец', 'экип', pets, ((me.pt.find(p => p[0] === me.ptOn) || [])[1]) || 'не взят']] : []),
         ...(me.au && me.au.own && me.au.own.length ? [['✨', 'Аура', 'экип', () => auraShop().filter(o => !o.note), me.au.on ? ((((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on) : 'не надета']] : []), // 28.11
         hairBtn, ['🏰', 'Гильдия', 'гильдия', guildMenu, me.gd || 'выбрать'], ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn()]

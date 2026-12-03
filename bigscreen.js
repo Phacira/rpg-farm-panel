@@ -623,18 +623,26 @@
     paintHead(el.querySelector('canvas'), sprFromMe(me));
   }
 
+  // 3.12: «Заслон» паладина — золотое кольцо у ног и щит с секундами у каждого героя отряда (как в игре), вместо общего купола
+  function wallHeroes(arr) { const W = Object.create(null); arr.forEach(w => (w && w.n || []).forEach(n => { W[String(n).toLowerCase()] = Math.max(1, +w.l || 1); }));
+    for (const k in actorTween.nodes) { const it = actorTween.nodes[k]; if (it.kind !== 'hero' || !it.el) continue; const n = String(it.el.dataset.n || '').toLowerCase(), l = W[n]; let e = it.el.querySelector(':scope > .wsh');
+      if (!l) { if (e) e.remove(); continue; }
+      if (!e) { e = document.createElement('div'); e.className = 'wsh'; e.innerHTML = '<i class="wr"></i><b class="wb"><span></span></b>'; it.el.appendChild(e); }
+      const sp = e.querySelector('span'); if (sp.textContent !== String(l)) sp.textContent = String(l); } }
   function fillWalls(c) {
     const box = $('#bsWalls'); if (!box) return;
     const st = c && c.state;
     const loc = bsLoc;
     const list = (loc === 'boss' && st && ((st.ref && st.ref.wl) || (st.boss && st.boss.wl))) || [];
     const arr = Array.isArray(list) ? list : [];
+    wallHeroes(arr);
     const keys = arr.map((w, i) => (w && (w.n && w.n.join(',') || i) + ':' + (w.l || 0) + ':' + (w.x || 0) + ':' + (w.y || 0) + ':' + (w.w || 0) + ':' + (w.h || 0)) || '').join('|');
     if (box.dataset.sig === keys) {
       arr.forEach((w, i) => { const n = box.children[i]; if (n) { const t = n.querySelector('.wt'); if (t) t.textContent = String(w.l || ''); } });
       return;
     }
     box.dataset.sig = keys;
+    box.innerHTML = ''; return; // 3.12: купол больше не рисуем — щит у каждого героя (wallHeroes), как в игре
     box.innerHTML = arr.map(w => {
       const x = Math.round(w.x || 0), y = Math.round(w.y || 0), ww = Math.round(w.w || 280), hh = Math.round(w.h || 240);
       return '<div class="wall-dome" style="left:' + x + 'px;top:' + y + 'px;width:' + ww + 'px;height:' + hh + 'px"><span class="wt">' + esc(String(w.l || '')) + '</span></div>';
@@ -1062,10 +1070,10 @@
   { const st9 = document.createElement('style'); st9.textContent = '@keyframes aura9{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.3) saturate(1.25)}}@keyframes au9u{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140%);opacity:0}}@keyframes au9d{0%{transform:translateY(-150%) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(0) rotate(200deg);opacity:0}}@keyframes au9t{0%,100%{opacity:.2}50%{opacity:1}}.aura9 i{position:absolute;display:block;pointer-events:none}'; document.head.appendChild(st9); }
   window.__auraRefresh = () => { document.querySelectorAll('#bsActors .aura9').forEach(d => { d.dataset.id = ''; }); try { if (window.__panel && __panel.render) __panel.render(); } catch (e) {} };
   /* 3.12: питомцы на большом экране — как в OBS: свой спрайт, у питомцев торговца — свечение и анимированные эффекты */
-  const PET9 = { base: { pet_goldcat: 'cat', pet_moonslime: 'slime', pet_owlfairy: 'fairy', pet_firedragon: 'dragon' },
+  const PET9 = { base: { pet_goldcat: 'cat', pet_moonslime: 'slime', pet_owlfairy: 'fairy', pet_firedragon: 'dragon', pet_moonfox: 'moonfox' },
     filt: { slime: 'hue-rotate(150deg) saturate(1.3) brightness(1.1)', pet_goldcat: 'sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.15)', pet_moonslime: 'hue-rotate(-75deg) saturate(0.55) brightness(1.35)', pet_owlfairy: 'hue-rotate(-45deg) saturate(1.4) brightness(0.8)', pet_firedragon: 'hue-rotate(22deg) saturate(1.5) brightness(1.12)' },
-    h: { slime: 52, cat: 54, unicorn: 56, fairy: 54, dragon: 54 }, img: {}, cache: {}, list: new Set() };
-  function petImg9(b) { let im = PET9.img[b]; if (!im) { im = PET9.img[b] = new Image(); im.onerror = function () { if (!/img\/pet\//.test(im.src)) im.src = 'img/pet/' + b + '.png'; }; im.src = (/^(cat|dragon|slime|fairy)$/.test(b) ? 'img/pet2/' : 'img/pet/') + b + '.png?v=1'; } return im; }
+    h: { slime: 52, cat: 54, unicorn: 56, fairy: 54, dragon: 54, moonfox: 60 }, img: {}, cache: {}, list: new Set() };
+  function petImg9(b) { let im = PET9.img[b]; if (!im) { im = PET9.img[b] = new Image(); im.onerror = function () { if (!/img\/pet\//.test(im.src)) im.src = 'img/pet/' + b + '.png'; }; im.src = (/^(cat|dragon|slime|fairy|moonfox)$/.test(b) ? 'img/pet2/' : 'img/pet/') + b + '.png?v=1'; } return im; }
   function petSpr9(id, b, hpx) { /* перекрашенный спрайт заранее (filter у canvas есть не во всех браузерах) */
     const im = petImg9(b); if (!im.complete || !im.naturalWidth) return null; const f = PET9.filt[id] || PET9.filt[b] || '', k = id + '|' + hpx; let c = PET9.cache[k]; if (c) return c;
     const w = Math.max(1, Math.round(hpx * im.naturalWidth / im.naturalHeight)); c = document.createElement('canvas'); c.width = w; c.height = hpx; const x = c.getContext('2d');
@@ -1092,6 +1100,10 @@
         const pts = [[-40, -1.15], [-26, -1.4], [-8, -1.28], [30, -1.45], [44, -1.1]].map(([a, b], j) => [x + a, y + b * h + Math.sin(t * 2 + j) * 2]);
         ctx.strokeStyle = 'rgba(190,210,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); pts.forEach(([a, b], j) => j ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); pts.forEach(([a, b], j) => mpSpark(a, b, 3.5, '#e8eeff', 0.6 + 0.4 * Math.sin(t * 6 + j * 2)));
         const sy = y - h - 12; mpGlow(x, sy, 16, 'rgba(255,240,150,.5)'); mpSpark(x, sy, 9 + Math.sin(t * 4), '#fff3a0', 1); } }
+    else if (k === 'moonfox') { if (under) mpGlow(x, y - h * 0.45, h * 1.05 + 6 * Math.sin(t * 2), 'rgba(150,200,255,.7)'); else { /* 3.12: лунный лисёнок — как в игре */
+        for (let j = 0; j < 7; j++) { const p = (t * 0.35 + j / 7) % 1, a = j * 0.9 + t * 0.6; mpSpark(x + Math.cos(a) * (26 + p * 22), y - h * 0.2 - p * h * 1.1, 3 + 2 * (1 - p), j % 3 ? '#e8f4ff' : '#bcd8ff', 1 - p); }
+        for (let j = 0; j < 3; j++) { const p = (t * 0.5 + j / 3) % 1; ctx.fillStyle = 'rgba(220,238,255,' + (0.8 * (1 - p)) + ')'; ctx.fillRect(Math.round(x - 18 + j * 18), Math.round(y - 2 + p * 6), 3, 3); }
+        const mx = x + 2 * dir, my = y - h - 16 + Math.sin(t * 2) * 3; mpGlow(mx, my, 18, 'rgba(200,225,255,.6)'); if (!PET9.moon) { const c = document.createElement('canvas'); c.width = c.height = 44; const g = c.getContext('2d'); g.fillStyle = '#f2f8ff'; g.shadowColor = '#bcd8ff'; g.shadowBlur = 6; g.beginPath(); g.arc(22, 22, 15, 0, 7); g.fill(); g.shadowBlur = 0; g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(31, 16, 13, 0, 7); g.fill(); PET9.moon = c; } ctx.save(); ctx.translate(mx, my); ctx.scale(dir < 0 ? -1 : 1, 1); ctx.drawImage(PET9.moon, -11, -11, 22, 22); ctx.restore(); } }
     else if (k === 'dragon') { if (under) mpGlow(x, y - h * 0.45, h * 0.85 + 4 * Math.sin(t * 4), 'rgba(255,130,30,.42)'); else {
         mpFlame(x - dir * h * 0.49, y - h * 0.18, 3, t);
         for (let j = 0; j < 6; j++) { const p = (t * 0.55 + j / 6) % 1, X = x - 22 + j * 7 + Math.sin(t * 2 + j * 1.7) * 5, Y = y - h * 0.5 - p * 70; ctx.globalAlpha = 1 - p; ctx.fillStyle = p < 0.4 ? '#ffe27a' : p < 0.7 ? '#ff9a2a' : '#c8401a'; const s9 = p < 0.5 ? 4 : 3; ctx.fillRect(Math.round(X / 2) * 2, Math.round(Y / 2) * 2, s9, s9); ctx.globalAlpha = 1; }
@@ -1113,7 +1125,7 @@
     petRaf9 = requestAnimationFrame(step); }; petRaf9 = requestAnimationFrame(step); }
   function petDraw9(c, tm) { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); ctx.save(); ctx.translate(PW9 / 2, PT9);
     const id = c._id, b = PET9.base[id] || id.replace(/^pet_/, ''), mk = !!PET9.base[id], fly = b === 'fairy' || b === 'dragon', side = c._flip ? 1 : -1, dir = c._flip ? -1 : 1, px = side * 70;
-    const py = 4 - (fly ? 70 + Math.sin(tm * 3) * 10 : Math.abs(Math.sin(tm * 4)) * 6), ph0 = PET9.h[b] || (fly ? 54 : 34), ph = mk ? Math.round(ph0 * (b === 'dragon' ? 1.25 : 1.15)) : ph0;
+    const py = 4 - (fly ? 70 + Math.sin(tm * 3) * 10 : Math.abs(Math.sin(tm * 4)) * 6), ph0 = PET9.h[b] || (fly ? 54 : 34), ph = mk ? Math.round(ph0 * (b === 'dragon' ? 1.25 : b === 'moonfox' ? 1 : 1.15)) : ph0;
     if (!fly) { ctx.save(); ctx.globalAlpha = .28; ctx.fillStyle = '#1a0e06'; ctx.beginPath(); ctx.ellipse(px, 4, 13, 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
     if (mk) mpFx9(ctx, id, px, py, ph, tm, dir, true);
     const s = petSpr9(id, b, ph); if (s) { ctx.save(); if (b === 'slime' && mk) ctx.globalAlpha = .82; ctx.translate(px, 0); if (!c._flip) ctx.scale(-1, 1); ctx.drawImage(s, -s.width / 2, py - ph); ctx.restore(); }
