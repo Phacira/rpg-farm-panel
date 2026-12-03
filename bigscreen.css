@@ -572,3 +572,50 @@ body.bs-on #bs{display:block;position:fixed;top:0;right:0;bottom:0;left:0;width:
 #bs .mc-man:hover img,#bs .mc-cart:hover img{filter:drop-shadow(0 0 10px rgba(255,226,168,.75))}
 @keyframes mcBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @media (prefers-reduced-motion:reduce){#bs .mc-talk{animation:none}}
+/* ===== 3.12: ПК — интерфейс «как в MMO»: локации лентой сверху (клавиши 1–6), действия панелью снизу по центру, общее — маленьким меню справа снизу ===== */
+#bs .micro{display:none !important}#bs .ftabs{display:none !important}#bs .ur-t{display:none !important}#bs .locbar .kn{display:none !important}
+html body #bs#bs.pc .bars-wrap{position:static !important;transform:none !important;display:contents !important}
+html body #bs#bs.pc .bar-group .fold-chev,html body #bs#bs.pc .fold-tab.loc-tab,html body #bs#bs.pc .fold-tab.bar-tab{display:none !important}
+html body #bs#bs.pc .bar-group[data-grp="loc"]{position:absolute !important;top:12px !important;left:50% !important;transform:translateX(-50%) !important;z-index:7 !important}
+html body #bs#bs.pc .locbar{gap:2px !important;padding:4px !important;border-radius:24px !important;background:rgba(20,14,28,.78) !important;backdrop-filter:blur(6px) !important;border:1px solid rgba(232,184,102,.32) !important;box-shadow:0 4px 14px rgba(0,0,0,.4) !important}
+html body #bs#bs.pc .locbar button{flex-direction:row !important;align-items:center !important;gap:6px !important;height:36px !important;min-width:0 !important;padding:0 14px 0 12px !important;border:0 !important;border-radius:20px !important;background:transparent !important;color:#c8b48a !important}
+html body #bs#bs.pc .locbar button .ic{font-size:17px !important}
+html body #bs#bs.pc .locbar button .lbl{font-size:13px !important;font-weight:700 !important;max-width:none !important;color:inherit !important}
+html body #bs#bs.pc .locbar button .kn{display:inline !important;font:600 10px/1 system-ui,sans-serif !important;color:#c8b48a !important;opacity:.55 !important;align-self:flex-start !important;margin:7px -2px 0 0 !important}
+html body #bs#bs.pc .locbar button:hover{color:#ffe2a8 !important;background:rgba(255,226,168,.06) !important}
+html body #bs#bs.pc .locbar button.on{background:linear-gradient(#7a4e2a,#4a2e16) !important;color:#ffe2a8 !important;box-shadow:inset 0 0 0 1px #e8b866 !important}
+html body #bs#bs.pc .bar-group[data-grp="bar"]{position:absolute !important;bottom:14px !important;left:50% !important;transform:translateX(-50%) !important;z-index:7 !important}
+html body #bs#bs.pc .actionbar{gap:10px !important;padding:8px 14px 24px !important;border-radius:14px !important;background:linear-gradient(#2a1d33f2,#1a1322f2) !important;border:2px solid #8a6a3a !important;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,226,168,.12),0 6px 18px rgba(0,0,0,.5) !important;max-width:calc(100vw - 760px) !important;flex-wrap:wrap !important;justify-content:center !important}
+html body #bs#bs.pc .actionbar button{width:50px !important;min-width:50px !important;height:50px !important;padding:0 !important;border-radius:9px !important;border:2px solid #b8904a !important;background:radial-gradient(circle at 35% 30%,#5a3a20,#2a180c) !important;box-shadow:inset 0 0 0 1px #000,0 2px 6px #0008 !important;justify-content:center !important;overflow:visible !important}
+html body #bs#bs.pc .actionbar button .ic{font-size:22px !important;color:#ffe2a8 !important}
+html body #bs#bs.pc .actionbar button .lbl{position:absolute !important;top:100% !important;left:50% !important;transform:translateX(-50%) !important;margin-top:3px !important;font:700 10.5px/1.1 system-ui,sans-serif !important;color:#ffe2a8 !important;white-space:nowrap !important;max-width:none !important;text-shadow:0 1px 2px #000 !important}
+html body #bs#bs.pc .actionbar button .sub{display:none !important}
+html body #bs#bs.pc .actionbar button.tip-hot,html body #bs#bs.pc .actionbar button.hot{border-color:#ffd27a !important;background:radial-gradient(circle at 35% 30%,#a8743a,#5a3518) !important;box-shadow:0 0 12px #ffd27a77 !important}
+html body #bs#bs.pc .actionbar button:hover{border-color:#ffd27a !important;filter:brightness(1.12) !important}
+html body #bs#bs.pc .actionbar button:disabled,html body #bs#bs.pc .actionbar button.dis{filter:saturate(.25) brightness(.65) !important;opacity:1 !important}
+html body #bs#bs.pc .actionbar button.prog::after{left:3px !important;right:3px !important;bottom:3px !important}
+html body #bs#bs.pc .actionbar button .grp{display:none !important}
+html body #bs#bs.pc .micro{display:flex !important;position:absolute !important;right:14px !important;bottom:14px !important;gap:6px !important;padding:6px !important;border-radius:12px !important;z-index:7 !important;background:linear-gradient(#2a1d33f2,#1a1322f2) !important;border:2px solid #8a6a3a !important;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.5) !important}
+html body #bs#bs.pc .micro[hidden]{display:none !important}
+html body #bs#bs.pc .micro button{position:relative !important;width:44px !important;height:44px !important;min-height:0 !important;padding:0 !important;border-radius:8px !important;border:1px solid #8a6a3a !important;background:#2a1d33 !important;color:#e8b866 !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important}
+html body #bs#bs.pc .micro button .ic{font-size:21px !important;line-height:1 !important}
+html body #bs#bs.pc .micro button small{display:none !important}
+html body #bs#bs.pc .micro button:hover{border-color:#ffd27a !important;background:#3a2a48 !important}
+html body #bs#bs.pc .micro button .dot{position:absolute !important;right:4px !important;top:4px !important;width:8px !important;height:8px !important;border-radius:50% !important;background:#ff6a5a !important}
+html body #bs#bs.pc .bs-off{display:none !important}
+html body #bs#bs.pc .bs-tips{top:62px !important;bottom:auto !important}
+html body #bs#bs.pc .bs-tips .tip{font-size:13px !important;padding:8px 16px !important;max-width:620px !important;text-align:center !important}
+html body #bs#bs.pc .bsp.feed{bottom:14px !important;left:14px !important;width:340px !important}
+html body #bs#bs.pc .ftabs{display:flex !important;gap:3px !important;margin:-2px 0 6px !important}
+html body #bs#bs.pc .ftabs button{min-height:0 !important;height:22px !important;padding:0 10px !important;border-radius:7px !important;border:1px solid #5a4470 !important;background:#1a1322 !important;color:#c8b48a !important;font:700 11px system-ui,sans-serif !important;cursor:pointer !important}
+html body #bs#bs.pc .ftabs button.on{color:#ffd27a !important;border-color:#8a6a3a !important;background:#2a1d33 !important}
+html body #bs#bs.pc .ur-t{display:block !important;margin-top:4px !important;width:max-content !important;max-width:100% !important;padding:1px 8px !important;border-radius:6px !important;font:700 11px/1.5 system-ui,sans-serif !important;color:#8fd16a !important;background:#1f2a1a !important;border:1px solid #5a8a3a !important}
+html body #bs#bs.pc .ur-t[hidden]{display:none !important}
+html body #bs#bs.pc .ur-t.no{color:#ffcf7a !important;background:#2a1f12 !important;border-color:#8a6a3a !important}
+html body #bs#bs.pc .zoom-ctl{bottom:80px !important}
+html body #bs#bs.pc .locbar button{width:auto !important;height:36px !important}
+html body #bs#bs.pc .locbar button .lbl{display:inline !important;overflow:visible !important}
+html body #bs#bs.pc .actionbar{gap:18px !important;padding:8px 18px 24px !important;display:flex !important}
+html body #bs#bs.pc #bsTips.has-turn:not([hidden]){display:flex !important;left:50% !important;transform:translateX(-50%) !important;top:62px !important;align-items:center !important;max-width:640px !important}
+html body #bs#bs.pc #bsTips .tip:not(.t-turn){display:none !important}
+html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:1.45 !important;padding:10px 18px !important;background:linear-gradient(#2a1d33f2,#1a1322f2) !important;border:2px solid #8a6a3a !important;color:#ffe2a8 !important;text-align:center !important}

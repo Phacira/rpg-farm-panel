@@ -124,6 +124,7 @@
         <button type="button" class="party-chip" id="bsPartyChip" hidden></button>
         <aside class="bsp feed" id="bsFeed">
           <header>📜 Журнал <span class="head-btns"><button type="button" class="exp" data-bslog="1">развернуть</button><button type="button" class="fold-chev" data-bsfold="feed" title="Свернуть журнал" aria-label="Свернуть журнал">▾</button></span></header>
+          <div class="ftabs" id="bsFtabs"><button type="button" data-ft="all">Всё</button><button type="button" data-ft="me">Моё</button><button type="button" data-ft="fight">Бои</button><button type="button" data-ft="guild">Гильдия</button></div>
           <ul id="bsFeedList"></ul>
         </aside>
         <button type="button" class="fold-tab feed-tab" data-bsfold="feed" title="Показать журнал">📜 Журнал</button>
@@ -139,6 +140,7 @@
             <ul id="bsDockFeed"></ul>
           </div>
         </div>
+        <nav class="micro" id="bsMicro"></nav>
         <div class="bars-wrap">
           <div class="bar-group" data-grp="loc">
             <button type="button" class="fold-chev" data-bsfold="loc" title="Свернуть локации" aria-label="Свернуть локации">▾</button>
@@ -218,6 +220,8 @@
       if (window.PanelActions && PanelActions.activate) PanelActions.activate(defs);
     };
     $('#bsBar').addEventListener('click', onBarClick);
+    $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); onBarClick(e); });
+    $('#bsFtabs').addEventListener('click', e => { const b = e.target.closest('button[data-ft]'); if (!b) return; feedTab = b.dataset.ft; try { localStorage.setItem('bs_ftab', feedTab); } catch (x) { } fillFeed(ctx()); });
     $('#bsSheet').addEventListener('click', onBarClick);
     document.addEventListener('click', e => {
       if (e.target.closest('[data-bslog]')) { e.preventDefault(); setLog(true); }
@@ -421,6 +425,7 @@
     ]);
     // normalize array-like
     const out = list.map(d => Array.isArray(d) ? d : Object.assign([d[0], d[1], d._ui, '', d[4]], d));
+    if (layoutKind() === 'pc') { const me9 = c.me; for (let i = out.length - 1; i >= 0; i--) if (out[i][2] === 'ход' && me9 && me9.rws === 1) out.splice(i, 1); } // 3.12: ПК — ход уже прожат: кнопку убираем, видна плашка у героя
     const xi = out.findIndex(d => d[1] === 'Новый год'); if (xi > 0) out.unshift(out.splice(xi, 1)[0]); // 27.11: новогодняя кнопка всегда первая и на виду
     const ei = out.findIndex(d => d[1] === 'Убрать палатку'); if (ei > 0) out.unshift(out.splice(ei, 1)[0]); // 30.11: набег эльфов — самой первой
     return out;
@@ -440,7 +445,7 @@
     const uiA = ui ? ` data-ui="${esc(ui)}"` : '';
     const subTxt = lock.text || (left ? ('⏳ откат ' + left + ' с') : sub);
     const prog = d._prog != null ? ` style="--prog:${Math.max(0, Math.min(100, d._prog))}%"` : ''; // готовка: полоска прогресса на кнопке
-    return `<button type="button" data-i="${i}"${uiA}${bc} class="${cls.trim()}${d._prog != null ? ' prog' : ''}"${off ? ' disabled' : ''}${prog}>`
+    return `<button type="button" data-i="${i}"${uiA}${bc} title="${esc(lab + (subTxt ? ' — ' + subTxt : ''))}" class="${cls.trim()}${d._prog != null ? ' prog' : ''}"${off ? ' disabled' : ''}${prog}>`
       + (other && !more ? `<span class="grp">не твой класс</span>` : '')
       + `<span class="ic">${ic}</span><span class="lbl">${esc(lab)}</span>`
       + (subTxt ? `<small class="sub">${esc(subTxt)}</small>` : '') + `</button>`;
@@ -475,8 +480,12 @@
     const phone = kind === 'phone-p' || kind === 'phone-l';
     const split = phone ? splitPhoneBar(defs, kind) : (window.__betaPcSplit ? __betaPcSplit(defs, bsLoc) : { main: defs, more: [] }); // бета: редкие кнопки в «Ещё»
     lastMore = split.more;
-    $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map(l => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''}><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
-    $('#bsBar').innerHTML = split.main.map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
+    $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
+    // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
+    const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc'; mic.hidden = !pcK;
+      if (pcK) { const UI = [['inv', '🎒', 'Сумка'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']];
+        const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
+    $('#bsBar').innerHTML = split.main.filter(d => kind !== 'pc' || !(d._ui === 'inv' || d._ui === 'log' || d._ui === 'news')).map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
     if (sheetKind) fillSheet();
   }
 
@@ -486,7 +495,7 @@
     const rw = me.rw || {}, stock = (+rw.hike || 0) + (+rw.cook || 0) + (+rw.quest || 0);
     const nm = ref.trn || 'Сделать ход';
     if (me.rws === 0) { // v8.1: игра знает, прожата ли награда в этом стриме — плашка висит, пока не прожмут
-      tips.push({ id: 'turn', cmd: 'ход', kind: 'warn', icon: '🎲', text: 'Вы ещё не прожали «' + nm + '» в этом стриме — прожмите награду за баллы канала' + (ref.tb ? ' или кнопку «Ход»' : '') });
+      tips.push({ id: 'turn', cmd: 'ход', kind: 'warn', icon: '🎲', text: 'Прожми «' + nm + '» за баллы канала — один раз за стрим. После этого походы, готовка и квесты открыты до конца стрима, ещё раз прожимать не нужно.' });
     } else if (me.rws == null && !ref.tb && !stock) { // старая игра: подсказка только когда ходов в запасе нет
       tips.push({ id: 'turn', cmd: 'ход', kind: 'warn', icon: '🎲', text: 'Прожмите награду «' + nm + '» за баллы канала' });
     }
@@ -504,7 +513,7 @@
     const el = $('#bsTips'); if (!el) return;
     if (!tips || !tips.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    el.innerHTML = tips.map(t => '<div class="tip ' + esc(t.kind || '') + '">' + esc((t.icon ? t.icon + ' ' : '') + (t.text || '')) + '</div>').join('');
+    el.classList.toggle('has-turn', tips.some(t => t.id === 'turn')); el.innerHTML = tips.map(t => '<div class="tip ' + esc(t.kind || '') + (t.id === 'turn' ? ' t-turn' : '') + '">' + esc((t.icon ? t.icon + ' ' : '') + (t.text || '')) + '</div>').join('');
   }
   function setSheet(kind) {
     const ov = $('#bsSheet'); if (!ov) { sheetKind = ''; return; }
@@ -609,7 +618,7 @@
         + '<div class="unit-sub"></div>'
         + '<div class="bar hp"><i></i><span></span></div>'
         + '<div class="bar xp"><i></i><span></span></div>'
-        + '<div class="unit-res"><span class="ur-g"></span><span class="ur-p"></span><span class="ur-f"></span></div>'
+        + '<div class="unit-res"><span class="ur-g"></span><span class="ur-p"></span><span class="ur-f"></span></div><div class="ur-t" hidden></div>'
         + '</div>';
       unitBuilt = 'me';
     }
@@ -622,6 +631,8 @@
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
     set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0));
     paintHead(el.querySelector('canvas'), sprFromMe(me));
+    { const t = el.querySelector('.ur-t'), rw = me.rw || {}, stock = (+rw.hike || 0) + (+rw.cook || 0) + (+rw.quest || 0), ok = me.rws === 1 || (me.rws == null && stock > 0), no = me.rws === 0; // 3.12: ход — один раз на весь стрим
+      if (t) { t.hidden = !(ok || no); const tx = ok ? '🎲 Ход на весь стрим ✓' : '🎲 Хода нет — прожми награду один раз'; if (t.textContent !== tx) t.textContent = tx; t.classList.toggle('no', !!no); } }
   }
 
   // 3.12: «Заслон» паладина — золотое кольцо у ног и щит с секундами у каждого героя отряда (как в игре), вместо общего купола
@@ -856,12 +867,16 @@
     if (!rows.length) return '<div class="muted">за 15 минут событий нет</div>';
     return rows.map(e => `<div class="lg${e.mine ? ' mine' : ''}"><time>${hm(e.t)}</time> ${esc(e.x)}${e.n > 1 ? ` <b>×${e.n}</b>` : ''}</div>`).join('');
   }
+  let feedTab = (() => { try { return localStorage.getItem('bs_ftab') || 'all'; } catch (e) { return 'all'; } })();
   function fillFeed(c) {
     const html = logRows(c, false, 5);
     const short = html.replace(/class="lg/g, 'class="x').replace(/<div class="x[^"]*">/g, '<li>').replace(/<\/div>/g, '</li>');
     // simpler:
-    let L = ((c.ref && c.ref.log) || []).slice(0, 5);
-    if (window.__betaFeedMine && c.me && c.me.n) { const nm = String(c.me.n).toLowerCase(), M = ((c.ref && c.ref.log) || []).filter(e => String(e[1]).toLowerCase().includes(nm)).slice(0, 5); if (M.length) L = M; } // бета: в мини-журнале свои события
+    const ALL = (c.ref && c.ref.log) || [], nm = c.me && c.me.n ? String(c.me.n).toLowerCase() : '', gd = c.me && (c.me.gd || GUILD_RU[c.me.gid]) ? String(c.me.gd || GUILD_RU[c.me.gid]).toLowerCase() : '';
+    const FT = { all: () => true, me: e => nm && String(e[1]).toLowerCase().includes(nm), fight: e => /поход|босс|бой|бо[ея]|выбыл|победил|урон|монстр|волн|воскрес|оглуш|удар|лечит|отряд|гоблин|огр|трент|матк|зубопил/i.test(e[1]), guild: e => /гильди|медал|чемпион|недел|вклад|подъёмн|новобран/i.test(e[1]) || (gd && String(e[1]).toLowerCase().includes(gd)) };
+    const ft = FT[feedTab] ? feedTab : 'all'; let L = ALL.filter(FT[ft]).slice(0, 5);
+    document.querySelectorAll('#bsFtabs button').forEach(b => b.classList.toggle('on', b.dataset.ft === ft));
+    if (ft === 'all' && !document.querySelector('#bs.pc') && window.__betaFeedMine && nm) { const M = ALL.filter(FT.me).slice(0, 5); if (M.length) L = M; } // телефон: в мини-журнале свои события
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const lis = L.length ? L.map(e => `<li><time>${hm(e[0])}</time> ${esc(e[1])}</li>`).join('') : '<li class="muted">событий пока нет</li>';
     $('#bsFeedList').innerHTML = lis;
@@ -1506,6 +1521,9 @@
     if (maxS <= 980 && minS <= 600) return true;
     return false;
   }
+  // 3.12: ПК — клавиши 1–6 переключают локации
+  document.addEventListener('keydown', e => { if (!on || e.ctrlKey || e.altKey || e.metaKey) return; const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const n = +e.key; if (!(n >= 1 && n <= 9)) return; const bs = document.querySelectorAll('#bsLocbar button[data-loc]'); if (bs[n - 1]) { e.preventDefault(); bs[n - 1].click(); } });
   function layoutKind() {
     const v = vpSize(), w = v.w, h = v.h;
     if (isPhoneDev()) return h > w ? 'phone-p' : 'phone-l';

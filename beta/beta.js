@@ -67,16 +67,19 @@
     chart: ['<path d="M4 16V9M10 16V4M16 16v-5M3 17h14"/>', ''],
     save: ['<path d="M4 3h10l3 3v11H4zM7 3v4h6V3M7 17v-5h6v5"/>', ''],
     sword: ['<path d="M15 3l2 2-9 9-2-2zM5 13l2 2M3 17l3-3M4 12l4 4"/>', ''],
-    rod: ['<path d="M4 17L15 3M15 3v9M15 12a2 2 0 1 0 0 4"/>', '#7fc4e0']
+    rod: ['<path d="M4 17L15 3M15 3v9M15 12a2 2 0 1 0 0 4"/>', '#7fc4e0'],
+    anvil: ['<path d="M3 6h11c0 2 1.5 3 3.5 3v1.5H13l-1.5 2.5H13v2.5H5V13h2L6 10.5C4 10 3 8.5 3 6z"/>', ''],
+    scissors: ['<circle cx="6" cy="15" r="2.5"/><circle cx="14" cy="15" r="2.5"/><path d="M7.6 13.2L15 3M12.4 13.2L5 3"/>', ''],
+    person: ['<circle cx="10" cy="6" r="3.2"/><path d="M4 17.5c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2"/>', '']
   };
   const MAP = {
     '🎣': 'rod', '🏘': 'town', '🏠': 'town', '🌱': 'sprout', '🔥': 'fire', '🌲': 'tree', '👹': 'boss', '👾': 'boss', '🎒': 'bag', '📜': 'scroll', '🆕': 'news',
-    '📋': 'list', '⚒': 'hammer', '🔨': 'hammer', '🔧': 'wrench', '🏗': 'build', '💰': 'coin', '🪙': 'coin', '🍲': 'pot', '⚔': 'swords',
+    '📋': 'list', '⚒': 'anvil', '🔨': 'hammer', '🔧': 'wrench', '🏗': 'build', '💰': 'coin', '🪙': 'coin', '🍲': 'pot', '⚔': 'swords',
     '🗡': 'sword', '🏰': 'castle', '🏛': 'castle', '🧪': 'flask', '✨': 'star4', '✦': 'star4', '💫': 'star4', '🏆': 'trophy', '🥇': 'medal', '🥈': 'medal',
     '🥉': 'medal', '🏅': 'medal', '🎖': 'medal', '🍀': 'clover', '🛡': 'shield', '🎯': 'target', '🪵': 'log', '🪨': 'rock', '🎲': 'dice',
     '⏳': 'hourglass', '⛓': 'chain', '🐾': 'paw', '🔮': 'orb', '🏷': 'tag', '💍': 'ring', '📿': 'amulet', '🐞': 'bug', '🐛': 'bug', '🐌': 'bug',
     '🎁': 'gift', '📦': 'gift', '☠': 'skull', '💀': 'skull', '❤': 'heart', '💖': 'heart', '💚': 'heart', '⚠': 'warn', '⛔': 'warn', '🌿': 'leaf',
-    '🌾': 'leaf', '🧺': 'basket', '📖': 'book', '💈': 'razor', '🪒': 'razor', '🪓': 'axe', '🚶': 'walk', '🌰': 'seed', '🔁': 'repeat',
+    '🌾': 'leaf', '🧺': 'basket', '📖': 'book', '💈': 'scissors', '🪒': 'scissors', '🪓': 'axe', '🚶': 'walk', '🌰': 'seed', '🔁': 'repeat',
     '🔄': 'repeat', '👊': 'fist', '🧤': 'glove', '⛺': 'tent', '🏪': 'shop', '🛖': 'tent', '🏹': 'bow', '✝': 'cross', '⭐': 'star', '★': 'star',
     '👑': 'crown', '🚩': 'flag', '🗺': 'map', '💥': 'burst', '✅': 'check', '✔': 'check', '✓': 'check', '✖': 'x', '✕': 'x', '🥗': 'bowl',
     '📊': 'chart', '💾': 'save'

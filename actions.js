@@ -84,7 +84,7 @@
     const cdLine = (sec, ready, busy) => { sec = +sec || 0; if (sec <= 0) return ready; const m = Math.ceil(sec / 60); return m >= 2 ? busy.replace('N', String(m)) : (sec >= 60 ? busy.replace('N', '1') : 'через ' + sec + ' сек'); };
     const turnInfo = () => {
       const url = ref.ch ? 'https://www.twitch.tv/' + ref.ch : '';
-      const rows = [{ label: `Ход — это награда «${ref.trn || 'Сделать ход'}» за баллы канала`, sub: 'Пульт не может тратить баллы. Откройте чат Twitch → значок баллов под чатом → «' + (ref.trn || 'Сделать ход') + '».', note: 1 }];
+      const has9 = me && me.rws === 1; const rows = has9 ? [{ label: '✓ Ход уже есть — до конца стрима', sub: 'Прожимать награду ещё раз не нужно: походы, готовка и квесты открыты до конца стрима.', note: 1 }] : [{ label: `Ход — это награда «${ref.trn || 'Сделать ход'}» за баллы канала`, sub: 'Пульт не может тратить баллы. Откройте чат Twitch → значок баллов под чатом → «' + (ref.trn || 'Сделать ход') + '».', note: 1 }];
       if (me && (me.cd != null || me.ccd != null || (me.rw && me.rw.quest != null))) {
         rows.push({ label: 'Поход — ' + cdLine(me.cd, 'готов', 'через N мин'), note: 1 });
         rows.push({ label: 'Готовка — ' + cdLine(me.ccd, 'готова', 'через N мин'), note: 1 });
@@ -94,7 +94,8 @@
       return rows.concat(url ? [{ label: '↗ Открыть чат канала', sub: 'twitch.tv/' + ref.ch, url }] : []);
     };
     const turnBtn = ref.tb ? ['🎲', 'Сделать ход', 'ход', '', tu >= tl ? `с пульта ${tu}/${tl} — дальше в чате` : `с пульта: ${tl - tu} из ${tl}`, `Сделать ход с пульта? Осталось за стрим: ${tl - tu} из ${tl}.`, tu >= tl ? 1 : 0]
-      : ['🎲', 'Сделать ход', 'ход', turnInfo, 'награда за баллы канала'];
+      : ['🎲', 'Сделать ход', 'ход', turnInfo, me && me.rws === 1 ? 'есть на весь стрим ✓' : 'прожми один раз за стрим'];
+    if (!ref.tb && me && me.rws === 1) turnBtn._soft = 1; if (!ref.tb && me && me.rws === 0) turnBtn._turnHot = 1; // 3.12: после прожатия кнопка гаснет
     // v49.7 (brb498): цирюльник на готовых спрайтах — у каждого цвета превью своего героя img/h/<me.hk>_<цвет>.webp, только доступные цвета (me.ha). Старая игра (px < 498) — как раньше
     const brb = +(ref.px || 0) >= 498 && ref.hb === 1 && !!(me && me.hk);
     const bd = brb && me.bd ? '_beard' : ''; // v8.4: превью цветов — с бородой, если она есть
