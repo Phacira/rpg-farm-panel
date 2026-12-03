@@ -141,6 +141,7 @@
           </div>
         </div>
         <nav class="micro" id="bsMicro"></nav>
+        <button type="button" class="bjoin" id="bsJoin" hidden></button>
         <button type="button" class="fab" id="bsFab" hidden><span class="ic">⚔</span><small>Действия</small><b class="cnt"></b></button>
         <div class="bars-wrap">
           <div class="bar-group" data-grp="loc">
@@ -222,6 +223,7 @@
       if (window.PanelActions && PanelActions.activate) PanelActions.activate(defs);
     };
     $('#bsBar').addEventListener('click', onBarClick);
+    $('#bsJoin').addEventListener('click', e => { const i = +$('#bsJoin').dataset.i, d = lastDefs[i]; if (d && window.PanelActions) PanelActions.activate(d); });
     $('#bsFab').addEventListener('click', () => { const r = $('#bs'); r.classList.toggle('act-open'); r.classList.remove('loc-open'); });
     $('#bsBar').addEventListener('click', () => { if ($('#bs').classList.contains('phone-p')) setTimeout(() => $('#bs').classList.remove('act-open'), 50); }, true);
     $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); onBarClick(e); });
@@ -490,7 +492,9 @@
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
       if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]] : [['inv', '🎒', 'Сумка'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']];
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
-    const pp9 = kind === 'phone-p', mainL = split.main.filter(d => !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
+    const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
+    { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
+    const mainL = split.main.filter(d => d !== bj && !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
     { const fb = $('#bsFab'); if (fb) { fb.hidden = !pp9; const n9 = mainL.filter(d => !d._ui && !d[6]).length; const cn = fb.querySelector('.cnt'); if (cn) { cn.textContent = n9 ? String(n9) : ''; cn.hidden = !n9; } } }
     $('#bsBar').innerHTML = mainL.map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
     if (sheetKind) fillSheet();

@@ -680,3 +680,23 @@ html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:
 #bs#bs.phone-p[data-view="boss"] .actionbar button .lbl{font-size:10px !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;letter-spacing:-.1px}
 #bs#bs.phone-p[data-view="boss"] .actionbar button .lbl{font-size:9.5px !important}
 #bs#bs.phone-p[data-view="boss"] .actionbar{padding:8px 4px 6px !important;min-height:0 !important;height:auto !important;grid-auto-rows:auto !important}
+/* 3.12: телефон — минималистичные круглые кнопки без жёлтой обводки */
+#bs .bjoin{display:none}
+#bs#bs.phone-p .bjoin:not([hidden]){display:flex;position:absolute;right:calc(78px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(255,226,168,.16);background:rgba(20,14,28,.72);backdrop-filter:blur(6px);color:#ffd9a0;cursor:pointer}
+#bs#bs.phone-p .bjoin .ic{font-size:20px;line-height:1}
+#bs#bs.phone-p .bjoin .lbl{position:absolute;top:100%;margin-top:2px;font:700 10px system-ui,sans-serif;color:#f3e3c2;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
+#bs#bs.phone-p .bjoin .sub{display:none}
+#bs#bs.phone-p .actionbar button .ic,#bs#bs.phone-p .micro button,#bs#bs.phone-p .locbar button{border:1px solid rgba(255,226,168,.16) !important;background:rgba(20,14,28,.72) !important;box-shadow:none !important;color:#ffd9a0 !important}
+#bs#bs.phone-p .actionbar button .ic{background:rgba(255,255,255,.06) !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .ic{background:rgba(20,14,28,.72) !important;backdrop-filter:blur(6px)}
+#bs#bs.phone-p .locbar button.on{background:rgba(40,28,52,.85) !important;border-color:rgba(255,226,168,.32) !important;box-shadow:none !important}
+#bs#bs.phone-p .micro{background:none !important;border:0 !important;backdrop-filter:none !important;padding:0 0 16px !important}
+#bs#bs.phone-p .micro button{backdrop-filter:blur(6px)}
+#bs#bs.phone-p[data-view="boss"] .actionbar{background:none !important;backdrop-filter:none !important}
+#bs#bs.phone-p .actionbar button{border-color:rgba(255,226,168,.12) !important;background:rgba(20,14,28,.8) !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button{background:none !important}
+#bs#bs.phone-p .fab{border:1px solid rgba(255,226,168,.3) !important;background:rgba(60,40,24,.88) !important;box-shadow:0 4px 14px rgba(0,0,0,.45) !important;width:68px !important;height:68px !important}
+#bs#bs.phone-p .fab .ic{font-size:26px !important}
+#bs#bs.phone-p .fab .cnt{background:rgba(255,226,168,.9) !important}
+#bs#bs.phone-p .actionbar button:active .ic,#bs#bs.phone-p .micro button:active,#bs#bs.phone-p .bjoin:active{background:rgba(255,226,168,.18) !important}
+#bs#bs.phone-p .locbar button .ic,#bs#bs.phone-p .locbar button .ic .bi,#bs#bs.phone-p .locbar button.on .ic,#bs#bs.phone-p .locbar button.on .bi{color:#ffd9a0 !important;opacity:1 !important}
