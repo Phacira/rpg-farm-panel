@@ -4,6 +4,7 @@
   const CFG = window.PANEL_CONFIG || {}, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const W = 2560, H = 1440;
+  const TIC = { town: 'town', garden: 'sprout', lake: 'rod', camp: 'fire', forest: 'tree', boss: 'boss', me: 'person' };
   const TABS = [['town', 'Город'], ['garden', 'Огород'], ['lake', 'Озеро'], ['camp', 'Лагерь'], ['forest', 'Лес'], ['boss', 'Босс'], ['me', 'Мой герой']];
   const ST = { camp: 'в лагере', garden: 'на огороде', cooking: 'готовит еду', expedition: 'в походе', town: 'в городе', boss: 'бьётся с боссом', sleep: 'спит', dead: 'отдыхает после поражения' };
   const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', lake: 'Озеро' };
@@ -677,7 +678,7 @@
     { const sg = $('sg499'), g = on && +((state.ref && state.ref.px) || 0) >= 499 && Array.isArray(state.ref.sg) ? state.ref.sg : null; // v49.8 (px ≥ 499): цель стрима, как плашка в OBS
       if (sg) { sg.hidden = !g; if (g) { const [t, pr, nd, dn] = g, _g4 = g[4], pc = Math.max(0, Math.min(100, Math.round(100 * pr / (nd || 1))));
         sg.innerHTML = `<span class="sgt">🎯 Цель стрима: ${esc(t)}</span><b class="sgn">${dn ? '✔ выполнено' : `${pr}/${nd}`}</b><span class="sgb"><i style="width:${dn ? 100 : pc}%"></i></span>${dn || !g[4] ? '' : `<small>награда: ${esc(g[4])} каждому участнику стрима</small>`}`; sg.className = 'sg499' + (dn ? ' done' : ''); } } }
-    $('tabs').innerHTML = TABS.filter(([id]) => id !== 'lake' || !!(state && state.locs && state.locs.lake)).map(([id, t]) => `<button data-t="${id}" class="tab${id === tab ? ' on' : ''}" aria-pressed="${id === tab}">${t}</button>`).join('');
+    $('tabs').innerHTML = TABS.filter(([id]) => id !== 'lake' || !!(state && state.locs && state.locs.lake)).map(([id, t]) => `<button data-t="${id}" class="tab${id === tab ? ' on' : ''}" aria-pressed="${id === tab}"><span class="tic">${window.BetaIcon ? BetaIcon(TIC[id] || 'town') : ''}</span><span class="tlb">${id === 'me' ? 'Герой' : t}</span></button>`).join(''); // 3.12: иконки локаций (на телефоне — компактной строкой)
     const l = curLoc(), list = on && state.locs ? (state.locs[l] || []) : [];
     let info = on ? `${LOCN[l] || l}: героев ${list.length}` : 'Когда стример запустит игру, здесь появится карта.';
     if (on && state.boss) { const tm = bossTimerText(), b = state.boss;
