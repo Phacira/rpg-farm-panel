@@ -1538,7 +1538,8 @@
     root.classList.add(k);
   }
 
-  let camZ = 1, camPX = 0, camPY = 0, camFX = null, camFY = null, zMinCur = 1, followMe = true;
+  const ZK9 = 'bs_zoom9'; const zLoad = () => { try { const v = +localStorage.getItem(ZK9); return v > 0.2 && v < 6 ? v : 1; } catch (e) { return 1; } };
+  let camZ = zLoad(), camPX = 0, camPY = 0, camFX = null, camFY = null, zMinCur = 1, followMe = true;
   const ZMAX = 3;
   function resetCam() { camZ = 1; camPX = 0; camPY = 0; camFX = null; camFY = null; followMe = true; layout._base = null; }
   function syncFollowBtn() {
@@ -1668,6 +1669,7 @@
     zMinCur = Math.min(1, s > 1e-6 ? sContain / s : 1);
     if (camZ < zMinCur) camZ = zMinCur;
     if (camZ > ZMAX) camZ = ZMAX;
+    if (layout._zs !== camZ) { layout._zs = camZ; try { localStorage.setItem(ZK9, String(Math.round(camZ * 100) / 100)); } catch (e) { } { const lb = $('#bsZoom [data-z="reset"]'); if (lb) lb.textContent = zoomLabel(camZ); } } // 3.12: зум помнится и после автообновления страницы
     let s0 = s, ox0 = ox, oy0 = oy;
     if (followMe) layout._base = { s: s0, ox: ox0, oy: oy0 };
     else if (layout._base) { s0 = layout._base.s; ox0 = layout._base.ox; oy0 = layout._base.oy; }
