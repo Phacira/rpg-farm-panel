@@ -400,3 +400,10 @@ details.hq .hq-body{padding:8px 10px 10px}
 .acts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important}
 button.act{overflow:visible}button.act .al,button.act small{min-width:0;word-break:normal;hyphens:auto}
 .fishi{width:22px;height:22px}
+/* 3.12: текстовые заметки в окнах (история торговцев, квест) — на всю ширину окна, читаемо */
+.sopts p.snote{grid-column:1/-1;margin:0;padding:12px 16px;font-size:15px;line-height:1.55;text-wrap:pretty}
+.sopts p.snote b{display:block;margin-bottom:4px;font-size:14px;letter-spacing:.2px}
+.sopts p.snote b+br{display:none}
+.snav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.snav .scancel{margin-top:0}
+.snav .sback{background:#4a3520}
+.sdesc{margin:-4px 0 12px;font-size:14px;line-height:1.5;color:#e7d6b6;white-space:pre-line}

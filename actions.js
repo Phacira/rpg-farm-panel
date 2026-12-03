@@ -259,13 +259,16 @@
     const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
       const pr = it => [it[2] ? `${it[2]} з` : '', it[3] ? `${it[3]} жет.` : '', it[4] ? `${it[4]} рыб` : ''].filter(Boolean).join(' + ');
       const can = it => gold >= it[2] && (my.tok || 0) >= it[3] && (my.fish || 0) >= it[4];
+      // 3.12: какой слот займёт покупка — видно на кнопке и в «Купить?»
+      const mcSlot = it => ({ charm: '🔸 слот: талисман', pet: '🐾 слот: питомец', scroll: '📜 свиток', bag: '🎁 сразу в руки' })[it[8]] || '';
+      const mcSlotLong = it => it[8] === 'charm' ? `Слот «Талисман» — отдельный, не кольцо и не амулет кузницы. Талисман у героя один: ${my.ch ? `новый заменит «${my.ch[0]}»` : 'сейчас пусто'}.` : it[8] === 'pet' ? 'Слот «Питомец»: питомец сразу пойдёт с героем, прежний останется в коллекции (сменить — «Мой герой» → «Питомец»).' : it[8] === 'scroll' ? 'Свиток — расходник: действует сразу, слот не занимает.' : 'Открывается сразу, слот не занимает.';
       const st = m.st, WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (st.nw ? ' •' : ''), sub: st.nw ? 'новая история!' : 'поговорить', next: [
           { label: 'Расскажи о себе', next: [{ note: 1, label: m.w, sub: st.bio }] },
           { label: 'Что нового?' + (st.nw ? ' • новое' : ''), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
           ...st.gos.map(g => ({ label: `Что скажешь про ${({ 'Тобиас': 'Тобиаса', 'Мирра': 'Мирру', 'Бруно': 'Бруно' })[String(g[0]).split(' ').slice(-1)[0]] || String(g[0]).split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
       const q = my.fq || [0], qb = fqBtn(q, m);
       return [['🛒', 'Торговец', 'купить', () => chat.concat(qb).concat([{ note: 1, label: m.w, lines: m.it.map(it => [(it[7] ? '★ ' : '') + it[0], it[1], it[7] ? 'nx' : '']).concat(m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', ''])) }])
-        .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили', arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?`, dis: it[5] <= 0 || !can(it) })))
+        .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: `${mcSlot(it)} · ` + (it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили'), arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?\n${mcSlotLong(it)}`, dis: it[5] <= 0 || !can(it) })))
         .concat([{ note: 1, label: 'У тебя', lines: [['золото', String(gold), ''], ['жетоны', String(my.tok || 0), '']] }]), m.w.split(' ')[0] + ' · ' + m.it.filter(it => it[5] > 0).length + ' товаров']]; };
     // 3.12: квест «Серебряные следы» (лунный лисёнок) — карточка прогресса; сдача шага у нужного торговца в его день
     const fqBtn = (q, m) => { const WN = { tamer: 'Зверолов Тобиас', seer: 'Гадалка Мирра', dwarf: 'Старьёвщик Бруно' };
@@ -470,10 +473,10 @@
 .tk-b.sec{background:#2a1f33;color:#f3e9d2;border-color:#8a7aa0}.tk-b[disabled]{opacity:.45;cursor:default}.tk-b.wide{width:100%;margin-top:4px}.tk-ok{font-size:12px;color:#9fe0a0;white-space:nowrap}.tk-ok.dim{color:#a99bbd}
 .tk-x{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:2px solid #8a7aa0;background:#3a2c47;color:#f3e9d2;font:inherit;font-weight:700;cursor:pointer}`; document.head.appendChild(st); }
   window.__tackle = () => tackleSheet(); // тест
-  function sheet(title, opts) {
+  function sheet(title, opts, back) {
     const s = document.getElementById('sheet'); s.hidden = false;
-    s.innerHTML = `<div class="sbox"><h3>${esc(title)}</h3><div class="sopts">${opts.length ? opts.map((o, i) => o.note ? (o.lines ? `<div class="snote sinfo">${o.label ? `<b>${esc(o.label)}</b>` : ''}${o.lines.map(([k, v, c]) => `<div class="sl${c ? ' ' + c : ''}"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : `<p class="snote"><b>${esc(o.label)}</b><br>${esc(o.sub || '')}</p>`) : `<button data-o="${i}"${o.dis ? ' disabled' : ''}${o.pic ? ' class="hasp"' : ''}>${o.pic ? `<img class="opic" src="${esc(o.pic)}" alt="" onerror="this.remove()"><span class="otx">` : ''}<span class="al">${o.ic ? `<img class="oic" src="img/ic/${esc(String(o.ic).split('~')[0])}.png" alt=""${+String(o.ic).split('~')[1] ? ` style="filter:hue-rotate(${+String(o.ic).split('~')[1]}deg)"` : ''} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'oic icfb',textContent:'${/^ring/.test(o.ic) ? '💍' : /^(amu|t\d)/.test(o.ic) ? '📿' : '🎒'}'}))">` : ''}${esc(o.label)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.pic ? '</span>' : ''}</button>`).join('') : '<p class="note">Выбрать пока нечего.</p>'}</div><button class="scancel" data-o="x">Отмена</button></div>`;
-    s.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== s) return; if (e.target === s || b.dataset.o === 'x') return close(); const o = opts[+b.dataset.o]; if (o && o.go) o.go(); };
+    const T9 = String(title == null ? '' : title).split('\n'); s.innerHTML = `<div class="sbox"><h3>${esc(T9[0])}</h3>${T9.length > 1 ? `<p class="sdesc">${esc(T9.slice(1).join('\n'))}</p>` : ''}<div class="sopts">${opts.length ? opts.map((o, i) => o.note ? (o.lines ? `<div class="snote sinfo">${o.label ? `<b>${esc(o.label)}</b>` : ''}${o.lines.map(([k, v, c]) => `<div class="sl${c ? ' ' + c : ''}"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : `<p class="snote"><b>${esc(o.label)}</b><br>${esc(o.sub || '')}</p>`) : `<button data-o="${i}"${o.dis ? ' disabled' : ''}${o.pic ? ' class="hasp"' : ''}>${o.pic ? `<img class="opic" src="${esc(o.pic)}" alt="" onerror="this.remove()"><span class="otx">` : ''}<span class="al">${o.ic ? `<img class="oic" src="img/ic/${esc(String(o.ic).split('~')[0])}.png" alt=""${+String(o.ic).split('~')[1] ? ` style="filter:hue-rotate(${+String(o.ic).split('~')[1]}deg)"` : ''} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'oic icfb',textContent:'${/^ring/.test(o.ic) ? '💍' : /^(amu|t\d)/.test(o.ic) ? '📿' : '🎒'}'}))">` : ''}${esc(o.label)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.pic ? '</span>' : ''}</button>`).join('') : '<p class="note">Выбрать пока нечего.</p>'}</div>${back ? '<div class="snav"><button class="scancel sback" data-o="b">← Назад</button><button class="scancel" data-o="x">Закрыть</button></div>' : '<button class="scancel" data-o="x">Отмена</button>'}</div>`;
+    s.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== s) return; if (e.target === s && back) return back(); if (b && b.dataset.o === 'b' && back) return back(); if (e.target === s || b.dataset.o === 'x') return close(); const o = opts[+b.dataset.o]; if (o && o.go) o.go(); };
   }
   function close() { const s = document.getElementById('sheet'); s.hidden = true; s.innerHTML = ''; }
   function ask(d, arg, label, confirm, cmd) {
@@ -482,9 +485,12 @@
     const c = cmd || d[2], cb = c === 'подарок' || c === 'распаковать' || c === 'ёлка' ? (m => m.ok ? giftReveal(c === 'подарок' ? 'Подарок дня!' : c === 'ёлка' ? 'Подарок под ёлкой!' : 'Подарок!', m.msg) : sheet(m.ok ? (c === 'подарок' ? '🎁 Подарок дня' : c === 'ёлка' ? '🎄 Подарок под ёлкой' : '🎁 Подарок') : (c === 'подарок' ? 'Подарок дня' : 'Подарок'), [{ note: 1, label: m.ok ? (c === 'подарок' ? 'Что внутри:' : 'Ты открываешь подарок…') : 'Не получилось', sub: m.msg || '' }])) : null; // 27.11: что выпало — окном, а не мелкой строкой
     close(); fire(c, arg, label, cb);
   }
-  function choose(d, opts, title) {
+  let SH_STACK = []; // 3.12: вложенные окна — «← Назад» к предыдущему, «Закрыть» — совсем; тап мимо окна — назад
+  function choose(d, opts, title, nested) {
     if (!opts) return; // v14: кнопка открыла своё окно (хоровод)
-    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.fn ? (close(), o.fn()) : o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? choose(d, o.next, o.label) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })));
+    if (!nested) SH_STACK = []; const self = [d, opts, title];
+    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.fn ? (close(), o.fn()) : o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? (SH_STACK.push(self), choose(d, o.next, o.label, true)) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })),
+      SH_STACK.length ? () => { const p = SH_STACK.pop(); choose(p[0], p[1], p[2], true); } : null);
   }
   function click(i) {
     const d = curList[i]; if (!d || d[6]) return; if (bossLeft(d[2])) return; // v7panel10: выключенная кнопка команду не шлёт

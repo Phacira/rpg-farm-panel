@@ -103,6 +103,7 @@
           <canvas class="bg live" id="bsLive" width="1920" height="1080" hidden></canvas>
           <div class="glow" id="bsGlow"></div>
           <button type="button" class="dog-hit" id="bsDog" title="Погладить пёсика" aria-label="Погладить пёсика" hidden></button>
+          <div id="bsMerch"></div>
           <div id="bsActors"></div>
           <canvas class="bg live top" id="bsLiveTop" width="1920" height="1080" hidden></canvas>
           <div id="bsWalls" aria-hidden="true"></div>
@@ -629,6 +630,16 @@
       if (!l) { if (e) e.remove(); continue; }
       if (!e) { e = document.createElement('div'); e.className = 'wsh'; e.innerHTML = '<i class="wr"></i><b class="wb"><span></span></b>'; it.el.appendChild(e); }
       const sp = e.querySelector('span'); if (sp.textContent !== String(l)) sp.textContent = String(l); } }
+  // 3.12: бродячий торговец с повозкой — как в OBS; нажать на него (или повозку) — открыть лавку и разговор
+  function fillMerch(c) { const box = $('#bsMerch'); if (!box) return; const st = c && c.state, m = st && st.ref && st.ref.mc, vl = ($('#bs') && $('#bs').dataset.view) || bsLoc;
+    const g = m && Array.isArray(m.g) && vl === 'town' ? m.g : null, sig = g ? [m.id, g.join(','), m.w, m.st && m.st.nw ? 1 : 0].join('|') : '';
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig; if (!g) { box.innerHTML = ''; return; }
+    const [cx, cy, cw, ch, mx, my, mh, fl, mw] = g, nw = m.st && m.st.nw;
+    box.innerHTML = (cw ? `<button type="button" class="mc-cart" data-merch="1" title="Торговец: ${esc(m.w)}" style="left:${cx}px;top:${cy - ch}px;width:${cw}px;height:${ch}px;z-index:${cy}"><i class="mc-sh" style="width:${Math.round(cw * 0.88)}px"></i><img src="img/merch/cart_${esc(m.id)}.png?v=1" alt=""></button>` : '')
+      + `<button type="button" class="mc-man" data-merch="1" title="Поговорить: ${esc(m.w)}" style="left:${mx}px;top:${my}px;z-index:${my}"><i class="mc-sh" style="width:${Math.round((mw || mh * 0.6) * 0.84)}px"></i><img src="img/merch/${esc(m.id)}.png?v=1" alt="" style="height:${mh}px${fl ? ';transform:translateX(-50%) scaleX(-1)' : ''}"><span class="mc-nm" style="bottom:${mh + 6}px">${esc(m.w)}</span><span class="mc-talk${nw ? ' nw' : ''}" style="bottom:${mh + 44}px">💬${nw ? '<b>новое</b>' : ''}</span></button>`; }
+  { let md = null; document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-merch]')) md = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+    document.addEventListener('pointerup', e => { const b = e.target.closest && e.target.closest('[data-merch]'), d = md; md = null; if (!b || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || Date.now() - d.t > 800) return; e.preventDefault(); e.stopPropagation();
+      try { const P = window.__panel, st = P && P.state, D = window.PanelActions && PanelActions.defs ? PanelActions.defs({ online: st && st.online, tab: 'town', me: st && st.me, ref: st && st.ref }) : {}, it = (D.town || []).find(x => x && x[1] === 'Торговец'); if (it) PanelActions.activate(it); } catch (x) { console.warn('merch', x); } }, true); }
   function fillWalls(c) {
     const box = $('#bsWalls'); if (!box) return;
     const st = c && c.state;
@@ -1946,7 +1957,7 @@
     if (window.__panel && __panel.tab && __panel.tab !== 'me') bsLoc = __panel.tab;
     c.tab = bsLoc;
     const tips = collectTips(c);
-    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillWalls(c); fillTips(tips); applyFold();
+    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillWalls(c); fillTips(tips); applyFold();
     if (!$('#bsOverlay').hidden && invMode !== 'news') setInv(true);
     if (!$('#bsLogOv').hidden) fillLog();
     requestAnimationFrame(() => { layout(); const imgs = [...document.querySelectorAll('#bs img')].filter(i => !i.complete); if (!imgs.length) { layout(); window.__bsReady = true; return; }

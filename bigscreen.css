@@ -557,3 +557,18 @@ body.bs-on #bs{display:block;position:fixed;top:0;right:0;bottom:0;left:0;width:
 #bs .hero.flip .wsh .wb{left:calc(-54px * var(--hs,1))}
 @keyframes wshP{0%,100%{opacity:.75}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#bs .hero .wsh .wr{animation:none}}
+
+/* 3.12: бродячий торговец и повозка на большом экране — как в OBS, кликабельны */
+#bs #bsMerch{position:absolute;left:0;top:0;width:0;height:0;z-index:1}
+#bs .mc-cart,#bs .mc-man{position:absolute;background:transparent;border:0;padding:0;margin:0;min-height:0;min-width:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bs .mc-cart img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#bs .mc-cart .mc-sh{position:absolute;left:50%;bottom:-12px;height:40px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(0,0,0,.24),transparent);pointer-events:none}
+#bs .mc-man{width:0;height:0}
+#bs .mc-man img{position:absolute;left:0;bottom:0;transform:translateX(-50%);width:auto;pointer-events:auto}
+#bs .mc-man .mc-sh{position:absolute;left:0;bottom:0;height:22px;transform:translate(-50%,45%);border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(0,0,0,.5),rgba(0,0,0,.3) 55%,transparent);pointer-events:none}
+#bs .mc-nm{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;padding:4px 14px;background:rgba(26,19,34,.85);color:#ffe2a8;font:700 22px/1.2 system-ui,sans-serif;border-radius:4px;pointer-events:none}
+#bs .mc-talk{position:absolute;left:0;transform:translateX(-50%);font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px #000);animation:mcBob 1.6s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+#bs .mc-talk b{font:800 16px/1 system-ui,sans-serif;color:#1a1322;background:#ffd27a;border-radius:9px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+#bs .mc-man:hover img,#bs .mc-cart:hover img{filter:drop-shadow(0 0 10px rgba(255,226,168,.75))}
+@keyframes mcBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){#bs .mc-talk{animation:none}}
