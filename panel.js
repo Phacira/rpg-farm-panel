@@ -96,6 +96,9 @@
   const POS = {}; let anim = 0, lastL = '';
   function animStep() { anim = 0; draw(true); }
   const CLSC = { warrior: '#e0703a', archer: '#7fbf5a', mage: '#7aa8ff', priest: '#e8d070', paladin: '#f0e0b0', assassin: '#b07ad8' };
+  let MERCH9 = null;
+  document.addEventListener('click', e => { const c = e.target; if (!c || c.id !== 'map' || !MERCH9) return; const r = c.getBoundingClientRect(), sx = c.width / r.width, X = (e.clientX - r.left) * sx, Y = (e.clientY - r.top) * c.height / r.height;
+    if (X >= MERCH9[0] && X <= MERCH9[2] && Y >= MERCH9[1] && Y <= MERCH9[3]) { try { const D = PanelActions.defs({ online: state.online, tab: 'town', me: state.me, ref: state.ref }), it = (D.town || []).find(d => d && d[1] === 'Торговец'); if (it) PanelActions.activate(it); } catch (x) { } } });
   function draw(fromAnim) {
     const c = $('map'); if (!c) return; const x = c.getContext('2d'), w = c.width, h = c.height, l = curLoc(), im = img(l);
     x.imageSmoothingEnabled = false;
@@ -105,6 +108,14 @@
     const k = w / W, list = ((state.locs && state.locs[l]) || []).slice().sort((a, b) => a[2] - b[2]), me = user && user.login;
     const css = c.clientWidth || w, u = w / css; // пикселей холста на 1 css-пиксель — подписи всегда ~13 px на экране
     let moving = false; const seen = {};
+    MERCH9 = null; { const m = state.ref && state.ref.mc, g = m && Array.isArray(m.g) && l === 'town' ? m.g : null; // 3.12: торговец и повозка, нажимаются
+      if (g) { const mi = window.__mcImgs || (window.__mcImgs = {}), L9 = (key, src) => { if (!mi[key]) { const im = new Image(); im.onload = () => draw(); im.src = src; mi[key] = im; } return mi[key]; };
+        const [cx, cy, cw, ch, mx, my, mh, fl] = g, ci = L9('c' + m.id, `img/merch/cart_${m.id}.png?v=1`), pi = L9('m' + m.id, `img/merch/${m.id}.png?v=1`);
+        if (cw && ci.complete && ci.naturalWidth) x.drawImage(ci, cx * k, (cy - ch) * k, cw * k, ch * k);
+        let top9 = my - mh, mw9 = mh * 0.6;
+        if (pi.complete && pi.naturalWidth) { mw9 = mh * pi.naturalWidth / pi.naturalHeight; x.save(); x.translate(mx * k, 0); if (fl) x.scale(-1, 1); x.drawImage(pi, -mw9 / 2 * k, (my - mh) * k, mw9 * k, mh * k); x.restore(); }
+        const nm9 = (m.st && m.st.nw ? '💬 ' : '') + m.w; x.save(); x.font = `700 ${Math.round(13 * u)}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'bottom'; x.lineWidth = 4 * u; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(nm9, mx * k, top9 * k - 4 * u); x.fillStyle = '#ffe2a8'; x.fillText(nm9, mx * k, top9 * k - 4 * u); x.restore();
+        MERCH9 = [Math.min(cx, mx - mw9 / 2) * k, (Math.min(cy - ch, top9) - 30) * k, Math.max(cx + cw, mx + mw9 / 2) * k, my * k]; } }
     const ramps = {}; ((state.ref && state.ref.hair) || []).forEach(z => { if (z[2]) ramps[z[0]] = z[2]; });
     const HS = SPRITES ? window.HeroSprites : null, labels = [], stat = { spr: 0, dot: 0, mine: 0, lab: 0, fs: 0 };
     for (const t of list) {
@@ -119,6 +130,9 @@
       if (sp) {
         const f = (mine ? 350 : (hh || 120)) * k / 240 / sp.sc, dw = Math.max(1, Math.round(sp.w * f)), dh = Math.max(1, Math.round(sp.h * f)), ax = sp.fx * f, ay = (sp.sit ? sp.sy : sp.fy) * f;
         x.save(); x.globalAlpha = .28; x.fillStyle = '#1a0e06'; x.beginPath(); x.ellipse(px, py + 1, dw * .42, Math.max(2, dh * .06), 0, 0, 7); x.fill(); x.restore();
+        if (mine && state.me && state.me.au && state.me.au.on) { const AU9 = { fire: ['fire', 460, 461, 332], frost: ['frost', 474, 451, 354], leaf: ['leaf', 503, 545, 448], moondust: ['moon', 489, 372, 251], gold: ['gold', 496, 355, 249], shadow: ['shadow', 454, 331, 195], xmas: ['xmas', 529, 376, 300] }, A = AU9[state.me.au.on]; // 3.12: своя аура на карте
+          if (A) { const ai = window.__auImgs || (window.__auImgs = {}); if (!ai[A[0]]) { const im9 = new Image(); im9.onload = () => draw(); im9.src = 'img/auras/' + A[0] + '.png'; ai[A[0]] = im9; } const im9 = ai[A[0]];
+            if (im9.complete && im9.naturalWidth) { const kk = dh * 1.2 / A[1], aw = 520 * kk, ah = A[2] * kk, ab = (A[2] - A[3]) * kk; x.save(); x.globalAlpha = .9; x.drawImage(im9, px - aw / 2, py + ab - ah, aw, ah); x.restore(); } } }
         if (mine) { x.save(); x.strokeStyle = '#ffd27a'; x.lineWidth = Math.max(2, 2.5 * u); x.globalAlpha = .9; x.beginPath(); x.ellipse(px, py + 1, dw * .55, Math.max(4, dh * .1), 0, 0, 7); x.stroke(); x.restore(); }
         x.save(); x.translate(px, sp.sit ? py : py); if (fl) x.scale(-1, 1); if (st === 'sleep') x.globalAlpha = .75;
         if (mine) { x.shadowColor = '#ffd27a'; x.shadowBlur = 10 * u; }
@@ -128,7 +142,8 @@
 
           const PET_EMO = { slime: '🟢', fairy: '🧚', cat: '🐱', dragon: '🐉', unicorn: '🦄' }; const petImgs = window.__petImgs || (window.__petImgs = {});
           const pid = state.me.ptOn;
-          if (!petImgs[pid]) { const im = new Image(); im.onload = () => draw(); im.onerror = () => draw(); im.src = `img/pet/${pid}.png`; petImgs[pid] = im; } // v7panel35: перерисовать, когда картинка загрузилась
+          const P2 = { pet_goldcat: 'cat', pet_moonslime: 'slime', pet_owlfairy: 'fairy', pet_firedragon: 'dragon', pet_moonfox: 'moonfox' }; // 3.12: питомцы торговца
+          if (!petImgs[pid]) { const im = new Image(); im.onload = () => draw(); im.onerror = () => draw(); im.src = P2[pid] ? `img/pet2/${P2[pid]}.png` : `img/pet/${pid}.png`; petImgs[pid] = im; } // v7panel35: перерисовать, когда картинка загрузилась
           const pim = petImgs[pid];
           const psz = Math.max(16, dh * 0.3);
           if (pim.complete && pim.naturalWidth) { // v7panel35: пропорции картинки, низ пета — на земле
@@ -507,7 +522,7 @@
   // ---------- v47: свёрнутая карточка (только главное) и «Сет 1 / Сет 2» ----------
   // Свёрнуто/развёрнуто — localStorage rpgPanel.cardCollapsed ('1'/'0'); ?col=1|0 в адресе — задать явно.
   const COL_KEY = 'rpgPanel.cardCollapsed';
-  let cardCol = (() => { try { const m = /[?&]col=([01])/.exec(location.search); if (m) localStorage.setItem(COL_KEY, m[1]); return localStorage.getItem(COL_KEY) === '1'; } catch (e) { return /[?&]col=1/.test(location.search); } })();
+  let cardCol = (() => { try { const m = /[?&]col=([01])/.exec(location.search); if (m) localStorage.setItem(COL_KEY, m[1]); const v9 = localStorage.getItem(COL_KEY); return v9 == null ? innerWidth < 560 : v9 === '1'; } /* 3.12: на телефоне карточка сразу компактная */ catch (e) { return /[?&]col=1/.test(location.search); } })();
   // Сеты: показываются ТОЛЬКО если игра прислала ref.sets (game.js v47+: число сетов). Старая игра — блок не рисуется, слоты как раньше.
   // me.sets = { s: [ {слот:id}|0 ], a: надетый, lk?: почему нельзя } — приходит, только когда герой что-то сохранил (экономия снимка).
   let setView = 0, setMsg = null; // setMsg: {ok, msg} — ответ игры на последнюю кнопку сета (показываем в карточке)
@@ -571,7 +586,7 @@
       <div class="uc-mh"><div class="uc-mport">${heroPic(me.k6, me.hair, me.dy, me.cls, 'big')}</div><div class="uc-mtxt"><div class="uc-mname">★ ${esc(me.n)} <small>${esc(me.cn || me.cls || '')} · ур. ${esc(me.lv)}</small></div>
       <div class="uc-mrow">${gPill}<span class="uc-pill">💰 ${esc(me.gold)}</span><span class="uc-pill">🌱 ${esc(me.sd || 0)}</span><span class="uc-pill">✨ ${esc(me.sdp || 0)}</span>${bf}${rep}</div></div></div>
       <div class="uc-mbars"><div class="uc-mb hp" title="Здоровье"><i style="width:${pct(me.hp, me.mhp)}%"></i><span>❤ ${esc(me.hp)} / ${esc(me.mhp)}</span></div><div class="uc-mb xp" title="Опыт"><i style="width:${pct(me.xp, me.xpN)}%"></i><span>Опыт ${esc(me.xp)} / ${esc(me.xpN)}</span></div></div>
-      <div class="uc-mst"><span>${esc(where)}</span><span class="${me.cd > 0 ? 'left' : 'ok'}">${esc(cd)}</span>${fight}</div></div>`;
+      <div class="uc-mst"><span>${esc(where)}</span><span class="${me.cd > 0 ? 'left' : 'ok'}">${esc(cd)}</span>${fight}</div><button type="button" class="uc-bag" data-ucfold="0">🎒 Сумка и снаряжение</button></div>`;
   }
   function card(me) {
     if (!me) return `<div class="hcard"><b>Героя пока нет.</b><p class="note">Напишите в чат стрима <b>!rpg</b> — герой появится, и вы увидите его здесь.</p></div>`;

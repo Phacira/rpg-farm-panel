@@ -619,3 +619,48 @@ html body #bs#bs.pc .actionbar{gap:18px !important;padding:8px 18px 24px !import
 html body #bs#bs.pc #bsTips.has-turn:not([hidden]){display:flex !important;left:50% !important;transform:translateX(-50%) !important;top:62px !important;align-items:center !important;max-width:640px !important}
 html body #bs#bs.pc #bsTips .tip:not(.t-turn){display:none !important}
 html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:1.45 !important;padding:10px 18px !important;background:linear-gradient(#2a1d33f2,#1a1322f2) !important;border:2px solid #8a6a3a !important;color:#ffe2a8 !important;text-align:center !important}
+/* ===== 3.12: телефон вертикально — как в MMO: одна кнопка «Действия», локации кругом справа, снизу Сумка/Задания/Журнал/Новое ===== */
+#bs .fab{display:none}
+#bs#bs.phone-p .bars-wrap{display:contents !important}
+#bs#bs.phone-p .bar-group .fold-chev,#bs#bs.phone-p .fold-tab.loc-tab,#bs#bs.phone-p .fold-tab.bar-tab{display:none !important}
+#bs#bs.phone-p .bar-group[data-grp="loc"]{position:absolute !important;right:calc(8px + env(safe-area-inset-right,0px)) !important;top:calc(52px + env(safe-area-inset-top,0px)) !important;z-index:9 !important}
+#bs#bs.phone-p .locbar{display:flex !important;flex-direction:column !important;align-items:center !important;gap:10px !important;width:auto !important;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important}
+#bs#bs.phone-p .locbar button{display:none !important;flex:none !important;width:46px !important;min-width:0 !important;height:46px !important;padding:0 !important;border-radius:50% !important;background:rgba(20,14,28,.82) !important;border:1.5px solid #e8b866 !important;flex-direction:column !important;justify-content:center !important;position:relative !important;overflow:visible !important}
+#bs#bs.phone-p .locbar button .ic{font-size:19px !important}
+#bs#bs.phone-p .locbar button .lbl{position:absolute !important;top:100% !important;margin-top:1px !important;font-size:10px !important;font-weight:700 !important;color:#ffe2a8 !important;text-shadow:0 1px 2px #000,0 0 4px #000 !important;max-width:none !important;overflow:visible !important}
+#bs#bs.phone-p .locbar button .kn{display:none !important}
+#bs#bs.phone-p .locbar button.on{display:flex !important;order:-1 !important;width:60px !important;height:60px !important;border-width:2px !important;background:rgba(90,58,30,.92) !important;box-shadow:0 0 0 3px rgba(0,0,0,.35) !important}
+#bs#bs.phone-p .locbar button.on .lbl{position:static !important;margin:0 !important;font-size:10px !important;text-shadow:none !important}
+#bs#bs.phone-p.loc-open .locbar button{display:flex !important}
+#bs#bs.phone-p.loc-open .locbar{gap:16px !important}
+#bs#bs.phone-p .bar-group[data-grp="bar"]{position:absolute !important;right:calc(12px + env(safe-area-inset-right,0px)) !important;bottom:calc(118px + env(safe-area-inset-bottom,0px)) !important;z-index:9 !important;display:none !important}
+#bs#bs.phone-p.act-open .bar-group[data-grp="bar"]{display:block !important}
+#bs#bs.phone-p .actionbar{display:flex !important;flex-direction:column !important;align-items:flex-end !important;gap:7px !important;width:auto !important;max-height:calc(100vh - 260px) !important;overflow:auto !important;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important}
+#bs#bs.phone-p .actionbar button{display:grid !important;grid-template-columns:1fr 40px !important;grid-template-rows:auto auto !important;align-items:center !important;column-gap:10px !important;width:auto !important;min-width:200px !important;height:auto !important;min-height:0 !important;padding:6px 6px 6px 14px !important;border-radius:26px !important;background:rgba(20,14,28,.9) !important;border:1px solid rgba(232,184,102,.35) !important;text-align:left !important}
+#bs#bs.phone-p .actionbar button .ic{grid-column:2 !important;grid-row:1/3 !important;width:40px !important;height:40px !important;border-radius:50% !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:18px !important;color:#ffe2a8 !important;background:radial-gradient(circle at 35% 30%,#7a4e2a,#3e2614) !important;border:2px solid #e8b866 !important}
+#bs#bs.phone-p .actionbar button .lbl{grid-column:1 !important;font-size:14px !important;font-weight:700 !important;color:#ffe2a8 !important;max-width:none !important;white-space:nowrap !important}
+#bs#bs.phone-p .actionbar button .sub{grid-column:1 !important;display:block !important;font-size:10.5px !important;color:#c8b48a !important;max-width:170px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+#bs#bs.phone-p .actionbar button:disabled,#bs#bs.phone-p .actionbar button.dis{opacity:.5 !important}
+#bs#bs.phone-p .fab{display:flex !important;position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:80px;height:80px;min-height:0;padding:0;border-radius:50%;flex-direction:column;align-items:center;justify-content:center;z-index:9;background:radial-gradient(circle at 35% 30%,#a8743a,#5a3518);border:3px solid #e8b866;color:#ffe2a8;box-shadow:0 4px 12px rgba(0,0,0,.6);cursor:pointer}
+#bs#bs.phone-p .fab[hidden]{display:none !important}
+#bs#bs.phone-p .fab .ic{font-size:30px;line-height:1}
+#bs#bs.phone-p .fab small{position:absolute;top:100%;margin-top:1px;font:700 11px system-ui,sans-serif;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}
+#bs#bs.phone-p .fab .cnt{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e8b866;color:#1a1322;font:800 11px/20px system-ui;text-align:center}
+#bs#bs.phone-p.act-open .fab{background:radial-gradient(circle at 35% 30%,#5a3a20,#2a180c)}
+#bs#bs.phone-p .micro{display:flex !important;position:absolute !important;left:calc(8px + env(safe-area-inset-left,0px)) !important;bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;gap:6px !important;padding:5px 5px 18px !important;border-radius:26px !important;z-index:9 !important;background:rgba(20,14,28,.75) !important;border:1px solid rgba(232,184,102,.3) !important;backdrop-filter:blur(6px)}
+#bs#bs.phone-p .micro[hidden]{display:none !important}
+#bs#bs.phone-p .micro button{position:relative !important;width:42px !important;height:42px !important;min-height:0 !important;padding:0 !important;border-radius:50% !important;border:1px solid rgba(232,184,102,.45) !important;background:rgba(42,29,51,.9) !important;color:#e8b866 !important;display:flex !important;align-items:center !important;justify-content:center !important}
+#bs#bs.phone-p .micro button .ic{font-size:19px !important}
+#bs#bs.phone-p .micro button small{display:block !important;position:absolute !important;top:100% !important;margin-top:1px !important;font:700 9.5px system-ui,sans-serif !important;color:#ffe2a8 !important;white-space:nowrap !important;text-shadow:0 1px 2px #000 !important}
+#bs#bs.phone-p .micro button .dot{position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#ff6a5a;border:2px solid #1a1322}
+#bs#bs.phone-p .zoom-ctl{display:none !important}
+#bs#bs.phone-p .bs-tips{bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important;max-width:calc(100% - 120px) !important}
+#bs#bs.phone-p .bar-group[data-grp="loc"]{left:auto !important;transform:none !important;top:calc(64px + env(safe-area-inset-top,0px)) !important}
+#bs#bs.phone-p .bar-group[data-grp="bar"]{left:auto !important;transform:none !important}
+#bs#bs.phone-p .actionbar button .lbl,#bs#bs.phone-p .actionbar button .sub{justify-self:start !important;text-align:left !important;margin:0 !important}
+#bs#bs.phone-p .bar-group[data-grp="loc"],#bs#bs.phone-p .bar-group[data-grp="bar"]{width:auto !important;max-width:none !important;margin:0 !important}
+#bs#bs.phone-p .locbar{width:auto !important;align-items:flex-end !important}
+#bs#bs.phone-p .locbar button{margin-right:7px !important}
+#bs#bs.phone-p .locbar button.on{margin-right:0 !important}
+#bs#bs.phone-p.loc-open .locbar{padding-bottom:16px !important}
+#bs#bs.phone-p .bar-group[data-grp="loc"]{top:calc(118px + env(safe-area-inset-top,0px)) !important}

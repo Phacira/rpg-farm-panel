@@ -141,6 +141,7 @@
           </div>
         </div>
         <nav class="micro" id="bsMicro"></nav>
+        <button type="button" class="fab" id="bsFab" hidden><span class="ic">⚔</span><small>Действия</small><b class="cnt"></b></button>
         <div class="bars-wrap">
           <div class="bar-group" data-grp="loc">
             <button type="button" class="fold-chev" data-bsfold="loc" title="Свернуть локации" aria-label="Свернуть локации">▾</button>
@@ -198,6 +199,7 @@
     $('#bsSheet').addEventListener('click', e => { if (e.target.id === 'bsSheet') setSheet(false); });
     $('#bsLocbar').addEventListener('click', e => {
       const b = e.target.closest('button[data-loc]'); if (!b) return;
+      { const r9 = $('#bs'); if (r9.classList.contains('phone-p')) { if (b.classList.contains('on') && !r9.classList.contains('loc-open')) { r9.classList.add('loc-open'); r9.classList.remove('act-open'); return; } r9.classList.remove('loc-open'); } } // 3.12: телефон — локации раскрываются столбиком
       bsLoc = b.dataset.loc; setInv(false); setLog(false); setSheet(false); { const z = camZ; resetCam(); camZ = z; } // зум сохраняется между локациями, сбрасывается только положение камеры
       if (window.__panel && __panel.setTab) __panel.setTab(bsLoc); else sync();
     });
@@ -220,6 +222,8 @@
       if (window.PanelActions && PanelActions.activate) PanelActions.activate(defs);
     };
     $('#bsBar').addEventListener('click', onBarClick);
+    $('#bsFab').addEventListener('click', () => { const r = $('#bs'); r.classList.toggle('act-open'); r.classList.remove('loc-open'); });
+    $('#bsBar').addEventListener('click', () => { if ($('#bs').classList.contains('phone-p')) setTimeout(() => $('#bs').classList.remove('act-open'), 50); }, true);
     $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); onBarClick(e); });
     $('#bsFtabs').addEventListener('click', e => { const b = e.target.closest('button[data-ft]'); if (!b) return; feedTab = b.dataset.ft; try { localStorage.setItem('bs_ftab', feedTab); } catch (x) { } fillFeed(ctx()); });
     $('#bsSheet').addEventListener('click', onBarClick);
@@ -461,6 +465,7 @@
     const inBoss = bsLoc === 'boss';
     // v9e: у босса боевые кнопки важнее — Инвентарь/Журнал/Что нового уходят в «Ещё», удар и лечение всегда первыми
     if (inBoss) { const pri = ['удар', 'лечить', 'босс']; important = important.slice().sort((a, b) => (pri.indexOf(a[2]) + 1 || 99) - (pri.indexOf(b[2]) + 1 || 99)); }
+    if (kind === 'phone-p') return { main: important.concat(others.length ? [more] : []), more: others }; // 3.12: телефон — все действия в списке «Действия», общее — в нижнем меню
     const special = inBoss ? [] : [quest].concat(ui);
     const cap = kind === 'phone-l' ? 9 : 8;
     const reserved = special.length + 1;
@@ -482,10 +487,12 @@
     lastMore = split.more;
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
-    const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc'; mic.hidden = !pcK;
-      if (pcK) { const UI = [['inv', '🎒', 'Сумка'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']];
+    const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]] : [['inv', '🎒', 'Сумка'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']];
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
-    $('#bsBar').innerHTML = split.main.filter(d => kind !== 'pc' || !(d._ui === 'inv' || d._ui === 'log' || d._ui === 'news')).map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
+    const pp9 = kind === 'phone-p', mainL = split.main.filter(d => !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
+    { const fb = $('#bsFab'); if (fb) { fb.hidden = !pp9; const n9 = mainL.filter(d => !d._ui && !d[6]).length; const cn = fb.querySelector('.cnt'); if (cn) { cn.textContent = n9 ? String(n9) : ''; cn.hidden = !n9; } } }
+    $('#bsBar').innerHTML = mainL.map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
     if (sheetKind) fillSheet();
   }
 
