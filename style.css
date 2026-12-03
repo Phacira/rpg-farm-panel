@@ -437,3 +437,5 @@ button.act{overflow:visible}button.act .al,button.act small{min-width:0;word-bre
 }
 .uc-bag{display:none}
 @media (max-width:559px){ html body .hcard.uc.mini .uc-bag{display:flex !important;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;height:40px;min-height:0;border-radius:20px;border:1px solid rgba(232,184,102,.5);background:#2a1d33;color:#ffe2a8;font-weight:700;font-size:14px} }
+html{background:var(--bg,#16101c)}
+@media (max-width:719px){body{background:linear-gradient(#2e2236,var(--bg,#16101c) 420px) var(--bg,#16101c) !important;min-height:100vh}}

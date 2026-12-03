@@ -465,7 +465,7 @@
     const inBoss = bsLoc === 'boss';
     // v9e: у босса боевые кнопки важнее — Инвентарь/Журнал/Что нового уходят в «Ещё», удар и лечение всегда первыми
     if (inBoss) { const pri = ['удар', 'лечить', 'босс']; important = important.slice().sort((a, b) => (pri.indexOf(a[2]) + 1 || 99) - (pri.indexOf(b[2]) + 1 || 99)); }
-    if (kind === 'phone-p') return { main: important.concat(others.length ? [more] : []), more: others }; // 3.12: телефон — все действия в списке «Действия», общее — в нижнем меню
+    if (kind === 'phone-p') return { main: important.concat(others.length && !inBoss ? [more] : []), more: inBoss ? [] : others }; // у босса чужие скиллы не показываем — «Ещё» не занимает ряд // 3.12: телефон — все действия в списке «Действия», общее — в нижнем меню
     const special = inBoss ? [] : [quest].concat(ui);
     const cap = kind === 'phone-l' ? 9 : 8;
     const reserved = special.length + 1;

@@ -664,3 +664,19 @@ html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:
 #bs#bs.phone-p .locbar button.on{margin-right:0 !important}
 #bs#bs.phone-p.loc-open .locbar{padding-bottom:16px !important}
 #bs#bs.phone-p .bar-group[data-grp="loc"]{top:calc(118px + env(safe-area-inset-top,0px)) !important}
+/* 3.12: телефон — у босса кнопки боя всегда на виду: ряд круглых кнопок снизу, без «Действий» */
+#bs#bs.phone-p[data-view="boss"] .fab{display:none !important}
+#bs#bs.phone-p[data-view="boss"] .bar-group[data-grp="bar"]{display:block !important;left:calc(6px + env(safe-area-inset-left,0px)) !important;right:calc(6px + env(safe-area-inset-right,0px)) !important;bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:14px 4px !important;max-height:none !important;overflow:visible !important;padding:8px 4px 18px !important;border-radius:16px !important;background:rgba(20,14,28,.7) !important;backdrop-filter:blur(6px)}
+#bs#bs.phone-p[data-view="boss"] .actionbar button{display:flex !important;flex-direction:column !important;align-items:center !important;min-width:0 !important;width:auto !important;padding:0 !important;border:0 !important;background:none !important;gap:2px !important;position:relative !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .ic{width:48px !important;height:48px !important;font-size:20px !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .lbl{font-size:10.5px !important;justify-self:auto !important;text-align:center !important;white-space:nowrap !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .sub{display:none !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button.bcd .sub{display:block !important;font-size:9px !important;max-width:64px !important;text-align:center !important;justify-self:auto !important}
+#bs#bs.phone-p[data-view="boss"] .bar-group[data-grp="loc"]{top:auto !important;bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;right:calc(10px + env(safe-area-inset-right,0px)) !important}
+#bs#bs.phone-p[data-view="boss"] .locbar{flex-direction:column-reverse !important}
+#bs#bs.phone-p[data-view="boss"] .locbar button.on{order:0 !important;width:56px !important;height:56px !important}
+#bs#bs.phone-p[data-view="boss"].loc-open .locbar{padding-bottom:0 !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .lbl{font-size:10px !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;letter-spacing:-.1px}
+#bs#bs.phone-p[data-view="boss"] .actionbar button .lbl{font-size:9.5px !important}
+#bs#bs.phone-p[data-view="boss"] .actionbar{padding:8px 4px 6px !important;min-height:0 !important;height:auto !important;grid-auto-rows:auto !important}
