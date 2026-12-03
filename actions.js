@@ -262,7 +262,7 @@
       const st = m.st, WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (st.nw ? ' •' : ''), sub: st.nw ? 'новая история!' : 'поговорить', next: [
           { label: 'Расскажи о себе', next: [{ note: 1, label: m.w, sub: st.bio }] },
           { label: 'Что нового?' + (st.nw ? ' • новое' : ''), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
-          ...st.gos.map(g => ({ label: `Что скажешь про ${g[0].replace(/^\S+\s/, '').split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
+          ...st.gos.map(g => ({ label: `Что скажешь про ${({ 'Тобиас': 'Тобиаса', 'Мирра': 'Мирру', 'Бруно': 'Бруно' })[String(g[0]).split(' ').slice(-1)[0]] || String(g[0]).split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
       const q = my.fq || [0], qb = fqBtn(q, m);
       return [['🛒', 'Торговец', 'купить', () => chat.concat(qb).concat([{ note: 1, label: m.w, lines: m.it.map(it => [(it[7] ? '★ ' : '') + it[0], it[1], it[7] ? 'nx' : '']).concat(m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', ''])) }])
         .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили', arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?`, dis: it[5] <= 0 || !can(it) })))
