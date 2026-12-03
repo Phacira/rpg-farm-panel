@@ -96,7 +96,7 @@
   const POS = {}; let anim = 0, lastL = '';
   function animStep() { anim = 0; draw(true); }
   const CLSC = { warrior: '#e0703a', archer: '#7fbf5a', mage: '#7aa8ff', priest: '#e8d070', paladin: '#f0e0b0', assassin: '#b07ad8' };
-  let MERCH9 = null;
+  let MERCH9 = null, DECOTOP9 = null;
   document.addEventListener('click', e => { const c = e.target; if (!c || c.id !== 'map' || !MERCH9) return; const r = c.getBoundingClientRect(), sx = c.width / r.width, X = (e.clientX - r.left) * sx, Y = (e.clientY - r.top) * c.height / r.height;
     if (X >= MERCH9[0] && X <= MERCH9[2] && Y >= MERCH9[1] && Y <= MERCH9[3]) { try { const D = PanelActions.defs({ online: state.online, tab: 'town', me: state.me, ref: state.ref }), it = (D.town || []).find(d => d && d[1] === 'Торговец'); if (it) PanelActions.activate(it); } catch (x) { } } });
   function draw(fromAnim) {
@@ -125,7 +125,9 @@
       if (fromAnim) { P.x += (hx - P.x) * .18; P.y += (hy - P.y) * .18; }
       if (Math.abs(hx - P.x) > 2 || Math.abs(hy - P.y) > 2) moving = true; else { P.x = hx; P.y = hy; }
       const px = Math.round(P.x * k), py = Math.round(P.y * k);
-      const sp = HS && k6 && mine ? HS.get(k6, hid, dy, ramps) : null;
+      let sp = null; // 3.12: свой герой — та же новая моделька, что на большом экране (img/h7), старые спрайты — запасной вариант
+      if (mine && window.__sprUrl) { const u9 = window.__sprUrl(t), hi = window.__h7Imgs || (window.__h7Imgs = {}); if (u9) { if (!hi[u9]) { const im = new Image(); im.onload = () => draw(); im.src = u9; hi[u9] = im; } const im = hi[u9]; if (im.complete && im.naturalWidth) sp = { c: im, w: im.naturalWidth, h: im.naturalHeight, sc: im.naturalHeight * 350 / (240 * 380), fx: im.naturalWidth / 2, fy: im.naturalHeight, sy: im.naturalHeight, sit: false, h7: u9 }; } }
+      if (!sp) sp = HS && k6 && mine ? HS.get(k6, hid, dy, ramps) : null;
       let top;
       if (sp) {
         const f = (mine ? 350 : (hh || 120)) * k / 240 / sp.sc, dw = Math.max(1, Math.round(sp.w * f)), dh = Math.max(1, Math.round(sp.h * f)), ax = sp.fx * f, ay = (sp.sit ? sp.sy : sp.fy) * f;
@@ -137,6 +139,10 @@
         x.save(); x.translate(px, sp.sit ? py : py); if (fl) x.scale(-1, 1); if (st === 'sleep') x.globalAlpha = .75;
         if (mine) { x.shadowColor = '#ffd27a'; x.shadowBlur = 10 * u; }
         x.drawImage(sp.c, Math.round(-ax), Math.round(-ay), dw, dh); x.restore();
+        if (mine && sp.h7 && Array.isArray(t[20]) && l !== 'lake' && window.__decoRect) { const di = window.__decoImgs || (window.__decoImgs = {}), key = String(t[20][0]).replace('_mage', ''); // 3.12: украшение — та же посадка, что на большом экране
+          if (!di[key]) { const im = new Image(); im.onload = () => draw(); im.src = 'img/winter/deco_' + key + '.png?v=3'; di[key] = im; } const dim = di[key];
+          if (dim.complete && dim.naturalWidth) { const r9 = window.__decoRect(cls, t[11] === 'f' ? 'f' : 'm', /\/none_/.test(sp.h7) ? 'n' : 'g', t[20], dh, dw, !!fl, dim.naturalHeight / dim.naturalWidth);
+            if (r9) { x.save(); x.translate(px + r9.l + r9.w / 2, py + r9.t); if (r9.mirror) x.scale(-1, 1); x.drawImage(dim, -r9.w / 2, 0, r9.w, r9.h); x.restore(); DECOTOP9 = py + r9.t; } } }
         // пет рядом со своим героем
         if (mine && state.me && state.me.ptOn) { // v7panel35: me здесь — логин (строка), питомец берём из state.me
 
@@ -152,7 +158,7 @@
             x.save(); x.font = `${Math.round(psz)}px serif`; x.textBaseline = 'bottom'; x.fillText(PET_EMO[String(pid).replace(/^pet_/, '')] || '🐾', px + dw * 0.3, py); x.restore();
           }
         }
-        top = py - ay; stat.spr++; if (mine) stat.mine = 1;
+        top = Math.min(py - ay, DECOTOP9 != null ? DECOTOP9 : 1e9); DECOTOP9 = null; stat.spr++; // подпись — над украшением (звезда не прячется) if (mine) stat.mine = 1;
       } else {
         const r = (mine ? 7 : 5) * Math.max(1, u * .8);
         x.beginPath(); x.arc(px, py - r, r, 0, 7); x.fillStyle = mine ? '#ffd27a' : st === 'sleep' ? '#8a8aa8' : (CLSC[cls] || '#ffffff'); x.fill(); x.lineWidth = 2; x.strokeStyle = '#000'; x.stroke();

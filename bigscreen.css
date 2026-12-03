@@ -700,3 +700,8 @@ html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:
 #bs#bs.phone-p .fab .cnt{background:rgba(255,226,168,.9) !important}
 #bs#bs.phone-p .actionbar button:active .ic,#bs#bs.phone-p .micro button:active,#bs#bs.phone-p .bjoin:active{background:rgba(255,226,168,.18) !important}
 #bs#bs.phone-p .locbar button .ic,#bs#bs.phone-p .locbar button .ic .bi,#bs#bs.phone-p .locbar button.on .ic,#bs#bs.phone-p .locbar button.on .bi{color:#ffd9a0 !important;opacity:1 !important}
+
+#bs#bs.phone-p .bs-hint{background:rgba(20,14,28,.72) !important;border:1px solid rgba(255,226,168,.18) !important;color:#ffd9a0 !important;backdrop-filter:blur(6px)}
+/* 3.12: портрет героя — спокойная рамка, уровень в строке класса */
+#bs#bs.pc .unitframe .port{width:64px !important;height:72px !important;border-radius:8px !important;border:2px solid #b8904a !important}
+#bs#bs .unitframe .unit-top .lvl:empty{display:none !important}

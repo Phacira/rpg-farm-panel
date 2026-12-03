@@ -371,6 +371,11 @@
   const FIT = window.__decoFit = Object.assign({"warrior_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "warrior_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.05}, "priest_m_kolpak": {"x": -0.035, "y": 0.02, "s": 0.85}, "priest_f_kolpak": {"x": -0.015, "y": 0.03, "s": 0.85}, "archer_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "archer_f_kolpak": {"x": -0.02, "y": 0.008, "s": 0.92}, "paladin_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "paladin_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.0}, "assassin_m_kolpak": {"x": -0.02, "y": 0.018, "s": 0.93}, "assassin_f_kolpak": {"x": -0.02, "y": 0.018, "s": 1.0}, "mage_m_kolpak": {"x": 0.06, "y": 0.14, "s": 0.95}, "mage_f_kolpak": {"x": 0.06, "y": 0.14, "s": 0.95}, "mage_m_kolpak_mage": {"x": -0.04, "y": -0.03, "s": 0.95}, "mage_f_kolpak_mage": {"x": -0.04, "y": -0.03, "s": 0.95}, "mage_roga_n": {"x": 0.07, "y": 0.11, "s": 0.85}, "mage_roga_g": {"x": -0.02, "y": 0.0, "s": 0.85}, "mage_venok_n": {"x": 0.07, "y": 0.075, "s": 0.9}, "mage_venok_g": {"x": -0.01, "y": -0.04, "s": 0.9}, "mage_mish_n": {"x": 0.07, "y": 0.075, "s": 0.9}, "mage_mish_g": {"x": -0.01, "y": -0.04, "s": 0.9}, "mage_snezh_n": {"x": 0.08, "y": 0.07, "s": 1}, "mage_snezh_g": {"x": 0, "y": 0, "s": 1}, "mage_zvezda_n": {"x": 0.0, "y": 0.17, "s": 0.9}, "mage_zvezda_g": {"x": 0.0, "y": 0.17, "s": 0.9}} /* 1.12: подогнано с Phacia по шагам */, window.__decoFit || {});
   const DECO_DY = { roga: 0.06, mish: 0.025, venok: 0.025, snezh: 0.015, zvezda: 0.03 }; // остальные украшения пока — общий сдвиг вниз (картинки сайта ниже макушки)
   const fitOf = (cls, g, id, gd) => FIT[cls + '_' + g + '_' + id + '_' + gd] || FIT[cls + '_' + id + '_' + gd] || FIT[cls + '_' + g + '_' + id] || FIT[cls + '_' + g] || { x: 0, y: (DECO_DY[id] || 0) * (cls === 'mage' ? 1.6 : 1), s: 1 };
+  // 3.12: та же посадка украшения для маленькой карты пульта (координаты от точки ног, вверх — минус)
+  window.__decoRect = (cls, sex, gd, d, H, W, flip, dimRatio) => { if (!Array.isArray(d) || !DECO_IMG[d[0]]) return null; const id = d[0], mageK = cls === 'mage' && /^kolpak/.test(id), D = mageK ? DECO_IMG.kolpak_mage : DECO_IMG[id], F = fitOf(cls || '', sex || 'm', id, gd), u = H * 0.13, fl = flip ? -1 : 1;
+    const ax = (+d[1] || 0.5) + (F.x || 0) * H / W, rx = flip ? 1 - ax : ax, hx = -W / 2 + rx * W + fl * (D.ox || 0) * u, hy = -H + (+d[2] || 0) * H + D.oy * u + (F.y || 0) * H, w = D.w * u * (F.s || 1), h = w * (dimRatio || 1) * (D.sq || 1);
+    return { l: hx - w / 2, t: hy - D.ay * h, w, h, mirror: !!(flip && D.flip), src: 'img/winter/deco_' + String(id).replace('_mage', '') + '.png?v=3' }; };
+  window.__sprUrl = t => sprUrl(t);
   function decoApply(el, d, flip) {
     let di = el.querySelector('img.deco'); const D0 = Array.isArray(d) && DECO_IMG[d[0]];
     const im = el.querySelector('img:not(.deco)');
@@ -622,7 +627,7 @@
     }
     const hp = +me.hp || 0, mhp = +me.mhp || 1, xp = +me.xp || 0, xpN = +me.xpN || 1;
     const gtitle = me.gd || GUILD_RU[me.gid] || '';
-    const sub = (me.cn || CLSN[me.cls] || me.cls || '') + (gtitle ? ' · ' + gtitle : '');
+    const sub = (me.cn || CLSN[me.cls] || me.cls || '') + ' · ур. ' + me.lv + (gtitle ? ' · ' + gtitle : ''); // 3.12: уровень в строке класса
     if (unitBuilt !== 'me' || !el.querySelector('canvas.hpic')) {
       el.innerHTML = '<div class="port"><canvas class="hpic big head" width="0" height="0" aria-hidden="true"></canvas></div><div class="unit-main">'
         + '<div class="unit-top"><b></b><span class="lvl"></span></div>'
@@ -636,7 +641,7 @@
     const set = (sel, t) => { const n = el.querySelector(sel); if (n && n.textContent !== t) n.textContent = t; };
     const setW = (sel, pct) => { const n = el.querySelector(sel); if (n) n.style.width = Math.max(0, Math.min(100, pct)) + '%'; };
     set('.unit-top b', '★ ' + me.n);
-    set('.unit-top .lvl', me.lv + ' ур.');
+    set('.unit-top .lvl', '');
     set('.unit-sub', sub);
     setW('.bar.hp i', hp / mhp * 100); set('.bar.hp span', 'HP ' + hp + '/' + mhp);
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
