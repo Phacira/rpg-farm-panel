@@ -66,7 +66,7 @@
         return { label: '✨ Аура «' + name + '»', sub: `${price} з · ${RAR9[r] || r} · только вид`, dis: gold < price, arg: id, confirm: `Купить ауру «${name}» за ${price} золота? Это только внешний вид.` }; });
       return L.length ? [{ note: 1, label: 'Ауры', sub: 'твои ауры · только вид · редко выпадают из сундуков' }].concat(L) : []; };
     const shop = () => shopGear().concat(auraShop());
-    const shopGear = () => (ref.eq || []).filter(i => !i[4] || (me && i[4].includes(me.cls))).map(([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
+    const shopGear = () => (ref.eq || []).filter(i => (!i[4] || (me && i[4].includes(me.cls))) && !(i[8] && !(me && (me.eqOwn || []).includes(i[0])))).map( /* 3.12: снятое с продажи видно только владельцам */([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
       const own = me && (me.eqOwn || []).includes(id), on = me && eqWorn(id);
       const ic = ref.ic ? (window.__eqIcK ? window.__eqIcK(id) : id) : ''; // v7panel21 п.1: иконка вещи на кнопке
       const so9 = +(me && me.g9 && me.g9.so) || 0, pp = so9 ? Math.round(price * (1 - so9 / 100)) : price; // v9d: скидка гильдии недели
