@@ -205,17 +205,26 @@
       L.push([`сделать в кузнице ур.${cr[0]}+`, `⛓${cr[1]} 🪵${cr[2]} ${cr[3]} з, ${cr[4]}/нед`]);
       return { note: 1, label: '🍀 Свиток удачи — повышает шанс заточки', lines: L }; };
     const sharpRules = () => ({ note: 1, label: 'Как работает заточка', lines: [['+1…+5', 'всегда успешно'], ['+6…+10', 'шанс, при неудаче откат на +' + (shr.ft || 5)], ['каждая неудача подряд', `+${pctS((shr.pt || [0.1])[0])} к шансу (до ${pctS((shr.pt || [0, 0.3])[1])})`], ['где', 'вне похода и боя с боссом']] });
+    // 4.12: что даёт заточка (как в окне заточки из карточки героя, season.js) — «сейчас → станет»
+    const shBonus = (slot, id, n) => { const X = shr; if (!n) return 'нет бонуса'; const sum = a => (a || []).slice(0, n).reduce((t, x) => t + x, 0), cnt = a => (a || []).filter(x => x <= n).length;
+      if (slot === 'weapon') return `+${sum(X.w)} ${(X.mgI || []).includes(id) ? 'магии' : 'урона'}`;
+      if (slot === 'armor') return `+${sum((X.a || [])[0])} HP` + (cnt((X.a || [])[1]) ? `, +${cnt(X.a[1])} защиты` : '');
+      if ((X.oaI || []).includes(id)) return cnt(X.oa) ? `+${cnt(X.oa)} ${(X.tmI || []).includes(id) ? 'магии' : 'урона'}` : 'нет бонуса';
+      return `+${sum((X.od || [])[0])} HP` + (cnt((X.od || [])[1]) ? `, +${cnt(X.od[1])} защиты` : ''); };
+    const shGain = (slot, lv, tgt) => { const id = ((me && me.eqOn) || {})[slot]; if (!id || !shr.w) return ''; const a = shBonus(slot, id, lv), b = shBonus(slot, id, tgt);
+      if (a !== b) return `сейчас ${a} → станет ${b}`; let k = tgt + 1; while (k <= 10 && shBonus(slot, id, k) === b) k++;
+      return `сейчас ${a} · эта заточка без прибавки` + (k <= 10 ? `, прибавка будет на +${k} (${shBonus(slot, id, k)})` : ''); };
     const sharpen = () => { if (!shp) return [{ label: 'Заточка пока недоступна', sub: 'начнётся в новом сезоне или нужна новая версия игры', note: 1 }];
       const rows = [{ note: 1, label: `У тебя: ✦ ${shp.s} осколков · 🍀 ${shp.l} свитков`, sub: shp.bz || '' }];
       (shp.q || []).forEach(([s, nm, lv, tgt, ch, chL, g, sh, fe, ft, mx, br]) => {
         if (!nm) { rows.push({ label: `${SHS[s]}: пусто`, sub: 'надень вещь, чтобы точить', dis: true }); return; }
-        if (mx) { rows.push({ label: `${SHS[s]}: «${nm}» +${lv}`, sub: 'максимум +10', dis: true }); return; }
+        if (mx) { const id0 = ((me && me.eqOn) || {})[s]; rows.push({ label: `${SHS[s]}: «${nm}» +${lv}`, sub: 'максимум +10' + (id0 && shr.w ? ' · ' + shBonus(s, id0, 10) : ''), dis: true }); return; }
         const cost = `${g} з${sh ? ` · ✦${sh}` : ''}${fe ? ` · ⛓${fe}` : ''}`, lack = (me.gold < g ? 'мало золота' : '') || (shp.s < sh ? 'нужен ✦ осколок' : '') || (((me.mt || {}).iron || 0) < fe && me.mt ? 'мало железа' : '');
         const why = br ? 'вещь сломана — сначала почини' : shp.bz || lack;
         const risk = ft ? `\nПри неудаче заточка откатится на +${ft}.` : '';
-        const plain = { label: `Точить без свитка — шанс ${ch}%`, sub: cost, arg: SHA[s], dis: !!why, confirm: `Заточить «${nm}» +${lv} → +${tgt}?\nШанс ${ch}%. Цена: ${cost}.${risk}` };
+        const plain = { label: `Точить без свитка — шанс ${ch}%`, sub: cost, arg: SHA[s], dis: !!why, confirm: `Заточить «${nm}» +${lv} → +${tgt}?${shGain(s, lv, tgt) ? '\n' + shGain(s, lv, tgt) + '.' : ''}\nШанс ${ch}%. Цена: ${cost}.${risk}` };
         const lucky = { label: `Со свитком 🍀 — шанс ${chL}%`, sub: cost + ' · 🍀1', arg: SHA[s] + ' удача', dis: !!why || !(shp.l > 0), confirm: `Заточить «${nm}» +${lv} → +${tgt} со свитком удачи?\nШанс ${chL}%. Цена: ${cost} и 1 свиток (сгорит в любом случае).${risk}` };
-        const opt = { label: `${SHS[s]}: «${nm}» +${lv} → +${tgt}`, sub: why ? why : `шанс ${ch}% · ${cost}`, dis: !!(br || shp.bz) };
+        const gn = shGain(s, lv, tgt); const opt = { label: `${SHS[s]}: «${nm}» +${lv} → +${tgt}`, sub: (gn ? gn + '\n' : '') + (why ? why : `шанс ${ch}% · ${cost}`), dis: !!(br || shp.bz) };
         if (ch >= 100 || why) Object.assign(opt, { arg: plain.arg, confirm: plain.confirm, dis: !!why }); else opt.next = shp.l > 0 ? [plain, lucky] : [plain, Object.assign(lucky, { sub: 'нет свитков' })];
         rows.push(opt); });
       const lc = shp.lc || [0, 8, 30, 50, 200, 2];
