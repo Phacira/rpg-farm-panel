@@ -116,23 +116,23 @@
   }
 
   // «Новое»: точка на кнопках с недавними изменениями (список ведём вручную), пока на кнопку не нажмут или не выйдет срок
-  const NEW = { 'гильдия': '2026-12-09', 'готовить': '2026-12-09', 'рыбалка': '2026-12-20', 'ui:news': '' }; // ключ — команда кнопки (data-bc) или ui:…
+  const NEW = { 'гильдия': '2026-12-09', 'готовить': '2026-12-11', 'рыбалка': '2026-12-20', 'босс': '2026-12-11', 'коллекции': '2026-12-14', 'ui:coll': '2026-12-14', 'задания': '2026-12-31', 'заточка': '2026-12-11', 'пати': '2026-12-11', 'украсить': '2026-12-11', 'ui:news': '' }; // 4.12: + боссы, коллекции, заточка, пати, Древень // ключ — команда кнопки (data-bc) или ui:…
   const SEEN_K = 'beta_seen_v2';
   let seen; try { seen = new Set(JSON.parse(localStorage.getItem(SEEN_K) || '[]')); } catch (e) { seen = new Set(); }
   const saveSeen = () => { try { localStorage.setItem(SEEN_K, JSON.stringify([...seen])); } catch (e) { } };
-  const keyOf = b => b.dataset.bc || (b.dataset.ui ? 'ui:' + b.dataset.ui : '');
+  const keyOf = b => b.dataset.bc || b.dataset.nk || (b.dataset.ui ? 'ui:' + b.dataset.ui : '');
   const today = () => new Date().toISOString().slice(0, 10);
   function isNew(k) {
     if (k === 'ui:news') return !!(window.RPGNews && RPGNews.unseen());
     const till = NEW[k]; return !!till && today() <= till && !seen.has(k);
   }
   function markNew(root) {
-    (root.querySelectorAll ? root.querySelectorAll('#bs .actionbar button, #bs .sheet-body .more-btn') : []).forEach(b => {
+    (root.querySelectorAll ? root.querySelectorAll('#bs .actionbar button, #bs .sheet-body .more-btn, #bsMicro button, button.act[data-nk]') : []).forEach(b => {
       const k = keyOf(b); if (k) b.classList.toggle('is-new', isNew(k));
     });
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('#bs .actionbar button, #bs .sheet-body .more-btn'); if (!b) return;
+    const b = e.target.closest && e.target.closest('#bs .actionbar button, #bs .sheet-body .more-btn, #bsMicro button, button.act[data-nk]'); if (!b) return;
     const k = keyOf(b); if (k && NEW[k] && !seen.has(k)) { seen.add(k); saveSeen(); b.classList.remove('is-new'); }
   }, true);
 

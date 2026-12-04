@@ -274,7 +274,7 @@
     // 30.11: набег эльфов — кнопка уборки во всех локациях, открывает мини-игру (elf.js); итог игра получает как «купить уборка <очки> <tok>»
     const dailyBtn = () => { const d = me && me.dl; if (!d) return []; const done = d.l.filter(t => t[1] >= t[2]).length, J = n => n === 1 ? 'жетон' : n < 5 ? 'жетона' : 'жетонов';
       const tr = d.tr.map(t => [`${t[0]} из ${d.l.length}`, (t[3] ? `${t[3]} з` : '') + (t[2] && t[3] ? ' + ' : '') + (t[2] ? String(t[2]).toLowerCase() : '') + (t[4] ? ` + ${t[4]} ${J(t[4])}` : '') + (t[1] ? ' ✓' : ''), t[1] ? 'nx' : '']);
-      return [['📋', 'Задания дня', '', () => [{ note: 1, label: `Выполнено ${done} из ${d.l.length}`, lines: d.l.map(t => [t[0], t[1] >= t[2] ? '✓' : `${t[1]}/${t[2]}`, t[1] >= t[2] ? 'nx' : '']) },
+      return [['📋', 'Задания дня', 'задания', () => [{ note: 1, label: `Выполнено ${done} из ${d.l.length}`, lines: d.l.map(t => [t[0], t[1] >= t[2] ? '✓' : `${t[1]}/${t[2]}`, t[1] >= t[2] ? 'nx' : '']) },
         { note: 1, label: 'Награды за рубежи', lines: tr.concat([[`Неделя: все задания ${d.wn} дн.`, d.wg ? 'получено ✓' : `${d.wk}/${d.wn} · золотой сундук + 5 ${J(5)}`, d.wg ? 'nx' : '']]) },
         { note: 1, label: `Жетоны: ${d.tok}`, lines: [['Тратятся у бродячего торговца', 'вт и пт', '']] }], `${done}/${d.l.length}${d.tok ? ` · ${d.tok} ${J(d.tok)}` : ''}`]]; };
     const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
@@ -415,7 +415,7 @@
     el.innerHTML = `${rwHint}<h2>Действия: ${esc(title)}</h2>${!on ? '<p class="note">Кнопки работают, когда идёт стрим.</p>' : !ctx.me && ctx.tab !== 'me' ? '<p class="note">У вас пока нет героя — кнопки появятся, когда он будет.</p>' : ''}
       <div class="acts">${list.map((d, i) => { const grp = d[7] === 'other' && (!list[i - 1] || list[i - 1][7] !== 'other') ? '<div class="agrp">Не твой класс</div>' : ''; const busy = Object.values(pend).some(p => p.cmd === d[2]);
         const bc = ctx.tab === 'boss' && !d[6] && BOSS_CMDS.includes(d[2]) ? ` data-bc="${d[2]}" data-sub="${esc(d[4] || '')}" data-en="${!on || (!ctx.me && d[2] !== 'вступить') || busy ? 0 : 1}"` : '';
-        return `<button class="act${busy ? ' busy' : ''}${d[6] ? ' off' : ''}" data-a="${i}"${bc}${d[6] ? ' disabled aria-disabled="true" title="' + esc(d[4]) + '"' : !on || (!ctx.me && d[2] !== 'вступить') || busy ? ' disabled' : ''}><span class="ai">${d[0]}</span><span class="al">${esc(d[1])}</span><small>${esc(d[4] || '')}</small></button>`.replace(/^/, grp); }).join('')}</div>
+        return `<button class="act${busy ? ' busy' : ''}${d[6] ? ' off' : ''}" data-a="${i}" data-nk="${esc(d[2] || '')}"${bc}${d[6] ? ' disabled aria-disabled="true" title="' + esc(d[4]) + '"' : !on || (!ctx.me && d[2] !== 'вступить') || busy ? ' disabled' : ''}><span class="ai">${d[0]}</span><span class="al">${esc(d[1])}</span><small>${esc(d[4] || '')}</small></button>`.replace(/^/, grp); }).join('')}</div>
       <div class="cres" aria-live="polite">${results.map(r => `<div class="${r.ok ? 'ok' : r.ok === false ? 'bad' : 'wait'}">${r.ok ? '✔' : r.ok === false ? '✖' : '…'} <b>${esc(r.label)}</b>: ${esc(r.msg)}</div>`).join('')}</div>`;
     bossCdTick();
   }
