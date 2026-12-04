@@ -176,6 +176,7 @@
       </div>
       <div class="bs-toasts" id="bsToasts" hidden aria-live="polite"></div>
       <div class="bs-tips" id="bsTips" hidden></div>
+      <div class="bs-invite" id="bsInvite" hidden></div>
       <div class="bs-hint" id="bsHint" hidden></div>
       <div class="log-overlay" id="bsLogOv" hidden>
         <div class="log-win" role="dialog">
@@ -525,6 +526,8 @@
     }
     return tips;
   }
+  function fillInvite(c) { const el = $('#bsInvite'); if (!el) return; const h = window.BossInvite ? window.BossInvite(c && c.state, true) : ''; // 4.12: приглашение на босса
+    el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
   function fillTips(tips) {
     const el = $('#bsTips'); if (!el) return;
     if (!tips || !tips.length) { el.hidden = true; el.innerHTML = ''; return; }
@@ -916,7 +919,8 @@
     const pct = b.mhp ? Math.max(0, Math.min(100, b.hp / b.mhp * 100)) : 0;
     const swarm = Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : '';
     const hp = b.mhp ? `<div class="fight boss"><span class="fmob"><span class="fhp"><i style="width:${pct}%"></i></span><small>${esc(fmt(b.hp))} / ${esc(fmt(b.mhp))} HP${swarm}${window.__zbLine ? window.__zbLine(b) : ''}</small></span></div>` : '';
-    el.innerHTML = `<div class="bossbar-top"><div class="bossbar-name">${esc(b.name || 'Босс')} · ${esc(ph)}${b.n ? ' ' + b.n : ''}</div></div>`
+    el.classList.toggle('hr', !!b.hr); // 4.12: героический — золотая полоса и корона
+    el.innerHTML = `<div class="bossbar-top"><div class="bossbar-name">${b.hr ? '♛ ' : ''}${esc(b.name || 'Босс')} · ${esc(ph)}${b.n ? ' ' + b.n : ''}</div></div>`
       + (timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : '')
       + hp + (b.pl ? `<div class="bossbar-ph">${esc(b.pl)}</div>` : '') /* v8: фаза — Печать / Метки / Ярость */ + `<div class="bs-docks" id="bsDocks"></div>`;
     dockClassicBars($('#bsDocks'));
@@ -1270,6 +1274,8 @@
         moveActor(it, +t[1], +t[2], snapAll, dur);
       }
       auraSet(it.el, t.length > 19 ? t[19] : '', mine); petSet(it.el, t.length > 21 ? t[21] : '', flip, t[10], hs, l); /* 3.12 */
+      { const cu = l === 'boss' && st && st.boss && Array.isArray(st.boss.cu) ? st.boss.cu.find(c => c && String(c[0]).toLowerCase() === String(n).toLowerCase()) : null; let cb = it.el.querySelector('.cursb'); // 3.12: Проклятие над героем, как в OBS
+        if (cu) { if (!cb) { cb = document.createElement('div'); cb.className = 'cursb'; it.el.appendChild(cb); } cb.textContent = '☠ Проклятие ' + (+cu[1] || 0) + 'с'; } else if (cb) cb.remove(); }
     }
 
     if (l === 'forest') {
@@ -1330,7 +1336,7 @@
 
     if (l === 'boss' && st && st.boss && (st.boss.ph === 'fight' || st.boss.ph === 'signup') && st.boss.key) { // v9e: босс виден и во время записи, как на стриме
       const id = st.boss.key, src = bossSrc(id), flip = !!BOSS_MIRROR[id];
-      const flt = /^[a-z0-9().,\s-]*$/i.test(st.boss.flt || '') && st.boss.flt ? ' filter:' + esc(st.boss.flt) + ';' : '';
+      const flt0 = (st.boss.flt || '') + (st.boss.sk ? ' grayscale(1) brightness(1.18) contrast(1.25)' : ''), flt = /^[a-z0-9().,\s-]*$/i.test(flt0) && flt0.trim() ? ' filter:' + esc(flt0.trim()) + ';' : ' filter:none;'; // 3.12: каменная корка
       const h = Lair ? Lair.h : (/treant/.test(id) ? 500 : 460);
       const bx = Lair ? Lair.boss[0] : 2040, by = Lair ? Lair.boss[1] : 1140;
       const key = 'boss';
@@ -1993,7 +1999,7 @@
     if (window.__panel && __panel.tab && __panel.tab !== 'me') bsLoc = __panel.tab;
     c.tab = bsLoc;
     const tips = collectTips(c);
-    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillWalls(c); fillTips(tips); applyFold();
+    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
     if (!$('#bsOverlay').hidden && invMode !== 'news') setInv(true);
     if (!$('#bsLogOv').hidden) fillLog();
     requestAnimationFrame(() => { layout(); const imgs = [...document.querySelectorAll('#bs img')].filter(i => !i.complete); if (!imgs.length) { layout(); window.__bsReady = true; return; }

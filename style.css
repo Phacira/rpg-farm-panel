@@ -439,3 +439,17 @@ button.act{overflow:visible}button.act .al,button.act small{min-width:0;word-bre
 @media (max-width:559px){ html body .hcard.uc.mini .uc-bag{display:flex !important;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;height:40px;min-height:0;border-radius:20px;border:1px solid rgba(232,184,102,.5);background:#2a1d33;color:#ffe2a8;font-weight:700;font-size:14px} }
 html{background:var(--bg,#16101c)}
 @media (max-width:719px){body{background:linear-gradient(#2e2236,var(--bg,#16101c) 420px) var(--bg,#16101c) !important;min-height:100vh}}
+
+/* 4.12: приглашение на босса */
+.binv{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:9px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(120,40,30,.55),rgba(60,24,20,.55));border:1px solid rgba(255,190,110,.75);color:#ffe9cf;font-size:14px;line-height:1.35;text-align:left;box-shadow:0 0 0 0 rgba(255,180,90,.5);animation:binvp 2.2s ease-in-out infinite}
+.binv span{flex:1}
+.binv b{color:#ffd27a}
+.binv button{flex:none;font:700 14px/1 inherit;padding:9px 14px;border-radius:8px;border:0;background:#e0902f;color:#1d0f05;cursor:pointer}
+.binv button:hover{background:#f0a53f}
+.binv button.lnk{background:transparent;color:#d9c6ad;text-decoration:underline;font-weight:400;padding:6px 4px}
+.binv.ok{background:rgba(40,70,40,.5);border-color:rgba(150,220,130,.6);animation:none}
+.binv.ok b{color:#bff0a0}
+.binv.go{background:linear-gradient(90deg,rgba(150,60,20,.7),rgba(90,30,15,.6));border-color:#ffb060}
+.binv.soft{animation:none;opacity:.9}
+.binv.hr{border-color:#ffd56e;background:linear-gradient(90deg,rgba(120,30,30,.65),rgba(90,60,10,.55))}
+@keyframes binvp{50%{box-shadow:0 0 14px 2px rgba(255,180,90,.45)}}

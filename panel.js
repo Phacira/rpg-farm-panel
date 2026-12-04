@@ -492,7 +492,7 @@
     if (l === 'boss') { const b = state.boss; if (!b || !b.key) return '';
       const L = (state.locs && state.locs.boss) || [];
       const timer = bossTimerText();
-      return `<div class="fights"><h2>👹 ${esc(b.name || 'Босс')}</h2>${timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : ''}<div class="fight boss">${mobPic(b.key, b.flt, 'big')}<span class="fmob">${b.mhp ? hpLine(b.hp / b.mhp * 100) + `<small>${esc(b.hp)} / ${esc(b.mhp)}${Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : ''}${zbLine(b)}</small>` : `<small>${b.ph === 'wait' ? 'ещё не пришёл' : b.ph === 'signup' ? 'идёт запись' : b.ph === 'done' ? (b.win ? 'побеждён' : 'ушёл') : ''}</small>`}</span></div>`
+      return `<div class="fights"><h2>${b.hr ? '♛' : '👹'} ${esc(b.name || 'Босс')}${b.hr ? ' <small class="hrb">героический · раз в неделю</small>' : ''}</h2>${timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : ''}<div class="fight boss">${mobPic(b.key, b.flt, 'big')}<span class="fmob">${b.mhp ? hpLine(b.hp / b.mhp * 100) + `<small>${esc(b.hp)} / ${esc(b.mhp)}${Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : ''}${zbLine(b)}</small>` : `<small>${b.ph === 'wait' ? 'ещё не пришёл' : b.ph === 'signup' ? 'идёт запись' : b.ph === 'done' ? (b.win ? 'побеждён' : 'ушёл') : ''}</small>`}</span></div>`
         + (L.length ? `<div class="fteam">${L.slice(0, 30).map(t => `<span title="${esc(t[0])}">${heroPic(t[6], t[7], t[8], t[3], 'sm')}<em>${esc(t[0])}</em></span>`).join('')}</div>` : '') + '</div>'; }
     const L = ((state.locs && state.locs[l]) || []).filter(t => t[12]);
     if (!L.length) return l === 'forest' ? '<div class="fights"><h2>⚔️ Бои</h2><div class="dim">сейчас никто не бьётся</div></div>' : '';
@@ -707,6 +707,7 @@
       else if (l === 'boss') info += ' · ' + (b.ph === 'wait' ? `босс ${esc(b.name || '')} через ${Math.ceil(b.in / 60000)} мин` : b.ph === 'signup' ? `запись на босса: ${b.n}` : b.ph === 'fight' ? 'идёт бой с боссом!' : 'босс повержен'); }
     if (on && l === 'boss' && state.boss && state.boss.pl) info += '<br><b class="bph">' + esc(state.boss.pl) + '</b>'; // v8: фаза босса
     if (on) info += bldBuildingTxt(l).map(t => ' · ' + esc(t)).join(''); // fix: на экране локации — какие постройки сейчас строятся
+    if (on && window.BossInvite) info = window.BossInvite(state) + info; // 4.12: приглашение на босса — на всех вкладках
     $('linfo').innerHTML = info;
     const ol = $('logl'), stick = !ol || ol.scrollTop + ol.clientHeight >= ol.scrollHeight - 8, oldTop = ol ? ol.scrollTop : 0;
     if (on && bcBusy()) bcHold = true; else $('hero').innerHTML = on ? card(state.me) + fightsHtml(l) + (tab === 'forest' || tab === 'camp' || tab === 'me' ? partyHtml() : '') + (tab === 'town' ? upHtml() : tab === 'garden' ? bedHtml(state.me) + foodHtml(state.me) : '') + (tab === 'forest' || tab === 'boss' || tab === 'me' ? logHtml(state.me) : '') : '';

@@ -705,3 +705,18 @@ html body #bs#bs.pc #bsTips .tip.t-turn{font-size:13.5px !important;line-height:
 /* 3.12: портрет героя — спокойная рамка, уровень в строке класса */
 #bs#bs.pc .unitframe .port{width:64px !important;height:72px !important;border-radius:8px !important;border:2px solid #b8904a !important}
 #bs#bs .unitframe .unit-top .lvl:empty{display:none !important}
+
+/* 3.12: Проклятие над героем (бой с Проклятым огром) */
+#bs .hero .cursb{position:absolute;left:0;bottom:calc(200px * var(--hs,1) + 62px);transform:translateX(-50%);white-space:nowrap;font:700 14px/1.2 system-ui,sans-serif;color:#f0d8ff;background:rgba(70,20,110,.78);border:1px solid rgba(200,140,255,.6);border-radius:10px;padding:2px 8px;pointer-events:none;animation:cursp 1s ease-in-out infinite;z-index:5}
+@keyframes cursp{50%{box-shadow:0 0 12px rgba(190,120,255,.8)}}
+
+/* 4.12: приглашение на босса на большом экране */
+html body #bs#bs .bs-invite{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:9;width:min(660px,calc(100% - 24px));pointer-events:auto}
+html body #bs#bs .bs-invite .binv{margin:0;backdrop-filter:blur(4px);font-size:14px}
+html body #bs#bs.phone-p .bs-invite{top:auto;bottom:calc(var(--barsH, 110px) + 58px)}
+html body #bs#bs.phone-p .bs-invite .binv{font-size:12.5px;padding:7px 9px}
+html body #bs#bs.phone-p .bs-invite .binv button{padding:8px 10px;font-size:13px}
+html body #bs#bs .bossbar.hr .fhp i,html body #bs#bs #bsBoss.hr .fhp i{background:linear-gradient(90deg,#b07a10,#ffd56e)!important}
+html body #bs#bs #bsBoss.hr .bossbar-name{color:#ffd56e}
+html body #bs#bs.phone-p .bs-invite .binv .d{display:none}
+.binv i.d{font-style:normal}

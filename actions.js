@@ -521,5 +521,16 @@
   function done(m) { const p = pend[m.id]; if (!p) return; delete pend[m.id]; try { bossReply(p.cmd, m); } catch (e) {} push({ id: m.id, label: p.label, msg: m.msg || (m.ok ? 'готово' : 'не получилось'), ok: !!m.ok }); if (typeof p.cb === 'function') { try { p.cb(m); } catch (e) {} } }
   document.addEventListener('click', e => { const b = e.target.closest('button.act'); if (b && !b.disabled) click(+b.dataset.a); });
   function activate(d) { if (!d || d[6]) return; if (bossLeft(d[2])) return; if (typeof d[3] === 'function') return choose(d, d[3](), d[1]); ask(d, d[3] || '', d[1], d[5]); }
+  // 4.12: приглашение на босса — записаться заранее можно с начала стрима, играть это не мешает; при старте — «Сбор»
+  function bossInvite(st, big) { const b = st && st.boss, me = st && st.me; if (!b || !me || !st.online || !/^(wait|signup|fight)$/.test(b.ph || '')) return '';
+    const E = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const nm = (b.hr ? '♛ ' : '') + E(b.name || 'Босс'), su = !!me.bsu, cls = 'binv' + (b.hr ? ' hr' : '') + (big ? ' big' : '');
+    if (b.ph === 'fight') return su ? '' : `<div class="${cls} soft"><span>⚔ Бой с ${nm} идёт — можно вступить в запас</span><button data-binv="in">Вступить</button></div>`;
+    if (b.ga != null) return su ? `<div class="${cls} go"><span>📯 <b>Сбор!</b> Твой герой бежит к логову — бой через ${+b.ga} с</span></div>` : `<div class="${cls} go"><span>📯 <b>Сбор на ${nm}!</b> Запишись — ещё успеешь</span><button data-binv="in">Записаться</button></div>`;
+    if (su) return `<div class="${cls} ok"><span>✓ Ты записан на ${nm}. <b>Играй как обычно</b> — когда начнётся бой, герой сам прибежит</span><button class="lnk" data-binv="out">Выписаться</button></div>`;
+    const when = b.ph === 'wait' && +b.in ? ` · появится через ${Math.max(1, Math.ceil(+b.in / 60000))} мин` : '';
+    return `<div class="${cls}"><span><b>${b.hr ? '' : '⚔ '}${nm}${b.hr ? ' — раз в неделю!' : ''}</b>${E(when)}<br>Запишись заранее — <b>играть это не мешает</b><i class="d">: огород, походы, рыбалка как обычно. Когда начнётся бой, герой сам прибежит, HP восстановится</i></span><button data-binv="in">Записаться</button></div>`; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-binv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); fire('босс', b.dataset.binv === 'out' ? 'отмена' : '', b.dataset.binv === 'out' ? 'Выписаться' : 'Записаться на босса'); }, true);
+  window.BossInvite = bossInvite;
   window.PanelActions = { render, done, defs, fire, activate, results: () => results.slice(), onResult: fn => { if (typeof fn === 'function') resHooks.push(fn); }, sellList: ctx => { const d = defs(ctx).me || []; const b = d.find(x => x[2] === 'продать'); return b && typeof b[3] === 'function' ? b[3]() : []; } };
 })();
