@@ -746,3 +746,14 @@ html body #bs#bs.phone-p .unitframe .ur-h{font-size:10.5px !important}
 /* 4.12: реликвии — значок у ника и на аватарке */
 #bs .hero .name i.relb{display:inline-block;position:static;width:1.4em;height:1.4em;vertical-align:-.35em;margin-left:3px;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #000)}
 #bs #bsUnit{position:relative}#bs #bsUnit > i.relb{position:absolute;left:58px;top:58px;width:30px;height:30px;background:center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);z-index:2;pointer-events:none}
+/* 4.12: колесо фермы */
+#bs .whl{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(10,6,20,.55) 0,rgba(10,6,20,.25) 40%,transparent 70%)}
+#bs .whl[hidden]{display:none}
+#bs .whl-t{font:700 24px Rubik,sans-serif;color:#ffe08a;text-shadow:0 2px 4px #000;margin-bottom:8px}
+#bs .whl-p{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:28px solid #ffd27a;filter:drop-shadow(0 2px 2px #000);margin-bottom:-14px;z-index:2}
+#bs .whl-w{position:relative;width:min(60vmin,420px);height:min(60vmin,420px);border-radius:50%;border:6px solid #ffd27a;box-shadow:0 0 0 3px #1e120a,0 10px 30px rgba(0,0,0,.6)}
+#bs .whl-w span{position:absolute;left:50%;top:0;height:50%;transform-origin:50% 100%;display:flex;justify-content:center;padding-top:10px;margin-left:-60px;width:120px}
+#bs .whl-w span b{writing-mode:vertical-rl;font:600 13px Rubik,sans-serif;color:#fff6e0;text-shadow:0 1px 2px #000,0 0 2px #000}
+#bs .whl-box{position:relative}#bs .whl-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#2a1d33;border:4px solid #ffd27a;display:flex;align-items:center;justify-content:center;font-size:30px}
+#bs .whl-r{margin-top:14px;padding:10px 22px;border-radius:14px;background:linear-gradient(#2a1d33f2,#1a1322f2);border:2px solid #8a6a3a;text-align:center;color:#f3ead8;font:500 16px Rubik,sans-serif;display:flex;flex-direction:column;gap:4px;max-width:90vw}
+#bs .whl-r[hidden]{display:none}#bs .whl-r b{color:#ffe08a;font-size:22px}

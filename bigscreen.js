@@ -679,6 +679,19 @@
     const k = Math.min(pg - 1, Math.floor(ph / (win / pg))), part = window.__bstOpen ? L : L.slice(k * N, k * N + N);
     const h9 = '<b>🦄 Спасибо бустичам' + (window.__bstOpen ? ' (' + L.length + ')' : pg > 1 ? ' (' + (k + 1) + '/' + pg + ')' : '') + ':</b> ' + part.map(x => '<span class="b' + (+x[1]) + '">' + BST_IC[+x[1]] + '\u00a0' + esc(x[0]) + '</span>').join(' · ');
     if (el.dataset.h !== h9) { el.dataset.h = h9; el.innerHTML = h9; } }
+  // 4.12: 🎡 колесо фермы — та же анимация, что в OBS: колесо крутится ~5 с и показывает приз
+  const WHS = { sid: 0, el: null, end: 0 };
+  function fillWheel(c) { const R = c && c.ref && c.ref.wh, root = $('#bs'); if (!root || !R) return; const W = R.c;
+    if (W && W[0] !== WHS.sid && (+W[4] || 0) < 5) { WHS.sid = W[0]; const segs = R.s || [], n = segs.length || 8, seg = 360 / n, i = +W[3] || 0;
+      let el = $('#bsWheel'); if (!el) { el = document.createElement('div'); el.id = 'bsWheel'; el.className = 'whl'; root.appendChild(el); }
+      const grad = segs.map((x, k) => `${x[1]} ${k * seg}deg ${(k + 1) * seg}deg`).join(','), lab = segs.map((x, k) => `<span style="transform:rotate(${k * seg + seg / 2}deg)"><b>${esc(String(x[0]).replace(/^\S+\s+/, ''))}</b></span>`).join('');
+      el.innerHTML = `<div class="whl-t">Колесо фермы · ${esc(W[2])}</div><div class="whl-p"></div><div class="whl-box"><div class="whl-w" style="background:conic-gradient(${grad})">${lab}</div><div class="whl-c">🎡</div></div><div class="whl-r" hidden></div>`;
+      el.hidden = false; const wh = el.querySelector('.whl-w'), left = Math.max(0.5, 5.2 - (+W[4] || 0)), target = 360 * 5 + (360 - (i * seg + seg / 2));
+      wh.style.transition = 'none'; wh.style.transform = 'rotate(0deg)'; void wh.offsetWidth; wh.style.transition = `transform ${left}s cubic-bezier(.12,.72,.18,1)`; wh.style.transform = `rotate(${target}deg)`;
+      WHS.el = el; WHS.end = Date.now() + (left + 4.5) * 1000; WHS.i = i; WHS.lbl = (segs[i] || [''])[0]; }
+    const el = WHS.el; if (!el) return;
+    if (W && W[0] === WHS.sid && W[5]) { const r = el.querySelector('.whl-r'); if (r && r.hidden) { r.hidden = false; r.innerHTML = `<b>${esc(WHS.lbl)}</b><small>${esc(W[5])}</small>`; } }
+    if (Date.now() > WHS.end) { el.hidden = true; WHS.el = null; } }
   function fillMerch(c) { const box = $('#bsMerch'); if (!box) return; const st = c && c.state, m = st && st.ref && st.ref.mc, vl = ($('#bs') && $('#bs').dataset.view) || bsLoc;
     const g = m && Array.isArray(m.g) && vl === 'town' ? m.g : null, sig = g ? [m.id, g.join(','), m.w, m.st && m.st.nw ? 1 : 0].join('|') : '';
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; if (!g) { box.innerHTML = ''; return; }
@@ -2017,7 +2030,7 @@
     if (window.__panel && __panel.tab && __panel.tab !== 'me') bsLoc = __panel.tab;
     c.tab = bsLoc;
     const tips = collectTips(c);
-    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillThanks(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
+    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillThanks(c); fillWheel(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
     if (!$('#bsOverlay').hidden && invMode !== 'news') setInv(true);
     if (!$('#bsLogOv').hidden) fillLog();
     requestAnimationFrame(() => { layout(); const imgs = [...document.querySelectorAll('#bs img')].filter(i => !i.complete); if (!imgs.length) { layout(); window.__bsReady = true; return; }
