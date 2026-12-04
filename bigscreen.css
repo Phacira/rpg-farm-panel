@@ -730,3 +730,7 @@ html body #bs#bs .unitframe .ur-b[hidden]{display:none !important}
 html body #bs#bs .unitframe .ur-b .urb-x{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.12);color:#ffd9a8;font:700 11px/1 system-ui;font-style:normal;cursor:pointer}
 html body #bs#bs .unitframe .ur-b .urb-x:hover{background:rgba(255,120,90,.5)}
 html body #bs#bs.phone-p .unitframe .ur-b{font-size:10.5px !important}
+/* 4.12: откат похода у аватарки */
+html body #bs#bs .unitframe .ur-h{display:inline-block !important;width:max-content !important;max-width:100% !important;height:auto !important;min-height:0 !important;margin:4px 6px 0 0 !important;padding:1px 8px !important;border-radius:6px !important;font:700 11px/1.6 system-ui,sans-serif !important;color:#ffcf7a !important;background:#2a1f12 !important;border:1px solid #8a6a3a !important;box-shadow:none !important;white-space:nowrap !important;font-variant-numeric:tabular-nums;grid-column:auto !important}
+html body #bs#bs .unitframe .ur-h.ready{color:#8fd16a !important;background:#1f2a1a !important;border-color:#5a8a3a !important}
+html body #bs#bs.phone-p .unitframe .ur-h{font-size:10.5px !important}

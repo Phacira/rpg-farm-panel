@@ -650,6 +650,9 @@
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
     set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0));
     paintHead(el.querySelector('canvas'), sprFromMe(me));
+    { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
+      const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
+      const tx = left > 0 ? `⚔ поход через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход готов'; hk.classList.toggle('ready', left <= 0); if (hk.textContent !== tx) hk.textContent = tx; }
     { const b9 = c.state && c.state.boss, on = !!(me.bsu && b9 && /^(wait|signup)$/.test(b9.ph || '') && b9.ga == null); let u = el.querySelector('.ur-b'); // 4.12: «записан на босса» — маленькая плашка у аватарки
       if (!u) { u = document.createElement('div'); u.className = 'ur-b'; u.hidden = true; const t0 = el.querySelector('.ur-t'); if (t0) t0.after(u); else el.appendChild(u); }
       u.hidden = !on; if (on) { const h = `<span class="urb-t" title="${esc(b9.name || 'Босс')}">${b9.hr ? '♛' : '⚔'} Записан на босса</span><i class="urb-x" data-binv="out" role="button" title="Выписаться">×</i>`; if (u.dataset.h !== h) { u.dataset.h = h; u.innerHTML = h; } } }
