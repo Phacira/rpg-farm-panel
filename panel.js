@@ -511,7 +511,7 @@
     let h = '';
     if (qn) { for (let i = 0; i < Math.max(q.length, 1); i += sz) { const sq = q.slice(i, i + sz), first = !i;
         const st = first ? (P.lane ? 'отряд собран — ждёт свободную тропу' : qn >= sz ? 'отряд собран — уходит' : P.left > 0 ? `старт через ${Math.floor(P.left / 60)}:${String(P.left % 60).padStart(2, '0')} или когда наберётся ${sz}` : 'уходит сейчас') : 'ждёт, пока уйдёт первый отряд';
-        h += `<div class="pgrp q"><div class="ph">⏳ ${first ? 'Набор' : 'Следующий отряд'}: ${sq.length}/${sz} · ${st}</div><div class="fteam">${sq.map(n => mate(n)).join('')}${Array.from({ length: sz - sq.length }, () => '<span class="pm free"><span class="hpic sm fb">＋</span><em>место</em></span>').join('')}</div></div>`; }
+        h += `<div class="pgrp q"><div class="ph">⏳ ${first ? 'Набор' : 'Следующий отряд'}: ${sq.length}/${sz} · ${st}</div><div class="fteam">${sq.map(n => mate(n)).join('')}${Array.from({ length: sz - sq.length }, () => inQ < 0 ? '<span class="pm free join" data-pjoin="пати" role="button" title="Присоединиться к пати-походу"><span class="hpic sm fb">＋</span><em>вступить</em></span>' : '<span class="pm free"><span class="hpic sm fb">＋</span><em>место</em></span>').join('')}</div></div>`; }
       if (qn > q.length) h += `<div class="dim">и ещё ${qn - q.length} в очереди</div>`; }
     let myGo = -1;
     (P.go || []).forEach((g, i) => { const us = g[0] || [], al = String(g[1] || ''); if (us.some(n => String(n).toLowerCase() === me)) myGo = i;
@@ -519,7 +519,7 @@
     { const g9 = state.ref && state.ref.g9, gid = state.me && state.me.gid, G = g9 && gid ? (g9.g || []).find(x => x.id === gid) : null; // v9f: сбор гильд-похода своей гильдии
       if (G && +G.hq > 0) { const mx = +G.hmax || 5, mn = +G.hmin || 3, us = (G.hu || []).map(x => x[0]), n = +G.hq, t = +G.hsec || 0, tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
         const st = n >= mx ? 'отряд собран — уходит' : t > 0 ? (n >= mn ? `старт через ${tt} или когда наберётся ${mx}` : `нужно ещё ${mn - n} · сбор ${tt}`) : 'уходит сейчас';
-        h += `<div class="pgrp q"><div class="ph">🏰 Гильд-поход «${esc(state.me.gd || '')}»: ${Math.min(n, mx)}/${mx} · ${st}</div><div class="fteam">${us.map(n => mate(n)).join('')}${Array.from({ length: Math.max(0, mx - us.length) }, () => '<span class="pm free"><span class="hpic sm fb">＋</span><em>место</em></span>').join('')}</div></div>`; } }
+        h += `<div class="pgrp q"><div class="ph">🏰 Гильд-поход «${esc(state.me.gd || '')}»: ${Math.min(n, mx)}/${mx} · ${st}</div><div class="fteam">${us.map(n => mate(n)).join('')}${Array.from({ length: Math.max(0, mx - us.length) }, () => !us.some(n => String(n).toLowerCase() === me) ? '<span class="pm free join" data-pjoin="гильдпоход" role="button" title="Вступить в гильд-поход"><span class="hpic sm fb">＋</span><em>вступить</em></span>' : '<span class="pm free"><span class="hpic sm fb">＋</span><em>место</em></span>').join('')}</div></div>`; } }
     const mine = inQ >= 0 ? `Вы в наборе: место ${inQ % sz + 1} из ${sz}${inQ >= sz ? ' (следующий отряд)' : ''}` : myGo >= 0 ? 'Ваш отряд в походе' : '';
     if (!h) h = `<div class="dim">набор не идёт — нажмите «Пати-поход», чтобы начать (нужно от ${esc(P.mn || 2)} до ${sz})</div>`;
     return `<div class="pty"><h2>🛡 Пати</h2>${mine ? `<div class="pme">★ ${mine}</div>` : ''}${h}</div>`;

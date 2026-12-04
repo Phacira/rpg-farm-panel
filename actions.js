@@ -540,6 +540,7 @@
     return `<div class="${cls}"><span><b>${b.hr ? '' : '⚔ '}${nm}${b.hr ? ' — раз в неделю!' : ''}</b>${E(when)}<br>Запишись заранее — <b>играть это не мешает</b><i class="d">: огород, походы, рыбалка как обычно. Когда начнётся бой, герой сам прибежит, HP восстановится</i></span><button data-binv="in">Записаться</button></div>`; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-binv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.dataset.binv === 'out') fire('купить', 'босс отмена', 'Выписаться'); else fire('босс', '', 'Записаться на босса'); /* 4.12: relay не пускает «босс отмена» — шлём через «купить» */ }, true);
   window.BossInvite = bossInvite;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pjoin]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const c = b.dataset.pjoin; fire(c, '', c === 'пати' ? 'Пати-поход' : 'Гильд-поход'); b.classList.add('sent'); }, true); // 4.12: «＋ место» — вступить в пати/гильд-поход
   window.__collOpen = () => { const me = window.__lastMe; if (me && me.col && window.Album) Album.open(me, window.__lastRef); };
   window.PanelActions = { render, done, defs, fire, activate, results: () => results.slice(), onResult: fn => { if (typeof fn === 'function') resHooks.push(fn); }, sellList: ctx => { const d = defs(ctx).me || []; const b = d.find(x => x[2] === 'продать'); return b && typeof b[3] === 'function' ? b[3]() : []; } };
 })();

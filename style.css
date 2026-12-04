@@ -457,3 +457,9 @@ html{background:var(--bg,#16101c)}
 .sopts small{white-space:pre-line}
 .sopts button:disabled{opacity:.72}
 .sopts button:disabled small{color:#d8c6a6}
+/* 4.12: свободное место в пати — нажать, чтобы вступить */
+.pm.free.join{cursor:pointer;border-radius:10px;transition:background .15s,transform .15s}
+.pm.free.join .hpic{border:1px dashed rgba(240,190,100,.7)!important;color:#ffd27a!important}
+.pm.free.join em{color:#ffd27a!important;font-weight:700}
+.pm.free.join:hover{background:rgba(240,190,100,.12);transform:translateY(-1px)}
+.pm.free.join.sent{opacity:.5;pointer-events:none}
