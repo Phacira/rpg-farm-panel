@@ -224,7 +224,20 @@
   window.__icImg = icImg; window.__icOn = icOn;
   const icoH = ic => { ic = String(ic || ''); if (/^ic:[a-z0-9_]+(~\d+)?$/.test(ic)) return icImg(ic.slice(3)); return ic === '⛓️' || ic === '⛓' ? (icOn() ? icImg('iron') : INGOT) : esc(ic); };
   function invIcon(ic, def) { ic = String(ic || ''); if (!ic) return def; if (/^[a-z0-9_]+$/i.test(ic)) return ICON_MAP[ic] || def; return ic; }
-  function invItem(x, def) { let nm = String(x[1] || ''), act = !!x[3]; nm = nm.replace(/^[a-z0-9_]+\s+(?=[А-ЯЁа-яё])/i, ''); if (/\s*\(активно\)\s*$/.test(nm)) { act = true; nm = nm.replace(/\s*\(активно\)\s*$/, ''); } const ic = invIcon(x[0], def), vm = /^crop_([a-z]+)$/.exec(String(x[0] || '')); return { ic, nm, n: x[2], act, veg: vm ? vm[1] : VEG_BY_EMO[ic] }; }
+  // 4.12: что делает блюдо/зелье — для подсказки в инвентаре (текст из ref.recipes, ищем по названию)
+  function recEff(nm) { const R = (state && state.ref && state.ref.recipes) || [], n = String(nm || '').toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim(); const r = R.find(x => String(x[0] || '').toLowerCase() === n); return r ? String(r[4] || '') : ''; }
+  // 4.12: своя подсказка для ячеек инвентаря (data-tip) — карточка героя перерисовывается раз в секунду, обычный title при этом пропадает
+  (function () { let tipEl = null, cur = '', mx = 0, my = 0;
+    const show = () => { const el = document.elementFromPoint(mx, my), t = el && el.closest && el.closest('[data-tip]'), txt = t ? t.dataset.tip : '';
+      if (!txt) { if (tipEl) tipEl.hidden = true; cur = ''; return; }
+      if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'ptip'; document.body.appendChild(tipEl); }
+      if (txt !== cur) { tipEl.textContent = txt; cur = txt; } tipEl.hidden = false;
+      const w = tipEl.offsetWidth, h = tipEl.offsetHeight; tipEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, mx + 14)) + 'px'; tipEl.style.top = (my + 18 + h > innerHeight ? my - h - 10 : my + 18) + 'px'; };
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; show(); }, { passive: true });
+    document.addEventListener('scroll', () => { if (tipEl) tipEl.hidden = true; cur = ''; }, true);
+    setInterval(() => { if (cur) show(); }, 300); // после перерисовки — та же подсказка под мышкой
+  })();
+  function invItem(x, def) { let nm = String(x[1] || ''), act = !!x[3]; nm = nm.replace(/^[a-z0-9_]+\s+(?=[А-ЯЁа-яё])/i, ''); if (/\s*\(активно\)\s*$/.test(nm)) { act = true; nm = nm.replace(/\s*\(активно\)\s*$/, ''); } const ic = invIcon(x[0], def), vm = /^crop_([a-z]+)$/.exec(String(x[0] || '')); return { ic, nm, n: x[2], act, veg: vm ? vm[1] : VEG_BY_EMO[ic], eff: recEff(nm) }; }
   window.__panelInvItem = invItem;
   // v7panel45: единая карточка — вкладки инвентаря (без дубля «Надето»), слоты 3×2 с ремонтом
   let invOpen = true; // открыт по умолчанию в единой карточке
@@ -253,11 +266,11 @@
   function invHtml(me) {
     const ref = (state && state.ref) || {}, iv = me.iv || {}, eqN = {}, eqT = {};
     (ref.eq || []).forEach(e => { eqN[e[0]] = e[1]; eqT[e[0]] = e[6] || ''; });
-    const chip = (o, cnt) => { const tip = esc(o.nm) + (o.tag ? ' — ' + esc(o.tag) : '') + (o.repair ? ` · клик: починить ${o.cost} з` : '') + (o.sellLoot ? ` · клик: продать лут ${o.sellPrice} з` : '');
+    const chip = (o, cnt) => { const tip = esc(o.nm) + (o.eff ? ' — ' + esc(o.eff) : '') + (o.tag ? ' — ' + esc(o.tag) : '') + (o.repair ? ` · клик: починить ${o.cost} з` : '') + (o.sellLoot ? ` · клик: продать лут ${o.sellPrice} з` : '');
       const inner = `${o.veg ? vegImg(o.veg, o.ic) : icoH(o.ic)} ${esc(o.nm)}${cnt ? ` <b>×${esc(o.n)}</b>` : ''}${o.tag ? ` <i class="ivact">${esc(o.tag)}</i>` : ''}`;
       if (o.repair) return `<button type="button" class="ivi on ivrf" data-rep="${esc(o.repair)}" data-cost="${+o.cost || 0}" title="${tip}">${inner}</button>`;
       if (o.sellLoot) return `<button type="button" class="ivi on ivsell" data-sellloot="${esc(o.sellLoot)}" data-sellprice="${+o.sellPrice || 0}" data-sellbonus="${esc(o.sellBonus || '')}" data-sellname="${esc(o.nm)}" title="${tip}">${inner}</button>`;
-      return `<span class="ivi${o.act ? ' on' : ''}" title="${tip}">${inner}</span>`; };
+      return `<span class="ivi${o.act ? ' on' : ''}" data-tip="${tip}">${inner}</span>`; };
     const L = (a, def) => (a || []).map(x => chip(invItem(x, def), +x[2] > 0));
     const eqOn = me.eqOn || {}, spare = (me.eqOwn || []).filter(id => !Object.values(eqOn).includes(id));
     const drById = {}; (me.dr && me.dr.i || []).forEach(([s, pct, cost, id]) => { drById[id] = { s, pct, cost }; });
@@ -308,8 +321,8 @@
     const eqOn = me.eqOn || {}, icOf = id => icOn() && eqIcK(id) ? icImg(eqIcK(id)) : `<span class="vegi icfb">${SLOT_IC[(E[id] || [])[3]] || '🎒'}</span>`;
     const slot = ([s, n]) => { const id = eqOn[s], e = E[id]; return `<div class="ob-slot${id ? '' : ' ob-none'}" title="${esc(id ? `${n}: ${e ? e[1] : id}${e && e[6] ? ' — ' + e[6] : ''}` : n + ': пусто')}">${id ? icOf(id) : `<span class="ob-ph">${SLOT_IC[s] || '▫️'}</span>`}<small>${esc(id ? (e ? e[1] : id) : n)}</small></div>`; };
     const sr = me.sr && me.sr.length ? me.sr : [['❤', 'Здоровье', `${me.hp}/${me.mhp}`], ['🌱', 'Семена', `${me.sd || 0} · ✨ ${me.sdp || 0}`], ['⭐', 'Уровень', `${me.lv} · ${me.xp || 0}/${me.xpN || '?'} XP`], ['💰', 'Золото', String(me.gold)]];
-    const cell = o => `<span class="ob-c${o.n === 0 || o.n === '0' ? ' zero' : ''}${o.act ? ' on' : ''}" title="${esc(o.nm + (o.tip ? ' — ' + o.tip : ''))}">${o.html}${o.n !== '' && o.n != null ? `<i>${esc(o.n)}</i>` : ''}</span>`;
-    const fromIv = (a, def) => (a || []).map(x => { const o = invItem(x, def); return { html: o.veg ? vegImg(o.veg, o.ic) : icoH(o.ic), n: o.n, nm: o.nm, act: o.act, tip: o.act ? 'активно' : '' }; });
+    const cell = o => `<span class="ob-c${o.n === 0 || o.n === '0' ? ' zero' : ''}${o.act ? ' on' : ''}" data-tip="${esc(o.nm + (o.tip ? ' — ' + o.tip : ''))}">${o.html}${o.n !== '' && o.n != null ? `<i>${esc(o.n)}</i>` : ''}</span>`;
+    const fromIv = (a, def) => (a || []).map(x => { const o = invItem(x, def); return { html: o.veg ? vegImg(o.veg, o.ic) : icoH(o.ic), n: o.n, nm: o.nm, act: o.act, tip: [o.eff, o.act ? 'активно' : ''].filter(Boolean).join(' · ') }; });
     const T = {
       mat: ['Материалы', ((me.xm && me.xm.gq) || []).map(f => ({ html: '<span class="vegi icfb">🎁</span>', n: '', nm: 'подарок от ' + f + ' — открыть: «Мой герой → Подарки»', act: 1 })).concat(fromIv(iv.m, '🪨'))],
       food: ['Еда', fromIv(iv.f, '🍲').concat(Object.entries(me.veg || {}).map(([k, n]) => ({ html: vegImg(k), n, nm: k })))],

@@ -463,3 +463,5 @@ html{background:var(--bg,#16101c)}
 .pm.free.join em{color:#ffd27a!important;font-weight:700}
 .pm.free.join:hover{background:rgba(240,190,100,.12);transform:translateY(-1px)}
 .pm.free.join.sent{opacity:.5;pointer-events:none}
+.ptip{position:fixed;z-index:2147483600;max-width:320px;padding:6px 10px;border-radius:8px;background:#1b1410;border:1px solid #8a6a3a;color:#f3e6cf;font:600 13px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+.ptip[hidden]{display:none}
