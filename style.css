@@ -453,3 +453,7 @@ html{background:var(--bg,#16101c)}
 .binv.soft{animation:none;opacity:.9}
 .binv.hr{border-color:#ffd56e;background:linear-gradient(90deg,rgba(120,30,30,.65),rgba(90,60,10,.55))}
 @keyframes binvp{50%{box-shadow:0 0 14px 2px rgba(255,180,90,.45)}}
+/* 4.12: товары торговца — описание отдельной строкой, недоступные читаемы */
+.sopts small{white-space:pre-line}
+.sopts button:disabled{opacity:.72}
+.sopts button:disabled small{color:#d8c6a6}

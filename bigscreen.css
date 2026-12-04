@@ -721,3 +721,6 @@ html body #bs#bs #bsBoss.hr .bossbar-name{color:#ffd56e}
 html body #bs#bs.phone-p .bs-invite .binv .d{display:none}
 .binv i.d{font-style:normal}
 html body #bs#bs.phone-p.act-open .bs-invite,html body #bs#bs.phone-p.loc-open .bs-invite{display:none} /* 4.12: плашка босса не закрывает открытый список действий */
+/* 4.12: на ПК полоса босса — под лентой локаций, плашка записи — под полосой босса */
+html body #bs#bs.pc .bossbar:not([hidden]){top:64px !important}
+html body #bs#bs.pc.boss-on .bs-invite{top:auto;bottom:calc(var(--barsH, 140px) + 14px)}
