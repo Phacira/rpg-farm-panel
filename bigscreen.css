@@ -720,3 +720,4 @@ html body #bs#bs .bossbar.hr .fhp i,html body #bs#bs #bsBoss.hr .fhp i{backgroun
 html body #bs#bs #bsBoss.hr .bossbar-name{color:#ffd56e}
 html body #bs#bs.phone-p .bs-invite .binv .d{display:none}
 .binv i.d{font-style:normal}
+html body #bs#bs.phone-p.act-open .bs-invite,html body #bs#bs.phone-p.loc-open .bs-invite{display:none} /* 4.12: плашка босса не закрывает открытый список действий */

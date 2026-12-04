@@ -13,7 +13,7 @@
   // бета нового вида может поправить кнопки (window.__betaDefs); на обычном сайте хука нет — всё как было
   function defs(ctx) { const D = defs0(ctx); if (window.__betaDefs) try { window.__betaDefs(D, ctx); } catch (e) { } return D; }
   function defs0(ctx) {
-    const me = ctx.me, ref = ctx.ref || {}, gold = me ? me.gold : 0;
+    const me = ctx.me, ref = ctx.ref || {}, gold = me ? me.gold : 0; window.__lastMe = me; // 4.12: для окна коллекций с большого экрана
     const eqWorn = id => !!(me && me.eqOn && Object.values(me.eqOn).includes(id)); // v49.8: надето в любом слоте
     // v7panel18: вклад — выбор «Золото» или «Материалы» (материал → количество из сумки или докупить золотом по ref.matP)
     const MN = {}; (ref.mats || []).forEach(([id, n, ic]) => MN[id] = [n, ic]); const mtn = id => (MN[id] || [id])[0], mti = id => id === 'iron' ? '' : (MN[id] || [, ''])[1] || ''; // v7panel20 п.7: у железа вместо цепей — слиток (картинкой на карточке), в текстовых списках без значка
@@ -315,7 +315,7 @@
       boss: bossOrder(me, [['☠', 'Записаться', 'босс', '', 'в отряд на босса'], ['👊', 'Удар', 'удар', '', 'раз в 60 с'], ['💚', 'Лечить', 'лечить', '', 'раз в 30 с'],
         ['💫', 'Оглушить', 'оглушить', '', 'красный каст'], ['🕸', 'Связать', 'связать', '', 'жёлтый каст'], ['🔮', 'Очистить', 'очистить', '', 'фиолетовый каст'],
         ['🐌', 'Замедлить', 'замедлить', '', 'замедлить каст'], ['🛡', 'Заслон', 'заслон', '', 'щит отряду'], ['🎯', 'Прикрыть', 'прикрыть', '', 'принять удар Метки'], ['✝', 'Воскресить', 'воскресить', '', 'поднять союзника']]),
-      me: me ? [...giftBtn, ...fqMe(), turnBtn, ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
+      me: me ? [...giftBtn, ...fqMe(), turnBtn, ...(me.col ? [['📚', 'Коллекции', 'коллекции', () => collSheet(me), collSub(me)]] : []), ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
         ...(me.pt && me.pt.length ? [['🐾', 'Питомец', 'экип', pets, ((me.pt.find(p => p[0] === me.ptOn) || [])[1]) || 'не взят']] : []),
         ...(me.au && me.au.own && me.au.own.length ? [['✨', 'Аура', 'экип', () => auraShop().filter(o => !o.note), me.au.on ? ((((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on) : 'не надета']] : []), // 28.11
         hairBtn, ['🏰', 'Гильдия', 'гильдия', guildMenu, me.gd || 'выбрать'], ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn()]
@@ -327,6 +327,13 @@
   const CLS_RU = { warrior: 'воин', paladin: 'паладин', archer: 'лучник', assassin: 'ассасин', mage: 'маг', priest: 'жрец' };
   const BOSS_ORD = { priest: ['босс', 'очистить', 'воскресить', 'лечить', 'удар'], paladin: ['босс', 'заслон', 'оглушить', 'прикрыть', 'удар', 'лечить'], warrior: ['босс', 'оглушить', 'прикрыть', 'удар', 'лечить'],
     archer: ['босс', 'связать', 'удар', 'лечить'], assassin: ['босс', 'связать', 'удар', 'лечить'], mage: ['босс', 'замедлить', 'удар', 'лечить'] };
+  // 4.12: коллекции и наставничество — окно на пульте (данные — me.col, me.mnt из игры)
+  function collSub(me) { const col = me && me.col || []; const dn = col.filter(x => x[2] >= x[3]).length; return dn ? `собрано ${dn} из ${col.length}` : 'рыбы, питомцы, ауры, рецепты'; }
+  function collSheet(me) { me = me || {}; const col = me.col || [], m = me.mnt || [];
+    const out = col.map(c => { const done = c[2] >= c[3]; return { note: 1, label: `${c[1]} — ${c[2]}/${c[3]}${done ? ' ✓' : ''}`, sub: done ? `собрано! титул «${c[4]}»` : `нет: ${c[5].join(', ')}${c[3] - c[2] > c[5].length ? ' и др.' : ''} · за полный набор: титул «${c[4]}», ${c[6]}` }; });
+    const mt = m[1] === 1 ? `Ты ветеран (ур. ${m[3]}+). Ходи в пати-поход, гильд-поход или на босса вместе с новичками (ур. ${m[4]} и ниже): +${m[5]} жетона, ещё ${m[2]} раз за этот стрим. Наставлял: ${m[0]} раз. За 10 — титул «Наставник», за 50 — «Мудрый наставник»`
+      : m[1] === -1 ? `Ходи в пати-поход или на босса вместе с ветеранами (ур. ${m[3]}+): +30% опыта за поход, на боссе +100 золота и +60 опыта сверху` : `Ветераны (ур. ${m[3]}+) получают жетоны за походы и боссов с новичками (ур. ${m[4]} и ниже), новички — бонус опыта и золота`;
+    return [{ hdr: 1, label: 'Коллекции' }, ...out, { hdr: 1, label: '🎓 Наставничество' }, { note: 1, label: '', sub: mt }]; }
   function bossOrder(me, L) {
     const cls = me && me.cls; if (!cls || !BOSS_ORD[cls]) return L;
     const HINT = {
@@ -532,5 +539,6 @@
     return `<div class="${cls}"><span><b>${b.hr ? '' : '⚔ '}${nm}${b.hr ? ' — раз в неделю!' : ''}</b>${E(when)}<br>Запишись заранее — <b>играть это не мешает</b><i class="d">: огород, походы, рыбалка как обычно. Когда начнётся бой, герой сам прибежит, HP восстановится</i></span><button data-binv="in">Записаться</button></div>`; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-binv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); fire('босс', b.dataset.binv === 'out' ? 'отмена' : '', b.dataset.binv === 'out' ? 'Выписаться' : 'Записаться на босса'); }, true);
   window.BossInvite = bossInvite;
+  window.__collOpen = () => { const me = window.__lastMe; if (me && me.col) choose(['📚', 'Коллекции', 'коллекции'], collSheet(me), 'Коллекции'); };
   window.PanelActions = { render, done, defs, fire, activate, results: () => results.slice(), onResult: fn => { if (typeof fn === 'function') resHooks.push(fn); }, sellList: ctx => { const d = defs(ctx).me || []; const b = d.find(x => x[2] === 'продать'); return b && typeof b[3] === 'function' ? b[3]() : []; } };
 })();
