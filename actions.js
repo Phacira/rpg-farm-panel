@@ -213,7 +213,7 @@
       return `+${sum((X.od || [])[0])} HP` + (cnt((X.od || [])[1]) ? `, +${cnt(X.od[1])} защиты` : ''); };
     const shGain = (slot, lv, tgt) => { const id = ((me && me.eqOn) || {})[slot]; if (!id || !shr.w) return ''; const a = shBonus(slot, id, lv), b = shBonus(slot, id, tgt);
       if (a !== b) return `сейчас ${a} → станет ${b}`; let k = tgt + 1; while (k <= 10 && shBonus(slot, id, k) === b) k++;
-      return `сейчас ${a} · эта заточка без прибавки` + (k <= 10 ? `, прибавка будет на +${k} (${shBonus(slot, id, k)})` : ''); };
+      return k <= 10 ? `сейчас ${a} · сама прибавки не даёт, но нужна, чтобы дойти до +${k} (${shBonus(slot, id, k)})` : `сейчас ${a} · прибавки не даёт`; };
     const sharpen = () => { if (!shp) return [{ label: 'Заточка пока недоступна', sub: 'начнётся в новом сезоне или нужна новая версия игры', note: 1 }];
       const rows = [{ note: 1, label: `У тебя: ✦ ${shp.s} осколков · 🍀 ${shp.l} свитков`, sub: shp.bz || '' }];
       (shp.q || []).forEach(([s, nm, lv, tgt, ch, chL, g, sh, fe, ft, mx, br]) => {
