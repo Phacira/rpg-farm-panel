@@ -734,3 +734,12 @@ html body #bs#bs.phone-p .unitframe .ur-b{font-size:10.5px !important}
 html body #bs#bs .unitframe .ur-h{display:inline-block !important;width:max-content !important;max-width:100% !important;height:auto !important;min-height:0 !important;margin:4px 6px 0 0 !important;padding:1px 8px !important;border-radius:6px !important;font:700 11px/1.6 system-ui,sans-serif !important;color:#ffcf7a !important;background:#2a1f12 !important;border:1px solid #8a6a3a !important;box-shadow:none !important;white-space:nowrap !important;font-variant-numeric:tabular-nums;grid-column:auto !important}
 html body #bs#bs .unitframe .ur-h.ready{color:#8fd16a !important;background:#1f2a1a !important;border-color:#5a8a3a !important}
 html body #bs#bs.phone-p .unitframe .ur-h{font-size:10.5px !important}
+
+/* 4.12: бусти — свечение ника, единорожек, «спасибо бустичам» */
+#bs .hero .name .nick.bstn.b1{text-shadow:0 0 6px #7dff9a,0 0 2px #000}#bs .hero .name .nick.bstn.b2{text-shadow:0 0 6px #ffd24a,0 0 2px #000}#bs .hero .name .nick.bstn.b3{text-shadow:0 0 7px #d9a6ff,0 0 2px #000}
+#bs .hero .name .bstu{font-style:normal;margin-left:4px;font-size:.9em}
+#bs .bst-thx{position:absolute;left:10px;top:200px;z-index:8;max-width:420px;padding:7px 12px;border-radius:12px;background:linear-gradient(#2a1d33f2,#1a1322f2);border:2px solid #8a6a3a;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.5);color:#f3ead8;font:500 15px/1.35 Rubik,sans-serif;text-align:left;font-size:14px;cursor:pointer;animation:bstIn .5s ease-out}
+#bs .bst-thx[hidden]{display:none}#bs .bst-thx b{color:#ffd27a;font-weight:600}#bs .bst-thx .b1{color:#9be3a5}#bs .bst-thx .b2{color:#ffd24a}#bs .bst-thx .b3{color:#d9a6ff}
+#bs.phone-p .bst-thx,#bs.phone-l .bst-thx{font-size:12px;padding:5px 10px}
+@keyframes bstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#bs .bst-thx span{white-space:nowrap}#bs .bst-thx b{white-space:nowrap}#bs .bst-thx.full{max-height:40vh;overflow:auto}

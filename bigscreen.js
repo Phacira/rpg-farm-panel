@@ -227,7 +227,7 @@
     $('#bsJoin').addEventListener('click', e => { const i = +$('#bsJoin').dataset.i, d = lastDefs[i]; if (d && window.PanelActions) PanelActions.activate(d); });
     $('#bsFab').addEventListener('click', () => { const r = $('#bs'); r.classList.toggle('act-open'); r.classList.remove('loc-open'); });
     $('#bsBar').addEventListener('click', () => { if ($('#bs').classList.contains('phone-p')) setTimeout(() => $('#bs').classList.remove('act-open'), 50); }, true);
-    $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); if (b.dataset.ui === 'coll') { if (window.__collOpen) window.__collOpen(); return; } onBarClick(e); }); // 4.12: коллекции
+    $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); if (b.dataset.ui === 'coll') { if (window.__collOpen) window.__collOpen(); return; } if (b.dataset.ui === 'bst') { window.__bstOpen = !window.__bstOpen; fillThanks(); return; } onBarClick(e); }); // 4.12: коллекции
     $('#bsFtabs').addEventListener('click', e => { const b = e.target.closest('button[data-ft]'); if (!b) return; feedTab = b.dataset.ft; try { localStorage.setItem('bs_ftab', feedTab); } catch (x) { } fillFeed(ctx()); });
     $('#bsSheet').addEventListener('click', onBarClick);
     document.addEventListener('click', e => {
@@ -496,7 +496,7 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col));
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустичи'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
@@ -667,6 +667,16 @@
       if (!e) { e = document.createElement('div'); e.className = 'wsh'; e.innerHTML = '<i class="wr"></i><b class="wb"><span></span></b>'; it.el.appendChild(e); }
       const sp = e.querySelector('span'); if (sp.textContent !== String(l)) sp.textContent = String(l); } }
   // 3.12: бродячий торговец с повозкой — как в OBS; нажать на него (или повозку) — открыть лавку и разговор
+  // 4.12: спасибо бустичам — как в OBS: сама появляется на 40 с каждые 15 мин; на ПК ещё кнопка 🦄 в маленьком меню
+  const BST_IC = ['', '🌱', '🚜', '👑'];
+  function fillThanks(c) { if (c) window.__bstList = (c.ref && Array.isArray(c.ref.bst)) ? c.ref.bst : []; const L = window.__bstList || [], root = $('#bs'); if (!root) return;
+    let el = $('#bsThanks'); if (!el) { el = document.createElement('div'); el.id = 'bsThanks'; el.className = 'bst-thx'; el.addEventListener('click', () => { window.__bstOpen = false; fillThanks(); }); root.appendChild(el); }
+    const N = root.classList.contains('pc') ? 8 : 5, pg = Math.ceil(L.length / N), win = Math.min(120000, Math.max(40000, pg * 8000)), ph = Date.now() % 900000, auto = L.length && ph <= win; // как в OBS: по N ников, страницы листаются
+    const show = L.length && (window.__bstOpen || auto); el.hidden = !show; el.classList.toggle('full', !!window.__bstOpen); if (!show) return;
+    { const u = $('#bsUnit'), rr = root.getBoundingClientRect(), ur = u && u.getBoundingClientRect(); if (ur && ur.height) { el.style.left = Math.round(ur.left - rr.left) + 'px'; el.style.top = Math.round(ur.bottom - rr.top + 8) + 'px'; el.style.maxWidth = (root.classList.contains('pc') ? Math.max(260, Math.round(ur.width + 140)) : Math.round(ur.width)) + 'px'; } } // под карточкой героя
+    const k = Math.min(pg - 1, Math.floor(ph / (win / pg))), part = window.__bstOpen ? L : L.slice(k * N, k * N + N);
+    const h9 = '<b>🦄 Спасибо бустичам' + (window.__bstOpen ? ' (' + L.length + ')' : pg > 1 ? ' (' + (k + 1) + '/' + pg + ')' : '') + ':</b> ' + part.map(x => '<span class="b' + (+x[1]) + '">' + BST_IC[+x[1]] + '\u00a0' + esc(x[0]) + '</span>').join(' · ');
+    if (el.dataset.h !== h9) { el.dataset.h = h9; el.innerHTML = h9; } }
   function fillMerch(c) { const box = $('#bsMerch'); if (!box) return; const st = c && c.state, m = st && st.ref && st.ref.mc, vl = ($('#bs') && $('#bs').dataset.view) || bsLoc;
     const g = m && Array.isArray(m.g) && vl === 'town' ? m.g : null, sig = g ? [m.id, g.join(','), m.w, m.st && m.st.nw ? 1 : 0].join('|') : '';
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; if (!g) { box.innerHTML = ''; return; }
@@ -1234,7 +1244,7 @@
       let it = actorTween.nodes[key];
       const gtitle = GUILD_RU[g] || GUILD_RU[mb && mb[2]] || (mine && me && me.gd) || '';
       const nameHtml = '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
-        + (mine ? '★ ' : '') + '<span class="nick">' + esc(n) + '</span>'
+        + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '')
         + '<small>' + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
       const hpHtml = (showHp ? ('<div class="hhp bar hp' + (hpPct <= 35 ? ' low' : '') + '"><i style="width:' + hpPct + '%"></i></div>') : '')
         + (showSh ? ('<div class="hsh bar sh"><i style="width:' + shPct + '%"></i></div>') : '');
@@ -2005,7 +2015,7 @@
     if (window.__panel && __panel.tab && __panel.tab !== 'me') bsLoc = __panel.tab;
     c.tab = bsLoc;
     const tips = collectTips(c);
-    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
+    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillThanks(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
     if (!$('#bsOverlay').hidden && invMode !== 'news') setInv(true);
     if (!$('#bsLogOv').hidden) fillLog();
     requestAnimationFrame(() => { layout(); const imgs = [...document.querySelectorAll('#bs img')].filter(i => !i.complete); if (!imgs.length) { layout(); window.__bsReady = true; return; }
