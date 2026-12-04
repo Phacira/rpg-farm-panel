@@ -743,3 +743,6 @@ html body #bs#bs.phone-p .unitframe .ur-h{font-size:10.5px !important}
 #bs.phone-p .bst-thx,#bs.phone-l .bst-thx{font-size:12px;padding:5px 10px}
 @keyframes bstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #bs .bst-thx span{white-space:nowrap}#bs .bst-thx b{white-space:nowrap}#bs .bst-thx.full{max-height:40vh;overflow:auto}
+/* 4.12: реликвии — значок у ника и на аватарке */
+#bs .hero .name i.relb{display:inline-block;position:static;width:1.4em;height:1.4em;vertical-align:-.35em;margin-left:3px;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #000)}
+#bs #bsUnit{position:relative}#bs #bsUnit > i.relb{position:absolute;left:58px;top:58px;width:30px;height:30px;background:center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);z-index:2;pointer-events:none}

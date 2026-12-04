@@ -277,6 +277,20 @@
       return [['📋', 'Задания дня', 'задания', () => [{ note: 1, label: `Выполнено ${done} из ${d.l.length}`, lines: d.l.map(t => [t[0], t[1] >= t[2] ? '✓' : `${t[1]}/${t[2]}`, t[1] >= t[2] ? 'nx' : '']) },
         { note: 1, label: 'Награды за рубежи', lines: tr.concat([[`Неделя: все задания ${d.wn} дн.`, d.wg ? 'получено ✓' : `${d.wk}/${d.wn} · золотой сундук + 5 ${J(5)}`, d.wg ? 'nx' : '']]) },
         { note: 1, label: `Жетоны: ${d.tok}`, lines: [['Тратятся у бродячего торговца', 'вт и пт', '']] }], `${done}/${d.l.length}${d.tok ? ` · ${d.tok} ${J(d.tok)}` : ''}`]]; };
+    // 4.12: реликвии — создание и улучшение у Бруно, надеть/снять в «Мой герой»
+    const REL_IC = { fang: '🦇', coin: '🪙', banner: '🛡', heart: '🌿', horn: '🔥', bell: '🎐', sickle: '🌾', lure: '🎣' };
+    const relBruno = () => { const R = ref && ref.rl, r = me && me.rl; if (!R || !r) return [];
+      const head = { note: 1, label: '💎 Реликвии', sub: `Бруно выковывает и улучшает реликвии: у каждой своё свойство и 10 уровней. Надета может быть одна (сменить — «Мой герой» → «Реликвия»).\nЭссенция чудищ ✧ — с побед над боссами (героический — больше).\nУ тебя: ✧ ${r.e} · ${(me.gold || 0)} з · ${((me.mc || {}).tok) || 0} жет.` + (r.ok ? '' : `\nРеликвии открываются с ${R.m} уровня.`) };
+      return [head].concat(R.l.map(([id, nm, d1, d10]) => { const L = r.l[id], lv = L ? L[0] : 0, c = R.c[lv], max = lv >= 10;
+        const miss = c ? [r.e < c[0] ? (c[0] - r.e) + ' ✧' : '', (me.gold || 0) < c[1] ? (c[1] - (me.gold || 0)) + ' з' : '', c[2] && (((me.mc || {}).tok) || 0) < c[2] ? (c[2] - (((me.mc || {}).tok) || 0)) + ' жет.' : ''].filter(Boolean).join(', ') : '';
+        const price = c ? `${c[0]} ✧ + ${c[1]} з` + (c[2] ? ` + ${c[2]} жет.` : '') : '';
+        return { label: `${REL_IC[id] || '💎'} ${nm}` + (lv ? ` · ${lv} ур.` : ''), sub: (lv ? L[1] : d1) + (max ? '\nмаксимальный уровень ✓' : `\n${lv ? 'до ' + (lv + 1) + ' ур.' : 'создать'}: ${price}` + (miss ? ' · не хватает ' + miss : '')), arg: 'лавка реликвия ' + id, cls: 'mcit', dis: max || !r.ok || !!miss, confirm: `${lv ? `Улучшить «${nm}» до ${lv + 1} ур.` : `Выковать «${nm}»`} за ${price}?\nНа 10-м уровне: ${d10}.` }; })); };
+    const relMine = () => { const R = ref && ref.rl, r = me && me.rl; if (!R || !r) return [];
+      const own = R.l.filter(x => r.l[x[0]]); if (!own.length) return [{ note: 1, label: '💎 Реликвий пока нет', sub: `Их выковывает Старьёвщик Бруно в свой день (с ${R.m} уровня). Нужна эссенция чудищ ✧ — она падает с боссов. У тебя: ✧ ${r.e}` }];
+      return own.map(([id, nm]) => ({ label: `${REL_IC[id] || '💎'} ${nm} · ${r.l[id][0]} ур.`, sub: (r.on === id ? 'надета · ' : '') + r.l[id][1], arg: 'реликвия ' + id, cmd: 'купить', dis: r.on === id, confirm: `Надеть «${nm}»? Надета может быть только одна реликвия.` }))
+        .concat(r.on ? [{ label: 'Снять реликвию', arg: 'реликвия снять', cmd: 'купить', confirm: 'Снять реликвию?' }] : []).concat([{ note: 1, label: 'Эссенция чудищ', sub: `✧ ${r.e} — с побед над боссами; реликвии улучшает Бруно` }]); };
+    const relBtn = () => { const r = me && me.rl; if (!r || !(r.ok || Object.keys(r.l).length)) return []; const on = r.on && ((ref && ref.rl && ref.rl.l.find(x => x[0] === r.on)) || [])[1];
+      return [['💎', 'Реликвия', 'реликвия', relMine, on ? `${REL_IC[r.on] || ''} ${on} · ${r.l[r.on][0]} ур.` : `не надета · ✧ ${r.e}`]]; };
     const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
       const pr = it => [it[2] ? `${it[2]} з` : '', it[3] ? `${it[3]} жет.` : '', it[4] ? `${it[4]} рыб` : ''].filter(Boolean).join(' + ');
       const can = it => gold >= it[2] && (my.tok || 0) >= it[3] && (my.fish || 0) >= it[4];
@@ -288,7 +302,8 @@
           { label: 'Что нового?' + (st.nw ? ' • новое' : ''), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
           ...st.gos.map(g => ({ label: `Что скажешь про ${({ 'Тобиас': 'Тобиаса', 'Мирра': 'Мирру', 'Бруно': 'Бруно' })[String(g[0]).split(' ').slice(-1)[0]] || String(g[0]).split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
       const q = my.fq || [0], qb = fqBtn(q, m);
-      return [['🛒', 'Торговец', 'купить', () => chat.concat(qb).concat(m.it.some(it => it[9]) ? [{ note: 1, label: m.w, lines: m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', '']) }] : [])
+      const rb = m.id === 'dwarf' ? [{ label: '💎 Реликвии', sub: 'выковать и улучшить', next: relBruno() }] : []; // 4.12
+      return [['🛒', 'Торговец', 'купить', () => chat.concat(qb).concat(rb).concat(m.it.some(it => it[9]) ? [{ note: 1, label: m.w, lines: m.it.filter(it => it[9]).map(it => ['«' + it[9] + '»', '', '']) }] : [])
         .concat(m.it.map((it, i) => ({ label: (it[7] ? '★ ' : '') + it[0], sub: `${it[1]}\n${mcSlot(it)} · ` + (it[5] > 0 ? `${pr(it)} · осталось ${it[5]} из ${it[6]}` : 'раскупили') + (it[5] > 0 && !can(it) ? ' · не хватает ' + [gold < it[2] ? (it[2] - gold) + ' з' : '', (my.tok || 0) < it[3] ? (it[3] - (my.tok || 0)) + ' жет.' : '', (my.fish || 0) < it[4] ? (it[4] - (my.fish || 0)) + ' рыб' : ''].filter(Boolean).join(', ') : ''), arg: `лавка ${i + 1}`, confirm: `Купить «${it[0]}» за ${pr(it)}?\nЧто даёт: ${it[1]}.\n${mcSlotLong(it)}`, cls: 'mcit', dis: it[5] <= 0 || !can(it) })))
         .concat([{ note: 1, label: 'У тебя', lines: [['золото', String(gold), ''], ['жетоны', String(my.tok || 0), '']] }]), m.w.split(' ')[0] + ' · ' + m.it.filter(it => it[5] > 0).length + ' товаров']]; };
     // 3.12: квест «Серебряные следы» (лунный лисёнок) — карточка прогресса; сдача шага у нужного торговца в его день
@@ -324,7 +339,7 @@
       boss: bossOrder(me, [['☠', 'Записаться', 'босс', '', 'в отряд на босса'], ['👊', 'Удар', 'удар', '', 'раз в 60 с'], ['💚', 'Лечить', 'лечить', '', 'раз в 30 с'],
         ['💫', 'Оглушить', 'оглушить', '', 'красный каст'], ['🕸', 'Связать', 'связать', '', 'жёлтый каст'], ['🔮', 'Очистить', 'очистить', '', 'фиолетовый каст'],
         ['🐌', 'Замедлить', 'замедлить', '', 'замедлить каст'], ['🛡', 'Заслон', 'заслон', '', 'щит отряду'], ['🎯', 'Прикрыть', 'прикрыть', '', 'принять удар Метки'], ['✝', 'Воскресить', 'воскресить', '', 'поднять союзника']]),
-      me: me ? [...giftBtn, ...fqMe(), turnBtn, ...(me.col ? [['📚', 'Коллекции', 'коллекции', () => { if (window.Album) Album.open(me, ref); return null; }, window.Album ? Album.summary(me, ref) : '']] : []), ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
+      me: me ? [...giftBtn, ...fqMe(), turnBtn, ...(me.col ? [['📚', 'Коллекции', 'коллекции', () => { if (window.Album) Album.open(me, ref); return null; }, window.Album ? Album.summary(me, ref) : '']] : []), ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ...relBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
         ...(me.pt && me.pt.length ? [['🐾', 'Питомец', 'экип', pets, ((me.pt.find(p => p[0] === me.ptOn) || [])[1]) || 'не взят']] : []),
         ...(me.au && me.au.own && me.au.own.length ? [['✨', 'Аура', 'экип', () => auraShop().filter(o => !o.note), me.au.on ? ((((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on) : 'не надета']] : []), // 28.11
         hairBtn, ['🏰', 'Гильдия', 'гильдия', guildMenu, me.gd || 'выбрать'], ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn()]

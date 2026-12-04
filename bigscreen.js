@@ -650,6 +650,8 @@
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
     set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0));
     paintHead(el.querySelector('canvas'), sprFromMe(me));
+    { const r9 = me.rl, on = r9 && r9.on, port = el.querySelector('.port'); let ri = el.querySelector(':scope > .relb'); // 4.12: надетая реликвия — значок на аватарке
+      if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; } } }
     { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
       const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
       const tx = left > 0 ? `⚔ поход через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход готов'; hk.classList.toggle('ready', left <= 0); if (hk.textContent !== tx) hk.textContent = tx; }
@@ -1244,7 +1246,7 @@
       let it = actorTween.nodes[key];
       const gtitle = GUILD_RU[g] || GUILD_RU[mb && mb[2]] || (mine && me && me.gd) || '';
       const nameHtml = '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
-        + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '')
+        + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '') + (t[23] ? '<i class="relb" style="background-image:url(img/relic/' + String(t[23]).replace('+', '_10').replace(/[^a-z_0-9]/g, '') + '.png)"></i>' : '')
         + '<small>' + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
       const hpHtml = (showHp ? ('<div class="hhp bar hp' + (hpPct <= 35 ? ' low' : '') + '"><i style="width:' + hpPct + '%"></i></div>') : '')
         + (showSh ? ('<div class="hsh bar sh"><i style="width:' + shPct + '%"></i></div>') : '');
