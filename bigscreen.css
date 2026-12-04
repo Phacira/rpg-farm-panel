@@ -724,3 +724,9 @@ html body #bs#bs.phone-p.act-open .bs-invite,html body #bs#bs.phone-p.loc-open .
 /* 4.12: на ПК полоса босса — под лентой локаций, плашка записи — под полосой босса */
 html body #bs#bs.pc .bossbar:not([hidden]){top:64px !important}
 html body #bs#bs.pc.boss-on .bs-invite{top:auto;bottom:calc(var(--barsH, 140px) + 14px)}
+/* 4.12: «записан на босса» — маленькая плашка под аватаркой */
+html body #bs#bs .unitframe .ur-b{display:inline-flex !important;align-items:center !important;gap:6px !important;width:max-content !important;max-width:100% !important;height:auto !important;min-height:0 !important;margin:4px 0 0 !important;padding:1px 4px 1px 8px !important;border-radius:6px !important;font:700 11px/1.6 system-ui,sans-serif !important;color:#ffd9a8 !important;background:#2a1a10 !important;border:1px solid #9a6a3a !important;box-shadow:none !important;white-space:nowrap !important;pointer-events:auto !important;grid-column:auto !important}
+html body #bs#bs .unitframe .ur-b[hidden]{display:none !important}
+html body #bs#bs .unitframe .ur-b .urb-x{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.12);color:#ffd9a8;font:700 11px/1 system-ui;font-style:normal;cursor:pointer}
+html body #bs#bs .unitframe .ur-b .urb-x:hover{background:rgba(255,120,90,.5)}
+html body #bs#bs.phone-p .unitframe .ur-b{font-size:10.5px !important}

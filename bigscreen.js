@@ -650,6 +650,9 @@
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
     set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0));
     paintHead(el.querySelector('canvas'), sprFromMe(me));
+    { const b9 = c.state && c.state.boss, on = !!(me.bsu && b9 && /^(wait|signup)$/.test(b9.ph || '') && b9.ga == null); let u = el.querySelector('.ur-b'); // 4.12: «записан на босса» — маленькая плашка у аватарки
+      if (!u) { u = document.createElement('div'); u.className = 'ur-b'; u.hidden = true; const t0 = el.querySelector('.ur-t'); if (t0) t0.after(u); else el.appendChild(u); }
+      u.hidden = !on; if (on) { const h = `<span class="urb-t" title="${esc(b9.name || 'Босс')}">${b9.hr ? '♛' : '⚔'} Записан на босса</span><i class="urb-x" data-binv="out" role="button" title="Выписаться">×</i>`; if (u.dataset.h !== h) { u.dataset.h = h; u.innerHTML = h; } } }
     { const t = el.querySelector('.ur-t'), rw = me.rw || {}, stock = (+rw.hike || 0) + (+rw.cook || 0) + (+rw.quest || 0), ok = me.rws === 1 || (me.rws == null && stock > 0), no = me.rws === 0; // 3.12: ход — один раз на весь стрим
       if (t) { t.hidden = !(ok || no); const tx = ok ? '🎲 Ход на весь стрим ✓' : '🎲 Хода нет — прожми награду один раз'; if (t.textContent !== tx) t.textContent = tx; t.classList.toggle('no', !!no); } }
   }

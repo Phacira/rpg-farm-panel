@@ -534,10 +534,11 @@
     const nm = (b.hr ? '♛ ' : '') + E(b.name || 'Босс'), su = !!me.bsu, cls = 'binv' + (b.hr ? ' hr' : '') + (big ? ' big' : '');
     if (b.ph === 'fight') return su ? '' : `<div class="${cls} soft"><span>⚔ Бой с ${nm} идёт — можно вступить в запас</span><button data-binv="in">Вступить</button></div>`;
     if (b.ga != null) return su ? `<div class="${cls} go"><span>📯 <b>Сбор!</b> Твой герой бежит к логову — бой через ${+b.ga} с</span></div>` : `<div class="${cls} go"><span>📯 <b>Сбор на ${nm}!</b> Запишись — ещё успеешь</span><button data-binv="in">Записаться</button></div>`;
+    if (su && big) return ''; // 4.12: на большом экране — маленькая плашка у аватарки (bigscreen.js .ur-b)
     if (su) return `<div class="${cls} ok"><span>✓ Ты записан на ${nm}. <b>Играй как обычно</b> — когда начнётся бой, герой сам прибежит</span><button class="lnk" data-binv="out">Выписаться</button></div>`;
     const when = b.ph === 'wait' && +b.in ? ` · появится через ${Math.max(1, Math.ceil(+b.in / 60000))} мин` : '';
     return `<div class="${cls}"><span><b>${b.hr ? '' : '⚔ '}${nm}${b.hr ? ' — раз в неделю!' : ''}</b>${E(when)}<br>Запишись заранее — <b>играть это не мешает</b><i class="d">: огород, походы, рыбалка как обычно. Когда начнётся бой, герой сам прибежит, HP восстановится</i></span><button data-binv="in">Записаться</button></div>`; }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-binv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); fire('босс', b.dataset.binv === 'out' ? 'отмена' : '', b.dataset.binv === 'out' ? 'Выписаться' : 'Записаться на босса'); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-binv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.dataset.binv === 'out') fire('купить', 'босс отмена', 'Выписаться'); else fire('босс', '', 'Записаться на босса'); /* 4.12: relay не пускает «босс отмена» — шлём через «купить» */ }, true);
   window.BossInvite = bossInvite;
   window.__collOpen = () => { const me = window.__lastMe; if (me && me.col && window.Album) Album.open(me, window.__lastRef); };
   window.PanelActions = { render, done, defs, fire, activate, results: () => results.slice(), onResult: fn => { if (typeof fn === 'function') resHooks.push(fn); }, sellList: ctx => { const d = defs(ctx).me || []; const b = d.find(x => x[2] === 'продать'); return b && typeof b[3] === 'function' ? b[3]() : []; } };
