@@ -163,7 +163,7 @@
       }
       if (d[2] === 'магия' && mg && (!mg.left || mg.cd > 0 || !mg.seeds)) soft(d);
       if (d[2] === 'готовить') cookBtn(d, me);
-      if (d[2] === 'салат' && sal && (!sal.left || !sal.can)) soft(d);
+      if (d[2] === 'салат') { if (me.bsl) { if (me.bsl[0]) soft(d); else { const v = me.veg || {}, ok = ['cucumber', 'tomato', 'carrot', 'eggplant'].every(k => (v[k] || 0) >= me.bsl[1]) && (v.pumpkin || 0) >= (me.bsl[2] || 0); if (!ok) soft(d); } } else if (sal && (!sal.left || !sal.can)) soft(d); } // 5.12: салат бустера — свой рецепт
     });
     regroup(D, me);
   };
