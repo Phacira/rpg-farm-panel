@@ -769,3 +769,6 @@ html body #bs#bs #bsMicro button.bst-btn{--g:#ffd24a;position:relative;overflow:
 html body #bs#bs #bsMicro button.bst-btn .ic{border:2px solid var(--g) !important;background:radial-gradient(circle at 35% 30%,#8a4fb0,#3a1858) !important;color:#ffe07a !important;position:relative}
 html body #bs#bs #bsMicro button.bst-btn .ic::before{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 10px var(--g),0 0 20px var(--g);pointer-events:none;animation:bstGlow 2.2s ease-in-out infinite}
 html body #bs#bs #bsMicro button.bst-btn small{color:#ffe07a !important}
+/* 5.12: уведомление (автосбор) — висит до прочтения */
+#bs .bnt{border-color:#7dbb6a;animation:none}#bs .bnt b{color:#b8f0a0}#bs .bnt u{color:#ffd27a}
+#bs .bnt{max-width:none !important;width:auto;white-space:nowrap;padding:4px 10px;font-size:13px;border-radius:999px}

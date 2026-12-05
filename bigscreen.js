@@ -671,11 +671,20 @@
   // 3.12: бродячий торговец с повозкой — как в OBS; нажать на него (или повозку) — открыть лавку и разговор
   // 4.12: спасибо бустерам — как в OBS: сама появляется на 40 с каждые 15 мин; на ПК ещё кнопка 🦄 в маленьком меню
   const BST_IC = ['', '🌱', '🚜', '👑'];
+  // 5.12: уведомления — плашка под карточкой героя, пока не открыли
+  function fillNotes(c) { const root = $('#bs'); if (!root) return; if (c) window.__ntLastC = c; else c = window.__ntLastC; const me = c && c.me, L = (me && me.nt) || [];
+    { const u0 = $('#bsUnit'); if (u0 && window.ResizeObserver && !u0.__ntRO) { u0.__ntRO = new ResizeObserver(() => { try { fillNotes(); fillThanks(); } catch (e) {} }); u0.__ntRO.observe(u0); } }
+    let el = $('#bsNotes'); if (!el) { el = document.createElement('div'); el.id = 'bsNotes'; el.className = 'bst-thx bnt'; el.addEventListener('click', () => { const P = window.__panel; if (window.__notesOpen && P && P.state) window.__notesOpen(P.state.me); el.hidden = true; }); root.appendChild(el); }
+    el.hidden = !L.length; if (!L.length) return;
+    { const u = $('#bsUnit'), rr = root.getBoundingClientRect(), ur = u && u.getBoundingClientRect(); if (ur && ur.height) { el.style.left = Math.round(ur.left - rr.left) + 'px'; el.style.top = Math.round(Math.max(ur.bottom, ...[...u.querySelectorAll('*')].map(x => x.getBoundingClientRect().bottom)) - rr.top + 8) + 'px'; el.style.maxWidth = (root.classList.contains('pc') ? Math.max(260, Math.round(ur.width + 140)) : Math.round(ur.width)) + 'px'; } }
+    const last = String(L[L.length - 1][2]), ttl = (last.split(':')[0] || '🔔').trim(); // 5.12: компактная плашка — только заголовок и число
+    const h9 = esc(ttl) + (L.length > 1 ? ' <b>+' + (L.length - 1) + '</b>' : '') + ' · <u>открыть</u>';
+    if (el.dataset.h !== h9) { el.dataset.h = h9; el.innerHTML = h9; } }
   function fillThanks(c) { if (c) window.__bstList = (c.ref && Array.isArray(c.ref.bst)) ? c.ref.bst : []; const L = window.__bstList || [], root = $('#bs'); if (!root) return;
     let el = $('#bsThanks'); if (!el) { el = document.createElement('div'); el.id = 'bsThanks'; el.className = 'bst-thx'; el.addEventListener('click', () => { window.__bstOpen = false; fillThanks(); }); root.appendChild(el); }
     const N = root.classList.contains('pc') ? 8 : 5, pg = Math.ceil(L.length / N), win = Math.min(120000, Math.max(40000, pg * 8000)), ph = Date.now() % 900000, auto = L.length && ph <= win; // как в OBS: по N ников, страницы листаются
     const show = L.length && (window.__bstOpen || auto); el.hidden = !show; el.classList.toggle('full', !!window.__bstOpen); if (!show) return;
-    { const u = $('#bsUnit'), rr = root.getBoundingClientRect(), ur = u && u.getBoundingClientRect(); if (ur && ur.height) { el.style.left = Math.round(ur.left - rr.left) + 'px'; el.style.top = Math.round(ur.bottom - rr.top + 8) + 'px'; el.style.maxWidth = (root.classList.contains('pc') ? Math.max(260, Math.round(ur.width + 140)) : Math.round(ur.width)) + 'px'; } } // под карточкой героя
+    { const u = $('#bsUnit'), rr = root.getBoundingClientRect(), ur = u && u.getBoundingClientRect(); if (ur && ur.height) { const nt9 = $('#bsNotes'), dy = nt9 && !nt9.hidden ? nt9.offsetHeight + 6 : 0; el.style.left = Math.round(ur.left - rr.left) + 'px'; el.style.top = Math.round(ur.bottom - rr.top + 8 + dy) + 'px'; el.style.maxWidth = (root.classList.contains('pc') ? Math.max(260, Math.round(ur.width + 140)) : Math.round(ur.width)) + 'px'; } } // под карточкой героя (и под уведомлением)
     const k = Math.min(pg - 1, Math.floor(ph / (win / pg))), part = window.__bstOpen ? L : L.slice(k * N, k * N + N);
     const h9 = '<b>🦄 Спасибо бустерам' + (window.__bstOpen ? ' (' + L.length + ')' : pg > 1 ? ' (' + (k + 1) + '/' + pg + ')' : '') + ':</b> ' + part.map(x => '<span class="b' + (+x[1]) + '">' + BST_IC[+x[1]] + '\u00a0' + esc(x[0]) + '</span>').join(' · ');
     if (el.dataset.h !== h9) { el.dataset.h = h9; el.innerHTML = h9; } }
@@ -2030,7 +2039,7 @@
     if (window.__panel && __panel.tab && __panel.tab !== 'me') bsLoc = __panel.tab;
     c.tab = bsLoc;
     const tips = collectTips(c);
-    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillThanks(c); fillWheel(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
+    hookToasts(); fillUnit(c); fillGoal(c); fillQuests(c); fillParty(c); fillFeed(c); fillBoss(c); fillBar(c, tips); fillActors(c); fillMerch(c); fillNotes(c); fillThanks(c); fillWheel(c); fillInvite(c); fillWalls(c); fillTips(tips); applyFold();
     if (!$('#bsOverlay').hidden && invMode !== 'news') setInv(true);
     if (!$('#bsLogOv').hidden) fillLog();
     requestAnimationFrame(() => { layout(); const imgs = [...document.querySelectorAll('#bs img')].filter(i => !i.complete); if (!imgs.length) { layout(); window.__bsReady = true; return; }

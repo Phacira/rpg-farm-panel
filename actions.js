@@ -316,7 +316,8 @@
         { hdr: 1, label: '🌧 Дождь для всех' }];
       if (me.rn != null) L.push({ label: '🌧 Вызвать дождь', sub: me.rn ? 'раз в стрим · час над всей фермой грядки растут быстрее' : 'уже вызван в этом стриме', arg: 'дождь', cmd: 'купить', dis: !me.rn, confirm: 'Вызвать дождь над всей фермой на 1 час?' });
       else L.push({ label: '🌧 Дождь для всех', sub: 'уровень 👑 Меценат: раз в стрим — час дождя над всей фермой', dis: true });
-      L.push({ hdr: 1, label: '⏳ Скоро' }, { label: '⚔️ Модификатор героического босса', sub: 'Фермер и Меценат: раз в месяц выбрать, каким будет следующий героический босс', dis: true }, { label: '🐞 Сторож грядки и 🌱 автопосадка', sub: 'для всех бустеров', dis: true });
+      if (me.af != null) L.push({ hdr: 1, label: '🌱 Грядка' }, { note: 1, label: '', sub: '🐞 Сторож грядки сам прогоняет жуков. 🌱 Созревший урожай собирается сам, и сразу сажается новое семечко (если есть семена) — что выпало, придёт уведомлением и в журнал.' }, { label: me.af ? '🌱 Автосбор и автопосадка: включены' : '🌱 Автосбор и автопосадка: выключены', sub: me.af ? 'нажми, чтобы выключить' : 'нажми, чтобы включить', arg: 'автосбор', cmd: 'купить' });
+      L.push({ hdr: 1, label: '⏳ Скоро' }, { label: '⚔️ Модификатор героического босса', sub: 'Фермер и Меценат: раз в месяц выбрать, каким будет следующий героический босс', dis: true });
       return L; };
       const b = ['👑', 'Бусти', 'бусти', list, t ? (w.n > 0 ? `🎡 ${w.n}` : TN[t]) + (me.rn ? ' · 🌧' : '') : 'вращения: ' + w.n]; b._bst = t || 1; return [b]; };
     const merchBtn = () => { const m = ref && ref.mc; if (!m) return []; const my = (me && me.mc) || {}, gold = (me && me.gold) || 0;
@@ -455,7 +456,8 @@
     curList = list;
     const title = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', me: 'Мой герой' }[ctx.tab] || '';
     const rwn = (ctx.ref && ctx.ref.trn) || 'Сделать ход', rwHint = on && ctx.me && ctx.me.rws === 0 ? `<div class="rwhint">🎲 Вы ещё не прожали «${esc(rwn)}» в этом стриме — прожмите награду за баллы канала${ctx.ref && ctx.ref.tb ? ' или кнопку «Ход»' : ''}</div>` : ''; // v8.1
-    el.innerHTML = `${rwHint}<h2>Действия: ${esc(title)}</h2>${!on ? '<p class="note">Кнопки работают, когда идёт стрим.</p>' : !ctx.me && ctx.tab !== 'me' ? '<p class="note">У вас пока нет героя — кнопки появятся, когда он будет.</p>' : ''}
+    const ntN = ctx.me && ctx.me.nt ? ctx.me.nt.length : 0, ntHint = ntN ? `<button type="button" class="nthint" onclick="window.__notesOpen && window.__notesOpen(window.__panel.state.me)">🔔 ${ntN > 1 ? 'Уведомления (' + ntN + ')' : 'Уведомление'}: ${esc((String(ctx.me.nt[ntN - 1][2]).split(':')[0] || '').trim())} <b>открыть</b></button>` : ''; // 5.12
+    el.innerHTML = `${ntHint}${rwHint}<h2>Действия: ${esc(title)}</h2>${!on ? '<p class="note">Кнопки работают, когда идёт стрим.</p>' : !ctx.me && ctx.tab !== 'me' ? '<p class="note">У вас пока нет героя — кнопки появятся, когда он будет.</p>' : ''}
       <div class="acts">${list.map((d, i) => { const grp = d[7] === 'other' && (!list[i - 1] || list[i - 1][7] !== 'other') ? '<div class="agrp">Не твой класс</div>' : ''; const busy = Object.values(pend).some(p => p.cmd === d[2]);
         const bc = ctx.tab === 'boss' && !d[6] && BOSS_CMDS.includes(d[2]) ? ` data-bc="${d[2]}" data-sub="${esc(d[4] || '')}" data-en="${!on || (!ctx.me && d[2] !== 'вступить') || busy ? 0 : 1}"` : '';
         return `<button class="act${busy ? ' busy' : ''}${d[6] ? ' off' : ''}${d._bst ? ' bst-btn b' + d._bst : ''}" data-a="${i}" data-nk="${esc(d[2] || '')}"${bc}${d[6] ? ' disabled aria-disabled="true" title="' + esc(d[4]) + '"' : !on || (!ctx.me && d[2] !== 'вступить') || busy ? ' disabled' : ''}><span class="ai">${d[0]}</span><span class="al">${esc(d[1])}</span><small>${esc(d[4] || '')}</small></button>`.replace(/^/, grp); }).join('')}</div>
@@ -550,6 +552,12 @@
     s.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== s) return; if (e.target === s && back) return back(); if (b && b.dataset.o === 'b' && back) return back(); if (e.target === s || b.dataset.o === 'x') return close(); const o = opts[+b.dataset.o]; if (o && o.go) o.go(); };
   }
   function close() { const s = document.getElementById('sheet'); s.hidden = true; s.innerHTML = ''; }
+  // 5.12: уведомления (автосбор и др.) — висят, пока их не открыли; открыл = прочитал (дубль — в журнале)
+  function notesOpen(me) { const L = (me && me.nt) || []; if (!L.length) return; const tm = t => { try { return new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    sheet('🔔 Уведомления', L.slice().reverse().map(n => ({ note: 1, label: tm(n[1]), sub: n[2] })).concat([{ note: 1, label: '', sub: 'Они продублированы в журнале.' }]));
+    try { window.__panelSend && window.__panelSend({ id: 'nt' + Date.now(), cmd: 'купить', arg: 'прочитано все' }); } catch (e) {}
+    try { me.nt = []; window.__panel && window.__panel.render(); } catch (e) {} }
+  window.__notesOpen = notesOpen;
   function ask(d, arg, label, confirm, cmd) {
     if (confirm && window.__betaNoConfirm && window.__betaNoConfirm(cmd || d[2], arg)) confirm = null; // бета: без «Точно?» на бесплатных действиях
     if (confirm) return sheet(confirm, [{ label: 'Да, выполнить', go: () => { close(); fire(cmd || d[2], arg, label); } }]);
