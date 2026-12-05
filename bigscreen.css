@@ -772,3 +772,26 @@ html body #bs#bs #bsMicro button.bst-btn small{color:#ffe07a !important}
 /* 5.12: уведомление (автосбор) — висит до прочтения */
 #bs .bnt{border-color:#7dbb6a;animation:none}#bs .bnt b{color:#b8f0a0}#bs .bnt u{color:#ffd27a}
 #bs .bnt{max-width:none !important;width:auto;white-space:nowrap;padding:4px 10px;font-size:13px;border-radius:999px}
+
+/* 5.12: «Бусти» без мигания — просто фиолетовая кнопка (Phacia) */
+html body #bs#bs .actionbar button.bst-btn::before,html body #bs#bs #bsMicro button.bst-btn .ic::before{content:none !important;animation:none !important}
+html body #bs#bs .actionbar button.bst-btn,html body #bs#bs .actionbar button.bst-btn.b1,html body #bs#bs .actionbar button.bst-btn.b3{--g:#b98ae0;border-color:#b98ae0 !important}
+html body #bs#bs #bsMicro button.bst-btn .ic{--g:#b98ae0}
+html body #bs#bs .actionbar button.bst-btn .ic{filter:none}
+/* 5.12: ник бустера как в OBS — светлый текст и сильное свечение цвета уровня (свой ник тоже, ★ остаётся) */
+#bs .hero .name .nick.bstn{color:#fff !important}
+#bs .hero .name .nick.bstn.b1{text-shadow:0 0 8px #7dff9a,0 0 8px #7dff9a,0 0 2px #000 !important}
+#bs .hero .name .nick.bstn.b2{text-shadow:0 0 8px #ffd24a,0 0 8px #ffd24a,0 0 2px #000 !important}
+#bs .hero .name .nick.bstn.b3{text-shadow:0 0 8px #d9a6ff,0 0 8px #d9a6ff,0 0 2px #000 !important}
+/* 5.12: плашка похода нажимается */
+#bs .ur-h{cursor:pointer;pointer-events:auto}#bs .ur-h:hover{filter:brightness(1.2)}
+html body #bs#bs .unitframe .ur-h[hidden]{display:none !important}
+#bs .boom9{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor;animation:bs-boom9 1.6s ease-out forwards}@keyframes bs-boom9{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(.6);opacity:0}}
+/* 5.12: украшение на голове двигается вместе с героем (удар, шаг, тряска от урона) */
+html body #bs .hero.lunge img.deco{animation:bs-deco-lunge .25s ease-out !important}
+html body #bs .hero.flip.lunge img.deco{animation-name:bs-deco-lunge-flip !important}
+html body #bs .hero.walk:not(.lunge) img.deco{animation:bs-deco-step .32s ease-in-out infinite !important}
+html body #bs .hero.hit:not(.lunge) img.deco{animation:bs-shake .2s linear !important}
+@keyframes bs-deco-lunge{0%,100%{translate:0 0}50%{translate:var(--amp,24px) 0}}
+@keyframes bs-deco-lunge-flip{0%,100%{translate:0 0}50%{translate:calc(-1 * var(--amp,24px)) 0}}
+@keyframes bs-deco-step{0%,100%{translate:0 0}50%{translate:0 -7px}}

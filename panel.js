@@ -269,7 +269,7 @@
     const chip = (o, cnt) => { const tip = esc(o.nm) + (o.eff ? ' — ' + esc(o.eff) : '') + (o.tag ? ' — ' + esc(o.tag) : '') + (o.repair ? ` · клик: починить ${o.cost} з` : '') + (o.sellLoot ? ` · клик: продать лут ${o.sellPrice} з` : '');
       const inner = `${o.veg ? vegImg(o.veg, o.ic) : icoH(o.ic)} ${esc(o.nm)}${cnt ? ` <b>×${esc(o.n)}</b>` : ''}${o.tag ? ` <i class="ivact">${esc(o.tag)}</i>` : ''}`;
       if (o.repair) return `<button type="button" class="ivi on ivrf" data-rep="${esc(o.repair)}" data-cost="${+o.cost || 0}" title="${tip}">${inner}</button>`;
-      if (o.sellLoot) return `<button type="button" class="ivi on ivsell" data-sellloot="${esc(o.sellLoot)}" data-sellprice="${+o.sellPrice || 0}" data-sellbonus="${esc(o.sellBonus || '')}" data-sellname="${esc(o.nm)}" title="${tip}">${inner}</button>`;
+      if (o.sellLoot) return `<button type="button" class="ivi on ivsell"${o.tro ? ` data-tro="${o.tro}"` : ''} data-sellloot="${esc(o.sellLoot)}" data-sellprice="${+o.sellPrice || 0}" data-sellbonus="${esc(o.sellBonus || '')}" data-sellname="${esc(o.nm)}" title="${tip}">${inner}</button>`;
       return `<span class="ivi${o.act ? ' on' : ''}" data-tip="${tip}">${inner}</span>`; };
     const L = (a, def) => (a || []).map(x => chip(invItem(x, def), +x[2] > 0));
     const eqOn = me.eqOn || {}, spare = (me.eqOwn || []).filter(id => !Object.values(eqOn).includes(id));
@@ -278,7 +278,7 @@
     // v49.8: трофеи — своя вкладка; действует только активный (iv.g[6] / lgs[5], игра ≥ v49.8)
     const troChips = ((me.iv && me.iv.g) || []).map(x => { const id = x[3], price = x[4], bonus = x[5], act = x.length > 6 ? !!x[6] : true;
         const can = !!(id && ((ref.gear && ref.gear.length) || (me.lgs && me.lgs.length)));
-        return chip({ ic: '🏆', nm: String(x[1] || 'трофей').replace(/^(лут|Трофей): /, '') + (act ? ' ✓ активный' : ' · не действует'), act, tag: can && price != null ? `${price} з` : 'трофей', sellLoot: can ? id : '', sellPrice: price, sellBonus: act ? bonus : 'ничего (неактивный)' }); });
+        return chip({ ic: '🏆', nm: String(x[1] || 'трофей').replace(/^(лут|Трофей): /, '') + (bonus ? ': ' + bonus : '') + (act ? ' ✓ активный' : ' · не действует'), act, tag: can && price != null ? `${price} з` : 'трофей', sellLoot: can ? id : '', sellPrice: price, sellBonus: bonus || '', tro: act ? 2 : 1 }); }); // 5.12: видно, что даёт трофей; клик — меню (сделать активным / продать)
     const tabs = [
       ['gear', 'Снаряжение'],
       ['mat', 'Материалы'],
@@ -356,6 +356,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('button.ivsell[data-sellloot]'); if (!b || b.disabled) return;
     const id = b.dataset.sellloot, price = +b.dataset.sellprice || 0, bonus = b.dataset.sellbonus || 'пассив', nm = String(b.dataset.sellname || id).replace(/^лут:\s*/i, '');
     if (!id || !window.PanelActions || !PanelActions.fire) return;
+    if (b.dataset.tro && window.__troMenu) return window.__troMenu(id, nm.replace(/:.*$/, ''), price, bonus, b.dataset.tro === '2'); // 5.12: трофей — меню, а не сразу продажа
     if (!window.confirm('Продать лут «' + nm + '» за ' + price + ' золота?\nПотеряете пассив: ' + bonus + '.\nЭто не кузнечная вещь.')) return;
     PanelActions.fire('продать', 'лут ' + id, 'Продать лут · ' + nm); });
   document.addEventListener('mouseup', () => { if (bcHold) setTimeout(() => { bcHold = false; }, 100); });
@@ -443,6 +444,7 @@
     const src = logMine && nm ? L.filter(e => String(e[1]).toLowerCase().includes(nm)) : L, out = [];
     for (const e of src) { const p = out[out.length - 1]; if (p && p.x === e[1]) { p.n += +e[3] || 1; p.t = e[0]; } else out.push({ t: e[0], x: e[1], k: e[2], n: +e[3] || 1 }); } // v7panel28: e[3] — сколько одинаковых строк игра сжала в одну
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    out.reverse(); /* 5.12: новые сверху */
     return `<div class="logbox"><div class="logh"><h2>📜 Журнал (15 мин)</h2><span class="logf"><button type="button" data-lf="0" class="${logMine ? '' : 'on'}">все</button><button type="button" data-lf="1" class="${logMine ? 'on' : ''}"${nm ? '' : ' disabled'}>мои</button></span></div>
       <div class="logl" id="logl">${out.length ? out.map(e => `<div class="lg ${e.k === 'b' ? 'lb' : 'le'}"><time>${hm(e.t)}</time> ${esc(e.x)}${e.n > 1 ? ` <b>×${e.n}</b>` : ''}</div>`).join('') : '<div class="lg le">за 15 минут событий нет</div>'}</div></div>`;
   }
@@ -722,10 +724,10 @@
     if (on) info += bldBuildingTxt(l).map(t => ' · ' + esc(t)).join(''); // fix: на экране локации — какие постройки сейчас строятся
     if (on && window.BossInvite) info = window.BossInvite(state) + info; // 4.12: приглашение на босса — на всех вкладках
     $('linfo').innerHTML = info;
-    const ol = $('logl'), stick = !ol || ol.scrollTop + ol.clientHeight >= ol.scrollHeight - 8, oldTop = ol ? ol.scrollTop : 0;
+    const ol = $('logl'), stick = !ol || ol.scrollTop <= 8, /* 5.12: новые сверху — следим за верхом */ oldTop = ol ? ol.scrollTop : 0;
     if (on && bcBusy()) bcHold = true; else $('hero').innerHTML = on ? card(state.me) + fightsHtml(l) + (tab === 'forest' || tab === 'camp' || tab === 'me' ? partyHtml() : '') + (tab === 'town' ? upHtml() : tab === 'garden' ? bedHtml(state.me) + foodHtml(state.me) : '') + (tab === 'forest' || tab === 'boss' || tab === 'me' ? logHtml(state.me) : '') : '';
     if (window.PanelActions) PanelActions.render($('acts'), { online: !!on, tab, me: on ? state.me : null, ref: state && state.ref });
-    const ll = $('logl'); if (ll) ll.scrollTop = stick ? ll.scrollHeight : oldTop; // прокрутка: внизу — следим за новыми, иначе остаёмся где читали
+    const ll = $('logl'); if (ll) ll.scrollTop = stick ? 0 : oldTop; // прокрутка: внизу — следим за новыми, иначе остаёмся где читали
     draw();
     if (window.BigScreen) BigScreen.sync();
   }

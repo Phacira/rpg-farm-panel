@@ -496,7 +496,7 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe && window.__lastMe.wh ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустеры'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe && window.__lastMe.wh ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"${u[0] === 'boo' ? ' class="bst-btn b' + ((+window.__lastMe.wh.t) || 1) + '"' : ''}><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
@@ -652,9 +652,14 @@
     paintHead(el.querySelector('canvas'), sprFromMe(me));
     { const r9 = me.rl, on = r9 && r9.on, port = el.querySelector('.port'); let ri = el.querySelector(':scope > .relb'); // 4.12: надетая реликвия — значок на аватарке
       if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; } } }
-    { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
+    { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; hk.title = 'Выбрать поход'; hk.addEventListener('click', e => { e.stopPropagation(); if (window.__hikeMenu) window.__hikeMenu(); }); /* 5.12: нажимается — выбор похода */ const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
       const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
       const tx = left > 0 ? `⚔ поход через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход готов'; hk.classList.toggle('ready', left <= 0); if (hk.textContent !== tx) hk.textContent = tx; }
+    { const fs = me.fs; let fk = el.querySelector('.ur-fi'); // 5.12: статус рыбалки у аватарки — сколько забросов и когда снова
+      if (!fk) { fk = document.createElement('div'); fk.className = 'ur-h ur-fi'; fk.title = 'Рыбалка'; const hk0 = el.querySelector('.ur-h'); if (hk0) hk0.after(fk); else el.appendChild(fk); }
+      fk.hidden = !fs; if (fs) { const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+fs.cd || 0) - age)), cm = fs.cm || 3, cl = left > 0 ? 0 : (fs.cl ?? cm);
+        const tx = fs.ph === 'bite' ? '🎣 клюёт!' : fs.ph === 'wait' || fs.ph === 'go' || fs.ph === 'pull' ? '🎣 удочка в воде' : cl > 0 ? `🎣 забросов ${cl} из ${cm}` : `🎣 удочка отдыхает · ${cm} заброса через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        fk.classList.toggle('ready', cl > 0 || fs.ph === 'bite'); if (fk.textContent !== tx) fk.textContent = tx; } }
     { const b9 = c.state && c.state.boss, on = !!(me.bsu && b9 && /^(wait|signup)$/.test(b9.ph || '') && b9.ga == null); let u = el.querySelector('.ur-b'); // 4.12: «записан на босса» — маленькая плашка у аватарки
       if (!u) { u = document.createElement('div'); u.className = 'ur-b'; u.hidden = true; const t0 = el.querySelector('.ur-t'); if (t0) t0.after(u); else el.appendChild(u); }
       u.hidden = !on; if (on) { const h = `<span class="urb-t" title="${esc(b9.name || 'Босс')}">${b9.hr ? '♛' : '⚔'} Записан на босса</span><i class="urb-x" data-binv="out" role="button" title="Выписаться">×</i>`; if (u.dataset.h !== h) { u.dataset.h = h; u.innerHTML = h; } } }
@@ -922,7 +927,7 @@
     const out = [];
     for (const e of src) { const p = out[out.length - 1]; if (p && p.x === e[1]) { p.n += +e[3] || 1; p.t = e[0]; } else out.push({ t: e[0], x: e[1], k: e[2], n: +e[3] || 1, mine: nm && String(e[1]).toLowerCase().includes(nm) }); }
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-    const rows = limit ? out.slice(0, limit) : out;
+    out.reverse(); /* 5.12: новые сверху */ const rows = limit ? out.slice(0, limit) : out;
     if (!rows.length) return '<div class="muted">за 15 минут событий нет</div>';
     return rows.map(e => `<div class="lg${e.mine ? ' mine' : ''}"><time>${hm(e.t)}</time> ${esc(e.x)}${e.n > 1 ? ` <b>×${e.n}</b>` : ''}</div>`).join('');
   }
@@ -933,9 +938,9 @@
     // simpler:
     const ALL = (c.ref && c.ref.log) || [], nm = c.me && c.me.n ? String(c.me.n).toLowerCase() : '', gd = c.me && (c.me.gd || GUILD_RU[c.me.gid]) ? String(c.me.gd || GUILD_RU[c.me.gid]).toLowerCase() : '';
     const FT = { all: () => true, me: e => nm && String(e[1]).toLowerCase().includes(nm), fight: e => /поход|босс|бой|бо[ея]|выбыл|победил|урон|монстр|волн|воскрес|оглуш|удар|лечит|отряд|гоблин|огр|трент|матк|зубопил/i.test(e[1]), guild: e => /гильди|медал|чемпион|недел|вклад|подъёмн|новобран/i.test(e[1]) || (gd && String(e[1]).toLowerCase().includes(gd)) };
-    const ft = FT[feedTab] ? feedTab : 'all'; let L = ALL.filter(FT[ft]).slice(0, 5);
+    const ft = FT[feedTab] ? feedTab : 'all'; let L = ALL.filter(FT[ft]).slice(-5).reverse(); /* 5.12: последние 5, новые сверху (раньше брались 5 самых старых) */
     document.querySelectorAll('#bsFtabs button').forEach(b => b.classList.toggle('on', b.dataset.ft === ft));
-    if (ft === 'all' && !document.querySelector('#bs.pc') && window.__betaFeedMine && nm) { const M = ALL.filter(FT.me).slice(0, 5); if (M.length) L = M; } // телефон: в мини-журнале свои события
+    if (ft === 'all' && !document.querySelector('#bs.pc') && window.__betaFeedMine && nm) { const M = ALL.filter(FT.me).slice(-5).reverse(); if (M.length) L = M; } // телефон: в мини-журнале свои события
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const lis = L.length ? L.map(e => `<li><time>${hm(e[0])}</time> ${esc(e[1])}</li>`).join('') : '<li class="muted">событий пока нет</li>';
     $('#bsFeedList').innerHTML = lis;
@@ -1457,6 +1462,7 @@
   }
   function spawnFloat(x, y, text, color, size) {
     const layer = $('#bsFx'); if (!layer || text == null || text === '') return;
+    if (text === '§boom') { for (let j = 0; j < 18; j++) { const d = document.createElement('i'), a9 = j / 18 * Math.PI * 2; d.className = 'boom9'; d.style.left = Math.round(x) + 'px'; d.style.top = Math.round(y) + 'px'; d.style.background = color || '#ffd27a'; d.style.setProperty('--bx', Math.round(Math.cos(a9) * 200) + 'px'); d.style.setProperty('--by', Math.round(Math.sin(a9) * 200 + 60) + 'px'); layer.appendChild(d); setTimeout(() => d.remove(), 1700); } return; } // 5.12: фейерверк с колеса, как в OBS
     const el = document.createElement('div');
     el.className = 'fx';
     el.textContent = String(text);

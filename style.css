@@ -472,3 +472,6 @@ button.act.bst-btn.b1{--bg1:#7dff9a;--bg2:rgba(125,255,154,.45)}button.act.bst-b
 /* 5.12: уведомление на обычном пульте */
 button.nthint{display:block;width:100%;margin:0 0 10px;padding:10px 12px;text-align:left;border-radius:10px;border:2px solid #7dbb6a;background:#1f2a1a;color:#e8f5dc;font:500 14px/1.35 Rubik,sans-serif;cursor:pointer}button.nthint b{color:#ffd27a}
 button.nthint{display:inline-block;width:auto;padding:6px 12px;border-radius:999px;font-size:13px}
+
+/* 5.12: «Бусти» без мигания */
+button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;box-shadow:none;border-color:#b98ae0}
