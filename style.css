@@ -491,3 +491,4 @@ button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;bo
 .bst-info li{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:start;font-size:13.5px;line-height:1.4;color:#f3ead8;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07)}
 .bst-info li:first-child{border-top:0}.bst-info .bt-li{text-align:center}
 .bst-info .bi-foot{padding:9px 12px;border-radius:12px;background:rgba(255,210,74,.1);border:1px solid rgba(255,210,74,.45);font-size:13px;color:#ffe9a8}
+.bst-info a.bi-link{color:#ffd24a;font-weight:700;text-decoration:underline;text-underline-offset:3px}.bst-info a.bi-link:hover{color:#fff3b0}

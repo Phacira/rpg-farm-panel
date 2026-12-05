@@ -23,24 +23,33 @@
 #rgOv .st img{width:150px;max-height:150px;object-fit:contain;border-radius:8px;background:#120d18}
 #rgOv .st b{display:block;color:#ffe08a;font-size:15px;margin-bottom:2px}
 #rgOv .bt{display:flex;gap:8px;margin-top:10px}#rgOv .bt button{flex:1;min-height:42px;border-radius:10px;border:1px solid #c99b4a;background:linear-gradient(#7a4b22,#5a3416);color:#fff;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer}
+#rgOv .mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(201,155,74,.4);background:rgba(0,0,0,.25);color:#f3ead8;cursor:pointer;font:400 14px Rubik,system-ui,sans-serif}#rgOv .mi:hover{border-color:#ffd27a;background:rgba(255,210,122,.08)}#rgOv .mi .mic{font-size:28px}#rgOv .mi b{display:block;color:#ffe08a;font-size:16px}#rgOv .mi small{opacity:.8}
 #rgOv .bt button.sec{background:#2a2238;border-color:#5a4c6e;font-weight:600}
 @media (max-width:520px){#rgOv .st{grid-template-columns:1fr}#rgOv .st img{width:100%;max-height:180px}}`;
   let ov = null;
+  const MENU = [['fish', '🎣', 'Рыбалка', 'как подсечь и вытянуть рыбу'], ['hike', '⚔', 'Мини-игры в походе', 'туман, кубик, паника, мишень, развилка, ловушка']];
+  function menu() { close(); if (!document.getElementById('rgCss')) { const s = document.createElement('style'); s.id = 'rgCss'; s.textContent = css; document.head.appendChild(s); }
+    ov = document.createElement('div'); ov.id = 'rgOv';
+    ov.innerHTML = `<div class="rg"><h2>📖 Как играть</h2>${MENU.map(([k, ic, t, d]) => `<button class="mi" data-k="${k}"><span class="mic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}<div class="bt"><button data-g="x">Закрыть</button></div></div>`;
+    ov.addEventListener('click', e => { const m = e.target.closest('[data-k]'); if (m) return open(m.dataset.k, null, true); const b = e.target.closest('[data-g]'); if (e.target === ov || b) close(); });
+    document.body.appendChild(ov); }
   function close() { if (ov) { ov.remove(); ov = null; } }
-  function open(k, onGo) {
+  function open(k, onGo, back) {
     const g = G[k]; if (!g) return; close();
     if (!document.getElementById('rgCss')) { const s = document.createElement('style'); s.id = 'rgCss'; s.textContent = css; document.head.appendChild(s); }
     try { localStorage.setItem('rpgGuide_' + k, '1'); } catch (e) { }
     ov = document.createElement('div'); ov.id = 'rgOv';
-    ov.innerHTML = `<div class="rg"><h2>${g.title}</h2>${g.steps.map(s => `<div class="st${s.img || s.svg ? '' : ' noimg'}">${s.svg ? s.svg : s.img ? `<img src="img/guide/${s.img}.png?v=1" alt="">` : ''}<div><b>${s.t}</b>${s.d}</div></div>`).join('')}<div class="bt">${onGo ? `<button class="sec" data-g="x">Закрыть</button><button data-g="go">${g.go}</button>` : '<button data-g="x">Понятно</button>'}</div></div>`;
-    ov.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (e.target === ov || (b && b.dataset.g === 'x')) return close(); if (b && b.dataset.g === 'go') { close(); try { onGo(); } catch (er) { } } });
+    ov.innerHTML = `<div class="rg"><h2>${g.title}</h2>${g.steps.map(s => `<div class="st${s.img || s.svg ? '' : ' noimg'}">${s.svg ? s.svg : s.img ? `<img src="img/guide/${s.img}.png?v=1" alt="">` : ''}<div><b>${s.t}</b>${s.d}</div></div>`).join('')}<div class="bt">${onGo ? `<button class="sec" data-g="x">Закрыть</button><button data-g="go">${g.go}</button>` : (back ? '<button class="sec" data-g="back">← Все инструкции</button>' : '') + '<button data-g="x">Понятно</button>'}</div></div>`;
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (e.target === ov || (b && b.dataset.g === 'x')) return close(); if (b && b.dataset.g === 'back') return menu(); if (b && b.dataset.g === 'go') { close(); try { onGo(); } catch (er) { } } });
     document.body.appendChild(ov);
   }
   const seen = k => { try { return localStorage.getItem('rpgGuide_' + k) === '1'; } catch (e) { return true; } };
-  window.RPGGuide = { open, seen };
+  window.RPGGuide = { open, seen, menu };
+  // кнопка «📖 Как играть» — справа внизу на большом экране (с любой локации)
+  setInterval(() => { const mic = document.querySelector('#bsMicro'); if (!mic || mic.querySelector('.rg-btn')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-btn'; b.title = 'Как играть — инструкции'; b.innerHTML = '<span class="ic">📖</span>'; b.addEventListener('click', e => { e.stopPropagation(); menu(); }); mic.insertBefore(b, mic.firstChild); }, 1000);
   // перед первой рыбалкой и первым походом — сначала инструкция, потом действие (PanelActions.fire → снова сюда, но уже «видел»)
   window.__guideGate = (c, a, l) => { const me = window.__panel && __panel.state && __panel.state.me, fs = me && me.fs, go = () => { if (window.PanelActions) PanelActions.fire(c, a, l); };
-    if (c === 'рыбалка' && !seen('fish') && !(fs && fs.ph)) { open('fish', go); return true; }
-    if (/^(поход|пати|гильдпоход)$/.test(c) && !seen('hike')) { open('hike', go); return true; }
+    if (c === 'рыбалка' && !seen('fish') && !(fs && fs.ph) && !(fs && +fs.n > 0)) { open('fish', go); return true; } /* сама — только тем, кто ещё не ловил */
+    if (/^(поход|пати|гильдпоход)$/.test(c) && !seen('hike') && !(me && +me.xn > 3)) { open('hike', go); return true; } /* сама — только новичкам (до 3 походов) */
     return false; };
 })();

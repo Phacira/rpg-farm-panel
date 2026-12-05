@@ -828,3 +828,5 @@ html body #bs#bs .bsp.quests header small.qmini{display:block;max-width:240px;ov
 html body #bs#bs .bsp.quests .qdn{font-size:12px;margin-top:6px}
 html body #bs#bs #bsMicro #hornBtn.inmic,html body #bs#bs #bsMicro #musBtn.inmic{position:relative !important;flex:0 0 auto;align-self:center;margin-right:2px}
 html body #bs#bs .binv.big.slim{padding:4px 6px 4px 12px !important;font-size:13px !important;line-height:1.3 !important;min-height:0 !important;gap:10px !important;align-items:center !important}html body #bs#bs .binv.big.slim button{padding:4px 12px !important;font-size:13px !important;min-height:0 !important}
+html body #bs#bs #bsMicro button.bst-btn.bst-new .ic{box-shadow:0 0 10px #ffd24a,0 0 20px rgba(255,210,74,.55) !important}
+.bst-info a.bi-link{color:#ffd24a;font-weight:700;text-decoration:underline;text-underline-offset:3px}.bst-info a.bi-link:hover{color:#fff3b0}

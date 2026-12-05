@@ -487,7 +487,7 @@
     return { main, more: rest };
   }
   function fillBar(c, tips) {
-    const defs = barDefs(c);
+    const kind0 = layoutKind(), defs = barDefs(c).filter(d => !(d && d._bst && (kind0 === 'pc' || kind0 === 'phone-p'))); // 5.12: «👑 Бусти» — не на каждой локации, а одной кнопкой справа внизу
     lastDefs = defs;
     tipCmds = new Set((tips || collectTips(c)).map(x => x.cmd).filter(Boolean));
     const kind = layoutKind();
@@ -497,8 +497,8 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe && window.__lastMe.wh ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
-        const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"${u[0] === 'boo' ? ' class="bst-btn b' + ((+window.__lastMe.wh.t) || 1) + '"' : ''}><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()]].concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : [], [['off', '🔄', 'Обычный пульт']]).filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
+        const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"${u[0] === 'boo' ? ' class="bst-btn b' + ((window.__lastMe.wh && +window.__lastMe.wh.t) || 2) + (!window.__lastMe.wh && !(() => { try { return localStorage.getItem('bst_info_seen') === '1'; } catch (e) { return true; } })() ? ' bst-new' : '') + '"' : ''}><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
     const mainL = split.main.filter(d => d !== bj && !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
