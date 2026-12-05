@@ -11,10 +11,10 @@
   const MOB_PACK = [[-0.55, -0.34, 0.9], [0.55, -0.34, 0.9], [0, 0, 1]];
   const GUILD_RU = { fire: 'Огненный легион', moon: 'Лунные тени', gold: 'Золотой колос', silver: 'Серебряный лист' };
   const FOLD_KEY = 'rpgPanel.bsFold';
-  let fold = { loc: false, bar: false, feed: false, party: false };
+  let fold = { loc: false, bar: false, feed: false, party: false, quests: true }; // 5.12: задания по умолчанию свёрнуты
   try {
     const o = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}');
-    if (o && typeof o === 'object') { fold.loc = !!o.loc; fold.bar = !!o.bar; fold.feed = !!o.feed; fold.party = !!o.party; fold.goal = !!o.goal; fold.quests = !!o.quests; }
+    if (o && typeof o === 'object') { fold.loc = !!o.loc; fold.bar = !!o.bar; fold.feed = !!o.feed; fold.party = !!o.party; fold.goal = !!o.goal; fold.quests = 'quests' in o ? !!o.quests : true; }
   } catch (e) {}
   (function applyFoldQuery() {
     const m = /[?&]fold=([^&]*)/.exec(location.search);
@@ -411,7 +411,8 @@
 
   const WINTER_BG = { camp: 1, town: 1, garden: 1, forest: 1, boss: 1, boss_queen: 1, boss_treant: 1 }; // v12: зимние фоны (img/winter/)
   const WFORCE = /[?&]winter=1/.test(location.search); // тест: ?winter=1 — зимний вид без зимы в игре
-  function winterOn(st) { const wn = st && st.ref && st.ref.wn; return WFORCE || !!(wn && wn.on); }
+  let WLAST = (() => { try { return localStorage.getItem('bs_winter') === '1'; } catch (e) { return false; } })(); // 5.12: пока снимок не пришёл — помним, была ли зима (раньше на секунду мелькала осень)
+  function winterOn(st) { const ref = st && st.ref; if (!ref || !('wn' in ref)) return WFORCE || WLAST; const on = !!(ref.wn && ref.wn.on); if (on !== WLAST) { WLAST = on; try { localStorage.setItem('bs_winter', on ? '1' : '0'); } catch (e) { } } return WFORCE || on; }
   function bgOf(l, st) {
     if (winterOn(st)) { const k = l === 'boss' && st.boss && st.boss.lair && /^boss_[a-z0-9_]{1,24}$/.test(st.boss.lair) ? st.boss.lair : (l || 'camp'); if (WINTER_BG[k]) return 'img/winter/' + k + '.jpg?v=w1'; }
     if (l === 'boss' && st && st.boss && st.boss.lair && /^boss_[a-z0-9_]{1,24}$/.test(st.boss.lair)) return 'img/' + st.boss.lair + '.jpg?v=live6';
@@ -452,7 +453,7 @@
     const tab = (window.__panel && __panel.tab) || bsLoc;
     const off = dis || left;
     const tip = !off && tipCmds.has(cmd);
-    const cls = (more ? 'more-btn' : '') + (off ? ' dis' + (left ? ' bcd' : '') : '') + (tip ? ' tip-hot' : '') + (d._soft && !off ? ' soft' : '') + (d._bst ? ' bst-btn b' + d._bst : ''); // 5.12: 👑 Бусти — сияние
+    const cls = (more ? 'more-btn' : '') + (off ? ' dis' + (left ? ' bcd' : '') : '') + (tip ? ' tip-hot' : '') + (d._soft && !off ? ' soft' : '') + (d._bst ? ' bst-btn b' + d._bst : '') + (d._bstNew ? ' bst-new' : ''); // 5.12: 👑 Бусти — сияние; bst-new — ещё не открывали
     const bc = cmd ? ` data-bc="${esc(cmd)}" data-sub="${esc(sub)}" data-en="${dis ? 0 : 1}"` : '';
     const uiA = ui ? ` data-ui="${esc(ui)}"` : '';
     const subTxt = lock.text || (left ? ('⏳ откат ' + left + ' с') : sub);
@@ -654,17 +655,22 @@
       if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; } } }
     { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; hk.title = 'Выбрать поход'; hk.addEventListener('click', e => { e.stopPropagation(); if (window.__hikeMenu) window.__hikeMenu(); }); /* 5.12: нажимается — выбор похода */ const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
       const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
-      const tx = left > 0 ? `⚔ поход через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход готов'; hk.classList.toggle('ready', left <= 0); if (hk.textContent !== tx) hk.textContent = tx; }
+      const tx = left > 0 ? `⚔ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход ✓'; hk.title = left > 0 ? 'Поход — через ' + tx.slice(2) + '. Нажми — выбрать поход' : 'Поход готов — нажми, чтобы выбрать'; hk.classList.toggle('ready', left <= 0); /* 5.12: коротко, все плашки в одну строку */ if (hk.textContent !== tx) hk.textContent = tx; }
     { const fs = me.fs; let fk = el.querySelector('.ur-fi'); // 5.12: статус рыбалки у аватарки — сколько забросов и когда снова
-      if (!fk) { fk = document.createElement('div'); fk.className = 'ur-h ur-fi'; fk.title = 'Рыбалка'; const hk0 = el.querySelector('.ur-h'); if (hk0) hk0.after(fk); else el.appendChild(fk); }
+      if (!fk) { fk = document.createElement('div'); fk.className = 'ur-h ur-fi'; fk.title = 'На рыбалку'; fk.addEventListener('click', e => { e.stopPropagation(); if (window.PanelActions && PanelActions.fire) PanelActions.fire('рыбалка', '', 'Рыбачить'); }); /* 5.12: нажимается — на озеро и закинуть удочку */ const hk0 = el.querySelector('.ur-h'); if (hk0) hk0.after(fk); else el.appendChild(fk); }
       fk.hidden = !fs; if (fs) { const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+fs.cd || 0) - age)), cm = fs.cm || 3, cl = left > 0 ? 0 : (fs.cl ?? cm);
-        const tx = fs.ph === 'bite' ? '🎣 клюёт!' : fs.ph === 'wait' || fs.ph === 'go' || fs.ph === 'pull' ? '🎣 удочка в воде' : cl > 0 ? `🎣 забросов ${cl} из ${cm}` : `🎣 удочка отдыхает · ${cm} заброса через ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        const mm9 = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, tx = fs.ph === 'bite' ? '🎣 клюёт!' : fs.ph === 'pull' ? '🎣 тянем!' : fs.ph === 'wait' || fs.ph === 'go' ? '🎣 ждём поклёвку…' : cl > 0 ? `🎣 ${cl}/${cm}` : `🎣 ${mm9}`; fk.title = cl > 0 && !fs.ph ? `Рыбалка: забросов ${cl} из ${cm} — нажми, чтобы пойти на озеро` : left > 0 && !fs.ph ? `Удочка отдыхает: ${cm} заброса через ${mm9}` : 'Рыбалка'; /* 5.12: короче — влезает в карточку */
         fk.classList.toggle('ready', cl > 0 || fs.ph === 'bite'); if (fk.textContent !== tx) fk.textContent = tx; } }
+    { const it = (me.dr && me.dr.i) || [], by = {}; it.forEach(x => { by[x[0]] = +x[1]; }); const bad = it.filter(x => +x[1] < 30); let dk = el.querySelector('.ur-dur'); // 5.12: поломка снаряжения — человечек как в WoW: жёлтое — сильно изношено, красное — сломано
+      if (!dk) { dk = document.createElement('div'); dk.className = 'ur-dur'; dk.title = 'Снаряжение изношено — починить у кузницы'; dk.addEventListener('click', e => { e.stopPropagation(); if (window.__repairMenu) window.__repairMenu(); }); const port = el.querySelector('.port'); (port && port.parentNode ? port.parentNode : el).appendChild(dk); }
+      dk.hidden = !bad.length; if (bad.length) { const col = s => { const v = by[s]; return v == null || v >= 30 ? '#3a3340' : v <= 0 ? '#ff4a3a' : '#ffd24a'; };
+        const h = `<svg viewBox="0 0 30 36" width="26" height="31"><circle cx="15" cy="5" r="4" fill="#3a3340" stroke="#000" stroke-width="1"/><rect x="10" y="10" width="10" height="13" rx="2" fill="${col('armor')}" stroke="#000" stroke-width="1"/><circle cx="15" cy="12.5" r="2" fill="${col('trinket')}" stroke="#000" stroke-width="0.8"/><rect x="3" y="11" width="6" height="11" rx="2" fill="${col('offhand')}" stroke="#000" stroke-width="1"/><rect x="22" y="7" width="4" height="16" rx="1.5" fill="${col('weapon')}" stroke="#000" stroke-width="1"/><circle cx="5" cy="24.5" r="2" fill="${col('ring1')}" stroke="#000" stroke-width="0.8"/><circle cx="24" cy="24.5" r="2" fill="${col('ring2')}" stroke="#000" stroke-width="0.8"/><rect x="11" y="24" width="3.5" height="11" rx="1.5" fill="#3a3340" stroke="#000" stroke-width="1"/><rect x="15.5" y="24" width="3.5" height="11" rx="1.5" fill="#3a3340" stroke="#000" stroke-width="1"/></svg>`;
+        if (dk.dataset.h !== h) { dk.dataset.h = h; dk.innerHTML = h; } dk.classList.toggle('red', bad.some(x => +x[1] <= 0)); dk.title = 'Нужен ремонт: ' + bad.map(x => ({ weapon: 'оружие', armor: 'броня', offhand: 'левая рука', trinket: 'амулет', ring1: 'кольцо 1', ring2: 'кольцо 2' }[x[0]] || x[0]) + ' ' + x[1] + '%').join(', ') + ' — нажми, чтобы починить'; } }
     { const b9 = c.state && c.state.boss, on = !!(me.bsu && b9 && /^(wait|signup)$/.test(b9.ph || '') && b9.ga == null); let u = el.querySelector('.ur-b'); // 4.12: «записан на босса» — маленькая плашка у аватарки
       if (!u) { u = document.createElement('div'); u.className = 'ur-b'; u.hidden = true; const t0 = el.querySelector('.ur-t'); if (t0) t0.after(u); else el.appendChild(u); }
       u.hidden = !on; if (on) { const h = `<span class="urb-t" title="${esc(b9.name || 'Босс')}">${b9.hr ? '♛' : '⚔'} Записан на босса</span><i class="urb-x" data-binv="out" role="button" title="Выписаться">×</i>`; if (u.dataset.h !== h) { u.dataset.h = h; u.innerHTML = h; } } }
     { const t = el.querySelector('.ur-t'), rw = me.rw || {}, stock = (+rw.hike || 0) + (+rw.cook || 0) + (+rw.quest || 0), ok = me.rws === 1 || (me.rws == null && stock > 0), no = me.rws === 0; // 3.12: ход — один раз на весь стрим
-      if (t) { t.hidden = !(ok || no); const tx = ok ? '🎲 Ход на весь стрим ✓' : '🎲 Хода нет — прожми награду один раз'; if (t.textContent !== tx) t.textContent = tx; t.classList.toggle('no', !!no); } }
+      if (t) { t.hidden = !(ok || no); const tx = ok ? '🎲 ✓' : '🎲 нет хода'; t.title = ok ? 'Ход на весь стрим есть — походы, готовка и задания открыты' : 'Хода нет — возьми награду «Сделать ход» один раз за стрим'; if (t.textContent !== tx) t.textContent = tx; t.classList.toggle('no', !!no); } }
   }
 
   // 3.12: «Заслон» паладина — золотое кольцо у ног и щит с секундами у каждого героя отряда (как в игре), вместо общего купола
@@ -809,8 +815,9 @@
   }
   function fillQuests(c) {
     const el = $('#bsQuests'), q = questBody(c);
-    const head = '📜 Задания' + (q.d ? '<small>выполнено ' + esc(q.d) + '</small>' : '');
-    if (el) el.innerHTML = '<header data-bsfold="quests" class="foldh">' + head + '<button type="button" class="fold-chev" data-bsfold="quests" aria-label="Свернуть">' + (fold.quests ? '▸' : '▾') + '</button></header>' + q.html;
+    const cq = c.me && c.me.qs && Array.isArray(c.me.qs.c) && c.me.qs.c[0] ? c.me.qs.c : null; /* 5.12: в свёрнутом — текущее задание и прогресс одной строкой */
+    const head = '📜 Задания' + (fold.quests && cq ? '<small class="qmini">' + esc(cq[0]) + ' · ' + esc(+cq[1] || 0) + '/' + esc(+cq[2] || 1) + '</small>' : q.d ? '<small>выполнено ' + esc(q.d) + '</small>' : '');
+    if (el) el.innerHTML = '<header data-bsfold="quests" class="foldh">' + head + '<button type="button" class="fold-chev" data-bsfold="quests" aria-label="Свернуть">' + (fold.quests ? '▸' : '▾') + '</button></header>' + q.html.replace(/<ul class="qdone">[\s\S]*<\/ul>/, q.d ? '<div class="muted qdn">✔ выполнено сегодня: ' + esc(q.d) + '</div>' : ''); /* 5.12: без списка выполненных — компактнее */
     const dq = $('#bsDockQ'); if (dq) dq.innerHTML = q.html;
   }
 
@@ -938,9 +945,9 @@
     // simpler:
     const ALL = (c.ref && c.ref.log) || [], nm = c.me && c.me.n ? String(c.me.n).toLowerCase() : '', gd = c.me && (c.me.gd || GUILD_RU[c.me.gid]) ? String(c.me.gd || GUILD_RU[c.me.gid]).toLowerCase() : '';
     const FT = { all: () => true, me: e => nm && String(e[1]).toLowerCase().includes(nm), fight: e => /поход|босс|бой|бо[ея]|выбыл|победил|урон|монстр|волн|воскрес|оглуш|удар|лечит|отряд|гоблин|огр|трент|матк|зубопил/i.test(e[1]), guild: e => /гильди|медал|чемпион|недел|вклад|подъёмн|новобран/i.test(e[1]) || (gd && String(e[1]).toLowerCase().includes(gd)) };
-    const ft = FT[feedTab] ? feedTab : 'all'; let L = ALL.filter(FT[ft]).slice(-5).reverse(); /* 5.12: последние 5, новые сверху (раньше брались 5 самых старых) */
+    const ft = FT[feedTab] ? feedTab : 'all'; let L = ALL.filter(FT[ft]).slice(-1); /* 5.12: в свёрнутом — одна последняя строка */ /* 5.12: последние 5, новые сверху (раньше брались 5 самых старых) */
     document.querySelectorAll('#bsFtabs button').forEach(b => b.classList.toggle('on', b.dataset.ft === ft));
-    if (ft === 'all' && !document.querySelector('#bs.pc') && window.__betaFeedMine && nm) { const M = ALL.filter(FT.me).slice(-5).reverse(); if (M.length) L = M; } // телефон: в мини-журнале свои события
+    if (ft === 'all' && !document.querySelector('#bs.pc') && window.__betaFeedMine && nm) { const M = ALL.filter(FT.me).slice(-1); if (M.length) L = M; } // телефон: в мини-журнале свои события
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const lis = L.length ? L.map(e => `<li><time>${hm(e[0])}</time> ${esc(e[1])}</li>`).join('') : '<li class="muted">событий пока нет</li>';
     $('#bsFeedList').innerHTML = lis;

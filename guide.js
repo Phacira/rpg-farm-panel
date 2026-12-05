@@ -1,0 +1,46 @@
+// 5.12: мини-инструкции с картинками — рыбалка и мини-игры похода.
+// Показываются сами перед первой рыбалкой и первым походом (запоминается), потом — кнопкой «📖».
+(function () {
+  const G = {
+    fish: { title: '🎣 Как рыбачить', go: 'Понятно — закинуть удочку', steps: [
+      { svg: '<svg viewBox="0 0 150 130" width="150" height="130"><rect width="150" height="130" rx="10" fill="#1f1829"/><text x="75" y="36" text-anchor="middle" font-family="Rubik,sans-serif" font-size="22" font-weight="700" fill="#e8b866">🎣 Клюёт!</text><ellipse cx="75" cy="84" rx="40" ry="12" fill="#0f2a40" stroke="#5d87a6" stroke-width="2"/><path d="M75 50 V82" stroke="#ccc" stroke-width="1.5"/><circle cx="75" cy="82" r="4" fill="#ff5a4a"/><path d="M58 78 q17 -10 34 0" stroke="#8fd8ff" stroke-width="2" fill="none"/><text x="112" y="118" font-size="26">👆</text><text x="10" y="122" font-family="Rubik,sans-serif" font-size="11" fill="#efe6d8">жми куда угодно</text></svg>', t: '1. Ждём поклёвку', d: 'Нажми «🎣 Рыбачить» — герой пойдёт на озеро и закинет удочку. Через 1–3 минуты появится «Клюёт!». Нажми в любом месте экрана, чтобы подсечь. Не успел за 25 секунд — рыба уйдёт.' },
+      { svg: '<svg viewBox="0 0 150 150" width="150" height="150"><rect width="150" height="150" rx="10" fill="#1f1829"/><rect x="18" y="10" width="40" height="130" rx="10" fill="#173d5c" stroke="#5d87a6" stroke-width="2"/><rect x="21" y="52" width="34" height="40" rx="8" fill="rgba(126,224,138,.35)" stroke="#7ee08a" stroke-width="2"/><text x="38" y="78" text-anchor="middle" font-size="20">🐟</text><rect x="64" y="10" width="10" height="130" rx="5" fill="#120d18" stroke="#2e2540"/><rect x="65" y="70" width="8" height="69" rx="4" fill="#e8b866"/><text x="80" y="44" font-family="Rubik,sans-serif" font-size="11" fill="#7ee08a">▲ зажми</text><text x="80" y="118" font-family="Rubik,sans-serif" font-size="11" fill="#ff9c7a">▼ отпусти</text><text x="6" y="146" font-family="Rubik,sans-serif" font-size="10" fill="#efe6d8">рыба в зоне → шкала растёт</text></svg>', t: '2. Тяни!', d: 'Зажми мышку или палец — зелёная зона поднимается, отпусти — опускается. Держи рыбку внутри зелёной зоны: шкала справа наполняется. Рыба вне зоны — шкала тает.' },
+      { t: '3. Улов', d: 'Шкала полная — рыба твоя. Подряд можно 3 заброса, потом удочка отдыхает 10 минут (время видно у аватарки). Наживка — по одной на заброс, удочки получше — в «🧰 Снастях». Рыбу можно продать или приготовить в котле.' } ] },
+    hike: { title: '⚔ Мини-игры в походе', go: 'Понятно — в поход!', steps: [
+      { t: 'Как это работает', d: 'Во время боя в походе иногда всплывает окошко с заданием на несколько секунд. Полоска снизу — сколько времени осталось. Сделал — отряду бонус, не успел — ничего страшного, бой идёт дальше.' },
+      { img: 'fog', t: '😵 Туман', d: 'Союзник в тумане и не может бить. Быстро жми «Трясти!» 6 раз. Если в тумане ты — жди, пока тебя встряхнут.' },
+      { img: 'luck', t: '🎲 Бросок удачи', d: 'Кубик крутится — нажми «Стоп!». 20 — тройной урон, 15+ — двойной, 8+ — ×1,3, 1 — промах.' },
+      { img: 'flee', t: '😱 Паника', d: 'Союзник хочет сбежать. Зажми «Держать» (или пробел): стрелка идёт вправо, отпусти — падает влево. Держи её в зелёной зоне, пока не заполнится золотая дуга.' },
+      { img: 'weak', t: '🎯 Слабое место', d: 'На экране появляется мишень — успей по ней нажать. Чем ближе к центру, тем сильнее удар.' },
+      { img: 'fork', t: '🧭 Развилка', d: 'Голосуйте: налево или направо. Один путь — тайник с золотом, другой — засада. «🔎 Разведка» подсказывает, где опасно.' },
+      { img: 'trap', t: '🪤 Ловушка', d: 'Нажми стрелки по порядку: клавишами-стрелками, W A S D или мышкой по кнопкам.' } ] }
+  };
+  const css = `#rgOv{position:fixed;inset:0;z-index:2147483100;background:rgba(10,6,18,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+#rgOv .rg{width:min(560px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(#2a1d33,#1d1424);border:2px solid #c99b4a;border-radius:18px;padding:16px 18px;color:#f3ead8;font:400 14px/1.45 Rubik,system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#rgOv h2{margin:0 0 10px;font:700 20px Rubik,system-ui,sans-serif;color:#ffd27a}
+#rgOv .st{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(201,155,74,.25);margin-bottom:8px}
+#rgOv .st.noimg{grid-template-columns:1fr}
+#rgOv .st img{width:150px;max-height:150px;object-fit:contain;border-radius:8px;background:#120d18}
+#rgOv .st b{display:block;color:#ffe08a;font-size:15px;margin-bottom:2px}
+#rgOv .bt{display:flex;gap:8px;margin-top:10px}#rgOv .bt button{flex:1;min-height:42px;border-radius:10px;border:1px solid #c99b4a;background:linear-gradient(#7a4b22,#5a3416);color:#fff;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer}
+#rgOv .bt button.sec{background:#2a2238;border-color:#5a4c6e;font-weight:600}
+@media (max-width:520px){#rgOv .st{grid-template-columns:1fr}#rgOv .st img{width:100%;max-height:180px}}`;
+  let ov = null;
+  function close() { if (ov) { ov.remove(); ov = null; } }
+  function open(k, onGo) {
+    const g = G[k]; if (!g) return; close();
+    if (!document.getElementById('rgCss')) { const s = document.createElement('style'); s.id = 'rgCss'; s.textContent = css; document.head.appendChild(s); }
+    try { localStorage.setItem('rpgGuide_' + k, '1'); } catch (e) { }
+    ov = document.createElement('div'); ov.id = 'rgOv';
+    ov.innerHTML = `<div class="rg"><h2>${g.title}</h2>${g.steps.map(s => `<div class="st${s.img || s.svg ? '' : ' noimg'}">${s.svg ? s.svg : s.img ? `<img src="img/guide/${s.img}.png?v=1" alt="">` : ''}<div><b>${s.t}</b>${s.d}</div></div>`).join('')}<div class="bt">${onGo ? `<button class="sec" data-g="x">Закрыть</button><button data-g="go">${g.go}</button>` : '<button data-g="x">Понятно</button>'}</div></div>`;
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (e.target === ov || (b && b.dataset.g === 'x')) return close(); if (b && b.dataset.g === 'go') { close(); try { onGo(); } catch (er) { } } });
+    document.body.appendChild(ov);
+  }
+  const seen = k => { try { return localStorage.getItem('rpgGuide_' + k) === '1'; } catch (e) { return true; } };
+  window.RPGGuide = { open, seen };
+  // перед первой рыбалкой и первым походом — сначала инструкция, потом действие (PanelActions.fire → снова сюда, но уже «видел»)
+  window.__guideGate = (c, a, l) => { const me = window.__panel && __panel.state && __panel.state.me, fs = me && me.fs, go = () => { if (window.PanelActions) PanelActions.fire(c, a, l); };
+    if (c === 'рыбалка' && !seen('fish') && !(fs && fs.ph)) { open('fish', go); return true; }
+    if (/^(поход|пати|гильдпоход)$/.test(c) && !seen('hike')) { open('hike', go); return true; }
+    return false; };
+})();

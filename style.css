@@ -475,3 +475,19 @@ button.nthint{display:inline-block;width:auto;padding:6px 12px;border-radius:999
 
 /* 5.12: «Бусти» без мигания */
 button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;box-shadow:none;border-color:#b98ae0}
+/* 5.12 */ button.act.bst-btn.bst-new{border-color:#ffd24a;box-shadow:0 0 12px #ffd24a,0 0 24px rgba(255,210,74,.55)}
+
+/* 5.12: «👑 Бусти» — карточки уровней */
+.bst-info{display:flex;flex-direction:column;gap:10px;grid-column:1/-1;text-align:left}
+.bst-info .bi-top{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(138,79,176,.35),rgba(58,24,88,.35));border:1px solid #b98ae0}
+.bst-info .bi-top b{font-size:16px;color:#ffe07a}.bst-info .bi-top span{font-size:13px;color:#e8dcf2}
+.bst-info .btier{--tc:#7dff9a;border-radius:12px;background:rgba(30,20,40,.85);border:1px solid rgba(255,255,255,.08);border-left:4px solid var(--tc);padding:10px 12px 8px;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+.bst-info .btier.b2{--tc:#ffd24a}.bst-info .btier.b3{--tc:#d9a6ff}
+.bst-info .bt-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.bst-info .bt-ic{font-size:20px}.bst-info .bt-h b{font-size:17px;color:var(--tc);text-shadow:0 0 8px color-mix(in srgb,var(--tc) 45%,transparent)}
+.bst-info .bt-pr{margin-left:auto;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--tc) 22%,transparent);border:1px solid var(--tc);color:#fff;font:700 13px system-ui,sans-serif;white-space:nowrap}
+.bst-info .bt-top{font-size:12.5px;color:var(--tc);font-style:italic;margin:2px 0 4px}
+.bst-info ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.bst-info li{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:start;font-size:13.5px;line-height:1.4;color:#f3ead8;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.bst-info li:first-child{border-top:0}.bst-info .bt-li{text-align:center}
+.bst-info .bi-foot{padding:9px 12px;border-radius:12px;background:rgba(255,210,74,.1);border:1px solid rgba(255,210,74,.45);font-size:13px;color:#ffe9a8}
