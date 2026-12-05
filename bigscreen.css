@@ -795,3 +795,6 @@ html body #bs .hero.hit:not(.lunge) img.deco{animation:bs-shake .2s linear !impo
 @keyframes bs-deco-lunge{0%,100%{translate:0 0}50%{translate:var(--amp,24px) 0}}
 @keyframes bs-deco-lunge-flip{0%,100%{translate:0 0}50%{translate:calc(-1 * var(--amp,24px)) 0}}
 @keyframes bs-deco-step{0%,100%{translate:0 0}50%{translate:0 -7px}}
+/* 5.12: колесо больше — полные подписи призов */
+#bs .whl-w{width:min(78vmin,620px);height:min(78vmin,620px)}
+#bs .whl-w span b{font-size:15px;max-height:calc(min(39vmin,310px) - 38px);overflow:hidden;white-space:nowrap}
