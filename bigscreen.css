@@ -757,3 +757,15 @@ html body #bs#bs.phone-p .unitframe .ur-h{font-size:10.5px !important}
 #bs .whl-box{position:relative}#bs .whl-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#2a1d33;border:4px solid #ffd27a;display:flex;align-items:center;justify-content:center;font-size:30px}
 #bs .whl-r{margin-top:14px;padding:10px 22px;border-radius:14px;background:linear-gradient(#2a1d33f2,#1a1322f2);border:2px solid #8a6a3a;text-align:center;color:#f3ead8;font:500 16px Rubik,sans-serif;display:flex;flex-direction:column;gap:4px;max-width:90vw}
 #bs .whl-r[hidden]{display:none}#bs .whl-r b{color:#ffe08a;font-size:22px}
+/* 5.12: 👑 Бусти — кнопка бустеров с сиянием (цвет — уровень подписки: 🌱 зелёный, 🧑‍🌾 золото, 👑 фиолетовый) */
+@keyframes bstGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+html body #bs#bs .actionbar button.bst-btn{--g:#ffd24a;border:2px solid var(--g) !important;background:radial-gradient(circle at 35% 30%,#8a4fb0,#3a1858) !important;overflow:visible !important}
+html body #bs#bs .actionbar button.bst-btn.b1{--g:#7dff9a}html body #bs#bs .actionbar button.bst-btn.b3{--g:#e0b0ff}
+html body #bs#bs .actionbar button.bst-btn::before{content:'';position:absolute;inset:-4px;border-radius:12px;box-shadow:0 0 10px var(--g),0 0 22px var(--g);pointer-events:none;animation:bstGlow 2.2s ease-in-out infinite}
+html body #bs#bs .actionbar button.bst-btn .ic{color:#ffe07a !important;filter:drop-shadow(0 0 4px #ffd24a)}
+html body #bs#bs .actionbar button.bst-btn .lbl{color:#ffe07a !important}
+html body #bs#bs .actionbar button.bst-btn .sub{color:#ffe6a8 !important}
+html body #bs#bs #bsMicro button.bst-btn{--g:#ffd24a;position:relative;overflow:visible !important}html body #bs#bs #bsMicro button.bst-btn.b1{--g:#7dff9a}html body #bs#bs #bsMicro button.bst-btn.b3{--g:#e0b0ff}
+html body #bs#bs #bsMicro button.bst-btn .ic{border:2px solid var(--g) !important;background:radial-gradient(circle at 35% 30%,#8a4fb0,#3a1858) !important;color:#ffe07a !important;position:relative}
+html body #bs#bs #bsMicro button.bst-btn .ic::before{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 10px var(--g),0 0 20px var(--g);pointer-events:none;animation:bstGlow 2.2s ease-in-out infinite}
+html body #bs#bs #bsMicro button.bst-btn small{color:#ffe07a !important}

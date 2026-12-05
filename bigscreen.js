@@ -227,7 +227,7 @@
     $('#bsJoin').addEventListener('click', e => { const i = +$('#bsJoin').dataset.i, d = lastDefs[i]; if (d && window.PanelActions) PanelActions.activate(d); });
     $('#bsFab').addEventListener('click', () => { const r = $('#bs'); r.classList.toggle('act-open'); r.classList.remove('loc-open'); });
     $('#bsBar').addEventListener('click', () => { if ($('#bs').classList.contains('phone-p')) setTimeout(() => $('#bs').classList.remove('act-open'), 50); }, true);
-    $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); if (b.dataset.ui === 'coll') { if (window.__collOpen) window.__collOpen(); return; } if (b.dataset.ui === 'bst') { window.__bstOpen = !window.__bstOpen; fillThanks(); return; } onBarClick(e); }); // 4.12: коллекции
+    $('#bsMicro').addEventListener('click', e => { const b = e.target.closest('button[data-ui]'); if (!b) return; if (b.dataset.ui === 'off') return setOn(false); if (b.dataset.ui === 'coll') { if (window.__collOpen) window.__collOpen(); return; } if (b.dataset.ui === 'boo') { try { const P = window.__panel, st = P && P.state, D = PanelActions.defs({ online: st && st.online, tab: 'me', me: st && st.me, ref: st && st.ref }), it = (D.me || []).find(x => x && x._bst); if (it) PanelActions.activate(it); } catch (x) {} return; } if (b.dataset.ui === 'bst') { window.__bstOpen = !window.__bstOpen; fillThanks(); return; } onBarClick(e); }); // 4.12: коллекции
     $('#bsFtabs').addEventListener('click', e => { const b = e.target.closest('button[data-ft]'); if (!b) return; feedTab = b.dataset.ft; try { localStorage.setItem('bs_ftab', feedTab); } catch (x) { } fillFeed(ctx()); });
     $('#bsSheet').addEventListener('click', onBarClick);
     document.addEventListener('click', e => {
@@ -452,7 +452,7 @@
     const tab = (window.__panel && __panel.tab) || bsLoc;
     const off = dis || left;
     const tip = !off && tipCmds.has(cmd);
-    const cls = (more ? 'more-btn' : '') + (off ? ' dis' + (left ? ' bcd' : '') : '') + (tip ? ' tip-hot' : '') + (d._soft && !off ? ' soft' : '');
+    const cls = (more ? 'more-btn' : '') + (off ? ' dis' + (left ? ' bcd' : '') : '') + (tip ? ' tip-hot' : '') + (d._soft && !off ? ' soft' : '') + (d._bst ? ' bst-btn b' + d._bst : ''); // 5.12: 👑 Бусти — сияние
     const bc = cmd ? ` data-bc="${esc(cmd)}" data-sub="${esc(sub)}" data-en="${dis ? 0 : 1}"` : '';
     const uiA = ui ? ` data-ui="${esc(ui)}"` : '';
     const subTxt = lock.text || (left ? ('⏳ откат ' + left + ' с') : sub);
@@ -496,8 +496,8 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустеры'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
-        const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe && window.__lastMe.wh ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустеры'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
+        const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"${u[0] === 'boo' ? ' class="bst-btn b' + ((+window.__lastMe.wh.t) || 1) + '"' : ''}><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
     const mainL = split.main.filter(d => d !== bj && !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
