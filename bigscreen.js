@@ -496,7 +496,7 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустичи'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()], ['bst', '🦄', 'Бустеры'], ['off', '🔄', 'Обычный пульт']].filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' ? split.main.find(d => d[2] === 'босс') : null; // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
@@ -669,7 +669,7 @@
       if (!e) { e = document.createElement('div'); e.className = 'wsh'; e.innerHTML = '<i class="wr"></i><b class="wb"><span></span></b>'; it.el.appendChild(e); }
       const sp = e.querySelector('span'); if (sp.textContent !== String(l)) sp.textContent = String(l); } }
   // 3.12: бродячий торговец с повозкой — как в OBS; нажать на него (или повозку) — открыть лавку и разговор
-  // 4.12: спасибо бустичам — как в OBS: сама появляется на 40 с каждые 15 мин; на ПК ещё кнопка 🦄 в маленьком меню
+  // 4.12: спасибо бустерам — как в OBS: сама появляется на 40 с каждые 15 мин; на ПК ещё кнопка 🦄 в маленьком меню
   const BST_IC = ['', '🌱', '🚜', '👑'];
   function fillThanks(c) { if (c) window.__bstList = (c.ref && Array.isArray(c.ref.bst)) ? c.ref.bst : []; const L = window.__bstList || [], root = $('#bs'); if (!root) return;
     let el = $('#bsThanks'); if (!el) { el = document.createElement('div'); el.id = 'bsThanks'; el.className = 'bst-thx'; el.addEventListener('click', () => { window.__bstOpen = false; fillThanks(); }); root.appendChild(el); }
@@ -677,7 +677,7 @@
     const show = L.length && (window.__bstOpen || auto); el.hidden = !show; el.classList.toggle('full', !!window.__bstOpen); if (!show) return;
     { const u = $('#bsUnit'), rr = root.getBoundingClientRect(), ur = u && u.getBoundingClientRect(); if (ur && ur.height) { el.style.left = Math.round(ur.left - rr.left) + 'px'; el.style.top = Math.round(ur.bottom - rr.top + 8) + 'px'; el.style.maxWidth = (root.classList.contains('pc') ? Math.max(260, Math.round(ur.width + 140)) : Math.round(ur.width)) + 'px'; } } // под карточкой героя
     const k = Math.min(pg - 1, Math.floor(ph / (win / pg))), part = window.__bstOpen ? L : L.slice(k * N, k * N + N);
-    const h9 = '<b>🦄 Спасибо бустичам' + (window.__bstOpen ? ' (' + L.length + ')' : pg > 1 ? ' (' + (k + 1) + '/' + pg + ')' : '') + ':</b> ' + part.map(x => '<span class="b' + (+x[1]) + '">' + BST_IC[+x[1]] + '\u00a0' + esc(x[0]) + '</span>').join(' · ');
+    const h9 = '<b>🦄 Спасибо бустерам' + (window.__bstOpen ? ' (' + L.length + ')' : pg > 1 ? ' (' + (k + 1) + '/' + pg + ')' : '') + ':</b> ' + part.map(x => '<span class="b' + (+x[1]) + '">' + BST_IC[+x[1]] + '\u00a0' + esc(x[0]) + '</span>').join(' · ');
     if (el.dataset.h !== h9) { el.dataset.h = h9; el.innerHTML = h9; } }
   // 4.12: 🎡 колесо фермы — та же анимация, что в OBS: колесо крутится ~5 с и показывает приз
   const WHS = { sid: 0, el: null, end: 0 };
