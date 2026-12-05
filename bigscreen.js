@@ -972,7 +972,7 @@
     const swarm = Array.isArray(b.sw) ? ` · 🐛 личинок ${esc(+b.sw[0] || 0)}, коконов ${esc(+b.sw[1] || 0)}` : '';
     const hp = b.mhp ? `<div class="fight boss"><span class="fmob"><span class="fhp"><i style="width:${pct}%"></i></span><small>${esc(fmt(b.hp))} / ${esc(fmt(b.mhp))} HP${swarm}${window.__zbLine ? window.__zbLine(b) : ''}</small></span></div>` : '';
     el.classList.toggle('hr', !!b.hr); $('#bs').classList.add('boss-on'); // 4.12: героический — золотая полоса и корона
-    el.innerHTML = `<div class="bossbar-top"><div class="bossbar-name">${b.hr ? '♛ ' : ''}${esc(b.name || 'Босс')} · ${esc(ph)}${b.n ? ' ' + b.n : ''}</div></div>`
+    el.innerHTML = `<div class="bossbar-top"><div class="bossbar-name">${b.hr ? '♛ ' : ''}${esc(b.name || 'Босс')} · ${esc(ph)}${b.n ? ' ' + b.n : ''}${b.hm ? ` · <span title="${esc(b.hm[2] + ' — выбрал(а) ' + b.hm[1])}">${esc(b.hm[0])}</span>` : ''}</div></div>`
       + (timer ? `<div class="bt496" id="bt496c">${esc(timer)}</div>` : '')
       + hp + (b.pl ? `<div class="bossbar-ph">${esc(b.pl)}</div>` : '') /* v8: фаза — Печать / Метки / Ярость */ + `<div class="bs-docks" id="bsDocks"></div>`;
     dockClassicBars($('#bsDocks'));
