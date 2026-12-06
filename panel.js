@@ -7,7 +7,7 @@
   const TIC = { town: 'town', garden: 'sprout', lake: 'rod', camp: 'fire', forest: 'tree', boss: 'boss', me: 'person' };
   const TABS = [['town', 'Город'], ['garden', 'Огород'], ['lake', 'Озеро'], ['camp', 'Лагерь'], ['forest', 'Лес'], ['boss', 'Босс'], ['me', 'Мой герой']];
   const ST = { camp: 'в лагере', garden: 'на огороде', cooking: 'готовит еду', expedition: 'в походе', town: 'в городе', boss: 'бьётся с боссом', sleep: 'спит', dead: 'отдыхает после поражения' };
-  const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', lake: 'Озеро' };
+  const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', lake: 'Озеро', dungeon: 'Подземелье' };
   const VEG = { cucumber: '🥒', tomato: '🍅', carrot: '🥕', eggplant: '🍆', pumpkin: '🎃' };
   const mock = /[?&]mock=1/.test(location.search); let MOCK_CAST = null;
   let user = null, state = null, tab = 'me', ws = null, retry = 1500, imgs = {};
@@ -89,7 +89,8 @@
   function lairOf(l) { const lr = l === 'boss' && state && state.boss && state.boss.lair; return lr && /^boss_[a-z0-9_]{1,24}$/.test(lr) && !imgs['!' + lr] ? lr : l; }
   const WBG9 = { camp: 1, town: 1, garden: 1, forest: 1, boss: 1, boss_queen: 1, boss_treant: 1 }; // 5.12: зимой и маленькая карта зимняя (раньше мелькала осень)
   function winter9() { const wn = state && state.ref && state.ref.wn; if (state && state.ref && 'wn' in state.ref) return !!(wn && wn.on); try { return localStorage.getItem('bs_winter') === '1'; } catch (e) { return false; } }
-  function img(l) { l = lairOf(l); if (winter9() && WBG9[l]) { const wk = 'w:' + l; if (imgs[wk] === undefined) { const i = imgs[wk] = new Image(); i.onload = draw; i.onerror = () => { imgs[wk] = false; draw(); }; i.src = 'img/winter/' + l + '.jpg?v=w1'; } if (imgs[wk]) return imgs[wk]; }
+  function img(l) { if (l === 'dungeon') { const th = state && /^[a-z]{3,10}$/.test(state.dth || '') ? state.dth : 'crypt', dk = 'dng:' + th; if (!imgs[dk]) { const i = imgs[dk] = new Image(); i.onload = draw; i.src = 'img/dungeon/bg_' + th + '.jpg?v=d1'; } return imgs[dk]; } /* 6.12i: подземелье */
+    l = lairOf(l); if (winter9() && WBG9[l]) { const wk = 'w:' + l; if (imgs[wk] === undefined) { const i = imgs[wk] = new Image(); i.onload = draw; i.onerror = () => { imgs[wk] = false; draw(); }; i.src = 'img/winter/' + l + '.jpg?v=w1'; } if (imgs[wk]) return imgs[wk]; }
     if (!imgs[l]) { const i = imgs[l] = new Image(), k = l; i.onload = draw; if (k !== 'boss' && /^boss_/.test(k)) i.onerror = () => { imgs['!' + k] = 1; delete imgs[k]; draw(); }; i.src = 'img/' + l + '.jpg?v=' + (l === 'camp' ? 'live1' : l === 'garden' ? 'live2' : l === 'town' ? 'live3' : l === 'forest' ? 'live4' : 'locations-final-v1'); } return imgs[l]; }
   function curLoc() { const me = state && state.me; return tab === 'me' ? (me ? me.loc : (state && state.cam) || 'camp') : tab; }
   // v7panel3b: на превью — спрайты героев как в игре (класс, пол, волосы, окраска сета, взгляд), свой — со звёздочкой и подсветкой; нет спрайта → точка

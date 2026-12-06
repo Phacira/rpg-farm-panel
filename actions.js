@@ -310,6 +310,7 @@
       if (d.r && d.r[1]) { if (d.r[3]) return L.concat([{ note: 1, label: '', sub: d.r[3] === 'down' ? `⬇ Ты идёшь на этаж ${d.r[0] + 1} — ждём остальных (${d.r[2]} с)` : '🎒 Ты выходишь с добычей' }]);
         return L.concat([{ label: `⬇ Глубже — этаж ${d.r[0] + 1}`, sub: `что там — неизвестно · сложнее и богаче · ${d.r[2]} с на решение`, cmd: 'купить', arg: 'подземелье глубже' }, { label: '🎒 Выйти с добычей', sub: 'добыча этажа уже твоя', cmd: 'купить', arg: 'подземелье выйти' }]); }
       const ev = d.r && d.r[8]; if (ev) { const [k, t, my, it] = ev; // 6.12: встречи на этаже
+        if (k === 'camp') return L.concat([{ note: 1, label: '', sub: `🔥 Привал у костра — отряд отдыхает, здоровье растёт · ⏳ осталось ${t} с. Дальше — 💀 страж этажа` }]);
         if (k === 'shop') return [].concat(my === 'done' ? [{ note: 1, label: '', sub: `🧙 Ты закончил с покупками — ждём отряд (${t} с)` }] : [{ note: 1, label: '', sub: `🧙 Подземный торговец · ⏳ осталось ${t} с · у тебя ${me.gold != null ? me.gold + ' з' : ''}` }].concat(it.map(x => ({ label: x[1], sub: `${x[2] < 0 ? 'тебе +' + (-x[2]) : x[2]} з · ${x[3]}`, cmd: 'купить', arg: 'подземелье купить ' + x[0] })), [{ label: '✅ Готово', sub: 'больше ничего не нужно', cmd: 'купить', arg: 'подземелье купить готово' }]));
         if (k === 'vault') return [].concat(my ? [{ note: 1, label: '', sub: `💰 Ты открыл сундук №${my} — ждём отряд (${t} с)` }] : [{ note: 1, label: '', sub: `💰 Сокровищница — выбери один сундук · ⏳ осталось ${t} с. Говорят, один может кусаться…` }].concat([1, 2, 3].map(n => ({ label: `💰 Сундук №${n}`, sub: 'золото, ✧ эссенция, может ключ', cmd: 'купить', arg: 'подземелье сундук ' + n }))));
         if (k === 'statue') return [].concat(my ? [{ note: 1, label: '', sub: `🗿 Статуи уже коснулся ${my} — её сила ушла` }] : [{ label: '🗿 Коснуться статуи', sub: `благословение или проклятье достанется лишь одному — кто первый коснётся · ⏳ осталось ${t} с`, cmd: 'купить', arg: 'подземелье статуя' }]); }
@@ -490,7 +491,7 @@
     curList = list;
     const title = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', me: 'Мой герой' }[ctx.tab] || '';
     const rwn = (ctx.ref && ctx.ref.trn) || 'Сделать ход', rwHint = on && ctx.me && ctx.me.rws === 0 ? `<div class="rwhint">🎲 Вы ещё не прожали «${esc(rwn)}» в этом стриме — прожмите награду за баллы канала${ctx.ref && ctx.ref.tb ? ' или кнопку «Ход»' : ''}</div>` : ''; // v8.1
-    const ntN = ctx.me && ctx.me.nt ? ctx.me.nt.length : 0, ntHint = ntN ? `<button type="button" class="nthint" onclick="window.__notesOpen && window.__notesOpen(window.__panel.state.me)">🔔 ${ntN > 1 ? 'Уведомления (' + ntN + ')' : 'Уведомление'}: ${esc((String(ctx.me.nt[ntN - 1][2]).split(':')[0] || '').trim())} <b>открыть</b></button>` : ''; // 5.12
+    const ntN = ctx.me && ctx.me.nt ? ctx.me.nt.filter(n => !(window.__ntRead && window.__ntRead.has(String(n[0])))).length : 0, ntHint = ntN ? `<button type="button" class="nthint" onclick="window.__notesOpen && window.__notesOpen(window.__panel.state.me)">🔔 ${ntN > 1 ? 'Уведомления (' + ntN + ')' : 'Уведомление'}: ${esc((String(ctx.me.nt[ntN - 1][2]).split(':')[0] || '').trim())} <b>открыть</b></button>` : ''; // 5.12
     el.innerHTML = `${ntHint}${rwHint}<h2>Действия: ${esc(title)}</h2>${!on ? '<p class="note">Кнопки работают, когда идёт стрим.</p>' : !ctx.me && ctx.tab !== 'me' ? '<p class="note">У вас пока нет героя — кнопки появятся, когда он будет.</p>' : ''}
       <div class="acts">${list.map((d, i) => { const grp = d[7] === 'other' && (!list[i - 1] || list[i - 1][7] !== 'other') ? '<div class="agrp">Не твой класс</div>' : ''; const busy = Object.values(pend).some(p => p.cmd === d[2]);
         const bc = ctx.tab === 'boss' && !d[6] && BOSS_CMDS.includes(d[2]) ? ` data-bc="${d[2]}" data-sub="${esc(d[4] || '')}" data-en="${!on || (!ctx.me && d[2] !== 'вступить') || busy ? 0 : 1}"` : '';
@@ -592,6 +593,7 @@
   // 5.12: уведомления (автосбор и др.) — висят, пока их не открыли; открыл = прочитал (дубль — в журнале)
   function notesOpen(me) { const L = (me && me.nt) || []; if (!L.length) return; const tm = t => { try { return new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     sheet('🔔 Уведомления', L.slice().reverse().map(n => ({ note: 1, label: tm(n[1]), sub: n[2] })).concat([{ note: 1, label: '', sub: 'Они продублированы в журнале.' }]));
+    try { const R9 = window.__ntRead || (window.__ntRead = new Set()); L.forEach(n => R9.add(String(n[0]))); } catch (e) {} /* 6.12: прочитанные сразу прячем, не дожидаясь снимка игры */
     try { window.__panelSend && window.__panelSend({ id: 'nt' + Date.now(), cmd: 'купить', arg: 'прочитано все' }); } catch (e) {}
     try { me.nt = []; window.__panel && window.__panel.render(); } catch (e) {} }
   window.__notesOpen = notesOpen;
