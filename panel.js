@@ -651,15 +651,18 @@
     // титул / пет / баффы
     const petName = me.ptOn ? ((me.pt || []).find(p => p[0] === me.ptOn) || [])[1] || me.ptOn : '';
     const ttl = me.ttOn ? `<span class="uc-tag ttl">🏷 ${esc(me.ttOn)}</span>` : '<span class="uc-tag lab">титул: нет</span>';
+    window.PET_OK = window.PET_OK || {}; /* 6.12z13: не грузить заново картинку, которой нет — строка не дёргается */
     const pet = me.ptOn
-      ? `<span class="uc-tag pet"><img src="img/pet/${esc(me.ptOn)}.png" alt="" onerror="this.replaceWith(document.createTextNode('🐾'))"> ${esc(petName)}</span>`
+      ? `<span class="uc-tag pet">${PET_OK[me.ptOn] === 0 ? '🐾' : `<img src="img/pet/${esc(me.ptOn)}.png" alt="" onerror="PET_OK['${esc(me.ptOn)}']=0;this.replaceWith(document.createTextNode('🐾'))">`} ${esc(petName)}</span>`
       : '<span class="uc-tag lab">питомец: нет</span>';
     // 28.11: аура — как питомец (в окне героя)
     const AUF = { fire: 'fire', frost: 'frost', leaf: 'leaf', moondust: 'moon', gold: 'gold', shadow: 'shadow', xmas: 'xmas' }, auM = me.au || null, auNm = auM && auM.on ? (((state.ref && state.ref.au) || []).find(a => a[0] === auM.on) || [])[1] || auM.on : '';
     const aur = !auM ? '' : auM.on ? `<span class="uc-tag pet">${AUF[auM.on] ? `<img src="img/auras/${AUF[auM.on]}.png?v=5" alt="" style="object-fit:contain">` : '✨'} ${esc(auNm)}</span>` : '<span class="uc-tag lab">аура: нет</span>';
     const bfs = (me.bf || []);
-    const bfHtml = bfs.length
-      ? bfs.map(([n, t, c]) => `<span class="uc-tag bf"><b>${esc(n)}</b> — ${esc(t)}${c != null && c !== '' ? ` · осталось ${esc(hikeLeft(c))}` : ''}</span>`).join('')
+    const wv = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'волна' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'волны' : 'волн');
+    const feastHtml = (me.fe ? `<span class="uc-tag bf"><b>🍲 Общий котёл</b> — +${esc(me.fe[0])}% урона и здоровья · осталось ${esc(wv(+me.fe[1]))} в походе</span>` : '') + (me.fbd ? `<span class="uc-tag bf" style="border-color:#8a4a4a"><b>🤢 Испорченный котёл</b> — ${esc(me.fbd[0])}% урона и здоровья · осталось ${esc(wv(+me.fbd[1]))}</span>` : ''); /* 6.12z13 */
+    const bfHtml = bfs.length || feastHtml
+      ? bfs.map(([n, t, c]) => `<span class="uc-tag bf"><b>${esc(n)}</b> — ${esc(t)}${c != null && c !== '' ? ` · осталось ${esc(hikeLeft(c))}` : ''}</span>`).join('') + feastHtml
       : '<span class="uc-tag lab">баффы: нет</span>';
     const gName = me.gd || ({ moon: 'Лунные тени', fire: 'Огненный клинок', gold: 'Золотой колос', silver: 'Серебряный лист' }[gid] || '');
     const gPill = gid !== 'none' && gName ? `<span class="uc-pill g">${esc(gName)}</span>` : '<span class="uc-pill">без гильдии</span>';
