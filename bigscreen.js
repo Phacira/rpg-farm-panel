@@ -6,7 +6,7 @@
   const LOCN = { camp: 'Лагерь', forest: 'Лес', boss: 'Босс', garden: 'Огород', town: 'Город', lake: 'Озеро', dungeon: 'Подземелье' };
   const CLSN = { warrior: 'Воин', archer: 'Лучник', mage: 'Маг', priest: 'Жрец', paladin: 'Паладин', assassin: 'Ассасин' };
   const MOB_RU = { dng_skel: 'Скелет-воин', dng_slime: 'Кристальная слизь', dng_bats: 'Стая летучих мышей', dng_beetle: 'Каменный жук', dng_ghost: 'Призрак-шахтёр', dng_knight: 'Рыцарь-скелет', dng_golem: 'Кристальный голем', dng_batking: 'Король летучих мышей', wolf: 'Волк', goblin: 'Гоблин', slime: 'Слизень', rat: 'Стая крыс', tree_spirit: 'Дух дерева', mimic: 'Мимик', ogre_boss: 'Огр', queen_boss: 'Королева-Матка', treant_king_boss: 'Король Трентов', goblin_saw: 'Гоблин с пилой', guild_wolf_alpha: 'Вожак стаи', guild_goblin_chief: 'Гоблин-вождь', guild_moss_golem: 'Мшистый голем' }; // 1.12: зимние и гильдейские мобы
-  const MOB_H = { dng_skel: 207, dng_slime: 105, dng_bats: 125, dng_beetle: 120, dng_ghost: 170, dng_knight: 335, dng_golem: 303, dng_batking: 380, slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120, goblin_saw: 160, guild_wolf_alpha: 300, guild_goblin_chief: 290, guild_moss_golem: 320 };
+  const MOB_H = { dng_skel: 207, dng_slime: 105, dng_bats: 125, dng_beetle: 120, dng_ghost: 170, dng_knight: 430, dng_golem: 400, dng_batking: 470, /* 6.12z8: стражи крупнее (были 335/303/380) */ slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120, goblin_saw: 160, guild_wolf_alpha: 300, guild_goblin_chief: 290, guild_moss_golem: 320 };
   const MOB_GROUP = { rat: 3 };
   const MOB_PACK = [[-0.55, -0.34, 0.9], [0.55, -0.34, 0.9], [0, 0, 1]];
   const GUILD_RU = { fire: 'Огненный легион', moon: 'Лунные тени', gold: 'Золотой колос', silver: 'Серебряный лист' };
@@ -1066,7 +1066,7 @@
     return spreadVisible(list, l);
   }
 
-  const FOREST_GAP = 240, TWEEN_JUMP = 420; // как в OBS: MON_X - (HERO_X+40)
+  const FOREST_GAP = 240, TWEEN_JUMP = 1300; /* 6.12s: было 420 — длинный переход по лагерю превращался в телепорт */ // как в OBS: MON_X - (HERO_X+40)
   const FACES_RIGHT = ['slime', 'queen_boss']; // как в живом config.js Tim (monFacesRight)
 
   function facesRightList(st) {
@@ -1131,7 +1131,7 @@
     img.onerror = null; img.onload = null; img.src = DSPR_PX; img.className = (img.className.replace(/\bdspr\b/, '') + ' dspr').trim();
     img.style.width = w + 'px'; img.style.backgroundImage = 'url(img/mob/' + id + '_s.webp?v=2)'; img.style.setProperty('--bsz', (n * 100) + '%'); img.style.setProperty('--nf', n); img.style.setProperty('--dur', (n / 12).toFixed(2) + 's');
     if (fly) img.style.bottom = Math.round(mh * bf * 0.45) + 'px';
-    const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(mh * bf + (fly ? mh * bf * 0.45 : 0)); const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; }
+    const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(fly ? mh * 0.92 + mh * bf * 0.45 : mh * bf); /* 6.12z8: у летающих подпись над крыльями */ const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; }
     return true; }
   function mobSrc(id) {
     if (id === 'mimic') return 'img/mob/mimic.png';
@@ -1262,6 +1262,12 @@
       PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
     petRaf9 = requestAnimationFrame(step); }; petRaf9 = requestAnimationFrame(step); }
   function petDraw9(c, tm) { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); ctx.save(); ctx.translate(PW9 / 2, PT9);
+    if (c._id === 'goldfish') { /* 6.12g: золотая рыбка в пузыре — как в OBS */ const side = c._flip ? 1 : -1, x = side * 76, cy = -72 + Math.sin(tm * 2.2) * 7, R = 36, t = tm; let im = PET9.gf; if (!im) { im = PET9.gf = new Image(); im.src = 'img/pet2/goldfish.png?v=1'; }
+      const gr = ctx.createRadialGradient(x - R * 0.3, cy - R * 0.35, R * 0.1, x, cy, R); gr.addColorStop(0, 'rgba(220,245,255,.30)'); gr.addColorStop(0.75, 'rgba(120,190,255,.18)'); gr.addColorStop(1, 'rgba(140,210,255,.42)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, cy, R, 0, 7); ctx.fill();
+      if (im.complete && im.naturalWidth) { const fx = x + Math.sin(t * 1.3) * R * 0.18, fw = R * 1.45, fh = fw * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.beginPath(); ctx.arc(x, cy, R - 2, 0, 7); ctx.clip(); ctx.translate(fx, cy + Math.sin(t * 2.6) * 2); if (Math.cos(t * 1.3) > 0) ctx.scale(-1, 1); ctx.scale(1, 1 + Math.sin(t * 9) * 0.03); ctx.drawImage(im, -fw / 2, -fh / 2, fw, fh); ctx.restore(); }
+      for (let j = 0; j < 4; j++) { const p = (t * 0.55 + j / 4) % 1, bx = x + (j - 1.5) * R * 0.32 + Math.sin(t * 3 + j) * 3, by = cy + R * 0.62 - p * R * 1.25; ctx.globalAlpha = p < 0.85 ? 0.9 : (1 - p) / 0.15 * 0.9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(bx, by, 2 + (j % 2) * 1.5, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, cy, R, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, cy, R * 0.72, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x + R * 0.38, cy - R * 0.5, 2.6, 0, 7); ctx.fill();
+      ctx.restore(); return; }
     const id = c._id, b = PET9.base[id] || id.replace(/^pet_/, ''), mk = !!PET9.base[id], fly = b === 'fairy' || b === 'dragon', side = c._flip ? 1 : -1, dir = c._flip ? -1 : 1, px = side * 70;
     const py = 4 - (fly ? 70 + Math.sin(tm * 3) * 10 : Math.abs(Math.sin(tm * 4)) * 6), ph0 = PET9.h[b] || (fly ? 54 : 34), ph = mk ? Math.round(ph0 * (b === 'dragon' ? 1.25 : b === 'moonfox' ? 1 : 1.15)) : ph0;
     if (!fly) { ctx.save(); ctx.globalAlpha = .28; ctx.fillStyle = '#1a0e06'; ctx.beginPath(); ctx.ellipse(px, 4, 13, 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
@@ -1407,6 +1413,7 @@
           el.querySelectorAll('img').forEach(bindImg); el.querySelectorAll('img.dspr').forEach(im => dsprImg(im, m.id, mh)); setMobAff(el, m.aff);
           box.appendChild(el);
           it = actorTween.nodes[key] = { el, kind: 'mob', id: m.id, owner: m.owner, x: +m.x, y: +m.y, from: null, hp: m.hp };
+          if (!snapAll && (l === 'forest' || l === 'dungeon') && !/^dev:/.test(key)) { it.x = +m.x + 520; applyActorPos(it); moveActor(it, +m.x, +m.y, false, 900); } else /* 6.12z8: новый моб подходит справа, как в OBS */
           applyActorPos(it);
         } else {
           it.el.classList.toggle('flip', !!m.flip);
@@ -1437,7 +1444,7 @@
       const ev = st && st.me && st.me.dg && st.me.dg.r && st.me.dg.r[8], k9 = ev ? 'dev:' + ev[0] : '';
       if (k9) { seen.add(k9); let it = actorTween.nodes[k9]; const hx = list.length ? Math.max.apply(null, list.map(t => +t[1])) : 900;
         if (!it) { const el = document.createElement('div'); el.className = 'mob dprop';
-          const P = { camp: '<img src="img/dungeon/dng_campfire.webp?v=1" style="height:300px">', shop: '<img src="img/dungeon/dng_stall.webp?v=1" style="height:300px;left:60px"><img src="img/dungeon/dng_goblin.webp?v=1" style="height:210px;left:-120px">', vault: [0, 1, 2].map(i => '<img src="img/dungeon/dng_chest.webp?v=1" style="height:115px;left:' + (i * 170 - 170) + 'px">').join(''), statue: '<img src="img/dungeon/dng_statue.webp?v=1" style="height:460px;opacity:.85;filter:brightness(.75)">' }[ev[0]] || '';
+          const P = { camp: '<img src="img/dungeon/dng_campfire.webp?v=1" style="height:300px">', shop: '<img src="img/dungeon/dng_stall.webp?v=1" style="height:300px;left:60px"><img src="img/dungeon/dng_goblin.webp?v=1" style="height:210px;left:-120px">', vault: [0, 1, 2].map(i => '<img src="img/dungeon/dng_chest.webp?v=1" style="height:115px;left:' + (i * 240 - 240) + 'px">').join(''), /* 6.12z9: шире */ statue: '<img src="img/dungeon/dng_statue.webp?v=1" style="height:460px;opacity:.85;filter:brightness(.75)">' }[ev[0]] || '';
           const T = { camp: '🔥 Привал у костра', shop: '🧙 Подземный торговец', vault: '💰 Сокровищница', statue: '🗿 Статуя' }[ev[0]] || '';
           el.innerHTML = P + '<div class="mname" style="bottom:-46px">' + T + '<span class="dvt"></span></div>'; box.appendChild(el);
           it = actorTween.nodes[k9] = { el, kind: 'mob', id: k9, x: hx + (ev[0] === 'statue' ? 520 : 400), y: ev[0] === 'statue' ? 1000 : 1130, from: null }; applyActorPos(it); } }

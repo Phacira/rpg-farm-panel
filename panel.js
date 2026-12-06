@@ -636,13 +636,14 @@
       const ic = id ? (icOn() && eqIcK(id) ? icImg(eqIcK(id)) : `<span class="vegi icfb">${slotIc(s, name)}</span>`) : `<span class="vegi icfb">${SLOT_IC[s] || '▫️'}</span>`;
       const pct = d ? `<span class="pct${d.pct >= 70 ? ' hi' : ''}">${esc(d.pct)}%</span>` : (id ? '<span class="pct hi">100%</span>' : '');
       const shl = id && me.shp && me.shp.m ? +me.shp.m[id] || 0 : 0, shB = shl > 0 ? `<span class="shlv${shl >= 8 ? ' hi' : shl >= 6 ? ' mid' : ''}" title="заточка +${shl}">+${shl}</span>` : ''; /* 6.12z5: уровень заточки на предмете */
-      return `<button type="button" class="uc-slot${id ? '' : ' empty'}${meSlotSel === s ? ' on' : ''}" data-slot="${esc(s)}"${id ? '' : ' disabled'} title="${esc(lab + (id ? ': ' + name : ': пусто') + (shl ? ' +' + shl : '') + (tip ? ' — ' + tip : ''))}">${shB}${ic}<span class="sn">${esc(lab)}</span><span class="nm">${esc(id ? name : '—')}</span>${pct}</button>`;
+      return `<button type="button" class="uc-slot${id ? '' : ' empty'}${meSlotSel === s ? ' on' : ''}" data-slot="${esc(s)}"${id ? '' : ' disabled'} title="${esc(lab + (id ? ': ' + name : ': пусто') + (shl ? ' +' + shl : '') + (tip ? ' — ' + tip : ''))}">${shB}${ic}<span class="sn">${esc(lab)}</span><span class="nm">${esc(id ? name : '—')}</span>${(() => { const b = id && me.shb && me.shb[id]; if (!b) return ''; const t = [b[1] ? `+${b[1]} урона` : '', b[2] ? `+${b[2]} магии` : '', b[3] ? `+${b[3]} HP` : '', b[4] ? `+${b[4]} защ.` : ''].filter(Boolean).join(' · '); return t ? `<span style="display:block;color:#7fe07a;font-weight:800;font-size:11px">✦ ${t}</span>` : ''; })()}${pct}</button>`; /* 6.12z8: что дала заточка — зелёным */
     }).join('');
     let detail = '';
     if (meSlotSel && eqOn[meSlotSel]) {
       const id = eqOn[meSlotSel], name = eqN[id] || id, tip = eqT[id] || '', d = drById[id];
       const lab = slotLab(meSlotSel, name);
-      detail = `<div class="uc-detail show"><b>${esc(lab)}:</b> ${esc(name)}${tip ? ` — ${esc(tip)}` : ''}`
+      const sb9 = me.shb && me.shb[id], shTxt = sb9 ? [sb9[1] ? `+${sb9[1]} урона` : '', sb9[2] ? `+${sb9[2]} магии` : '', sb9[3] ? `+${sb9[3]} HP` : '', sb9[4] ? `+${sb9[4]} защиты` : ''].filter(Boolean).join(', ') : ''; /* 6.12z8 */
+      detail = `<div class="uc-detail show"><b>${esc(lab)}:</b> ${esc(name)}${sb9 ? ` <b style="color:#ffd27a">+${sb9[0]}</b>` : ''}${tip ? ` — ${esc(tip)}` : ''}${sb9 ? ` <b style="color:#7fe07a;font-weight:800">✦ заточка +${sb9[0]}: ${esc(shTxt || 'на этом уровне прибавки нет')}</b>` : ''}`
         + (d ? ` · прочность ${esc(d.pct)}% · ${esc(d.cost)} з`
           + ` <button type="button" class="small ivrf" data-rep="${esc(d.s)}" data-cost="${+d.cost || 0}" data-repname="${esc(name)}">Починить · ${esc(d.cost)} з</button>` : ' · целое')
         + `</div>`;
