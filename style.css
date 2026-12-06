@@ -492,3 +492,5 @@ button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;bo
 .bst-info li:first-child{border-top:0}.bst-info .bt-li{text-align:center}
 .bst-info .bi-foot{padding:9px 12px;border-radius:12px;background:rgba(255,210,74,.1);border:1px solid rgba(255,210,74,.45);font-size:13px;color:#ffe9a8}
 .bst-info a.bi-link{color:#ffd24a;font-weight:700;text-decoration:underline;text-underline-offset:3px}.bst-info a.bi-link:hover{color:#fff3b0}
+
+@media(min-width:480px){.sopts>button.solo{grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}} /* 6.12: непарная кнопка — по центру */
