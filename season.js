@@ -85,7 +85,7 @@
         <div class="sh-sub">сейчас: ${bonusTxt(d.slot, q.id, cur)}${max ? '' : ` · после: <b>${bonusTxt(d.slot, q.id, tgt)}</b>`}</div></div></div>
       ${body}${res}
       <div class="sh-btns">${go}<button type="button" class="sec" data-close="1">${lastRes ? 'Закрыть' : 'Отмена'}</button></div>
-      <div class="sh-note">Точить можно только вне похода и боя. Прочность не меняется, сломанная вещь (0%) не даёт и бонус заточки. В чате: <code>!заточка ${SLOT_RU[d.slot]}</code></div>
+      <div class="sh-note">Точить можно только вне похода и боя и только целую вещь (прочность 100%) — изношенную сначала почини. Прочность не меняется, сломанная вещь (0%) не даёт и бонус заточки. В чате: <code>!заточка ${SLOT_RU[d.slot]}</code></div>
     </div></div>`;
   }
   function showDlg() { removeDlg(); if (!dlg) return; document.body.insertAdjacentHTML('beforeend', dlgHtml()); }

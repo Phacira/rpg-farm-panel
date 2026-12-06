@@ -204,7 +204,7 @@
     }
     // лес: все походы — одна кнопка
     if (D.forest) {
-      const hikes = D.forest.filter(d => Array.isArray(d) && (d[2] === 'поход' || d[2] === 'пати'));
+      const hikes = D.forest.filter(d => Array.isArray(d) && (d[2] === 'поход' || d[2] === 'пати') && typeof d[3] !== 'function'); /* 6.12x: инструкция «Мини-игры» — не поход */
       const gd = (D.camp || []).find(d => Array.isArray(d) && d[2] === 'гильдия');
       let gh = null; try { gh = gd && typeof gd[3] === 'function' ? gd[3]().find(o => /Гильд-поход/.test(o.label || '')) : null; } catch (e) { }
       if (hikes.length) {
@@ -241,10 +241,12 @@
   function chips() {
     const u0 = document.getElementById('bsUnit'), me = meNow(); if (!u0) return; const u = u0.querySelector('.unit-main') || u0;
     const old = u0.querySelector(':scope > .b-chips'); if (old && u !== u0) old.remove();
-    let c = u.querySelector('.b-chips'); if (!me || (!me.bed && !me.mg)) { if (c) c.remove(); return; }
+    let c = u.querySelector('.b-chips'); if (!me || (!me.bed && !me.mg && !me.fe && !me.fbd && !me.ck)) { if (c) c.remove(); return; }
     const b = me.bed, mg = me.mg, out = [];
     if (b) out.push(b.bugs ? ['bug', 'жуки!', 'warn'] : b.st === 2 ? ['basket', 'созрело', 'ok'] : b.st === 1 ? ['sprout', b.left > 0 ? mins(b.left) : 'растёт', ''] : ['sprout', 'пусто', 'mute']);
     if (me.ck) out.push(['pot', (me.ck[3] > 1 ? me.ck[3] + '× ' : '') + mmss(me.ck[1]), '']);
+    if (me.fe) out.push(['pot', '+' + me.fe[0] + '% · ' + me.fe[1] + ' волн', 'ok']); /* 6.12z: бафф общего котла */
+    if (me.fbd) out.push(['pot', me.fbd[0] + '% · ' + me.fbd[1] + ' волн', 'warn']); /* 6.12z2: испорченный котёл */
     if (mg) out.push(['star4', mg.left + '/' + mg.max + (mg.cd > 0 && mg.left ? ' · ' + mins(mg.cd) : ''), mg.left && !(mg.cd > 0) ? 'ok' : 'mute']);
     const html = out.map(([i, t, k]) => `<span class="b-chip ${k}">${window.BetaIcon(i)}${t}</span>`).join('');
     if (!c) { c = document.createElement('div'); c.className = 'b-chips'; u.appendChild(c); }

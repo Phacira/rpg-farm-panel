@@ -635,7 +635,8 @@
       const d = id && drById[id], tip = id ? (eqT[id] || '') : 'пусто';
       const ic = id ? (icOn() && eqIcK(id) ? icImg(eqIcK(id)) : `<span class="vegi icfb">${slotIc(s, name)}</span>`) : `<span class="vegi icfb">${SLOT_IC[s] || '▫️'}</span>`;
       const pct = d ? `<span class="pct${d.pct >= 70 ? ' hi' : ''}">${esc(d.pct)}%</span>` : (id ? '<span class="pct hi">100%</span>' : '');
-      return `<button type="button" class="uc-slot${id ? '' : ' empty'}${meSlotSel === s ? ' on' : ''}" data-slot="${esc(s)}"${id ? '' : ' disabled'} title="${esc(lab + (id ? ': ' + name : ': пусто') + (tip ? ' — ' + tip : ''))}">${ic}<span class="sn">${esc(lab)}</span><span class="nm">${esc(id ? name : '—')}</span>${pct}</button>`;
+      const shl = id && me.shp && me.shp.m ? +me.shp.m[id] || 0 : 0, shB = shl > 0 ? `<span class="shlv${shl >= 8 ? ' hi' : shl >= 6 ? ' mid' : ''}" title="заточка +${shl}">+${shl}</span>` : ''; /* 6.12z5: уровень заточки на предмете */
+      return `<button type="button" class="uc-slot${id ? '' : ' empty'}${meSlotSel === s ? ' on' : ''}" data-slot="${esc(s)}"${id ? '' : ' disabled'} title="${esc(lab + (id ? ': ' + name : ': пусто') + (shl ? ' +' + shl : '') + (tip ? ' — ' + tip : ''))}">${shB}${ic}<span class="sn">${esc(lab)}</span><span class="nm">${esc(id ? name : '—')}</span>${pct}</button>`;
     }).join('');
     let detail = '';
     if (meSlotSel && eqOn[meSlotSel]) {
@@ -1049,3 +1050,4 @@
     render, cardHtml: me => card(me), logHtml, heroPic, bossTimerText, fightsHtml, partyHtml, esc
   };
 })();
+(function () { const c = document.createElement('style'); c.textContent = '.uc-slot{position:relative}.uc-slot .shlv{position:absolute;top:5px;right:6px;padding:1px 7px;border-radius:999px;background:linear-gradient(#ffe08a,#d8a23a);color:#3a2408;font:800 13px/1.3 Rubik,system-ui,sans-serif;box-shadow:0 0 0 1px #7a5a1e,0 0 8px rgba(255,210,120,.45);z-index:2}.uc-slot .shlv.mid{background:linear-gradient(#ffd0a0,#e07a3a);color:#3a1408}.uc-slot .shlv.hi{background:linear-gradient(#f0c8ff,#a45ad8);color:#fff;box-shadow:0 0 0 1px #5a2a7a,0 0 10px rgba(210,150,255,.7)}'; document.head.appendChild(c); })(); /* 6.12z5 */

@@ -419,9 +419,9 @@
   function bgOf(l, st) {
     if (l === 'dungeon') { const r9 = dngRunOf(st), th9 = (st && st.dths && st.dths[r9]) || (st && st.dth) || ''; return 'img/dungeon/bg_' + (/^[a-z]{3,10}$/.test(th9) ? th9 : 'crypt') + '.jpg?v=d1'; }
     if (false) return 'img/dungeon/bg_' + (st && /^[a-z]{3,10}$/.test(st.dth || '') ? st.dth : 'crypt') + '.jpg?v=d1'; /* 6.12i: зал подземелья — тот, где идёт поход */
-    if (winterOn(st)) { const k = l === 'boss' && st.boss && st.boss.lair && /^boss_[a-z0-9_]{1,24}$/.test(st.boss.lair) ? st.boss.lair : (l || 'camp'); if (WINTER_BG[k]) return 'img/winter/' + k + '.jpg?v=w1'; }
+    if (winterOn(st)) { const k = l === 'boss' && st.boss && st.boss.lair && /^boss_[a-z0-9_]{1,24}$/.test(st.boss.lair) ? st.boss.lair : (l || 'camp'); if (WINTER_BG[k]) return 'img/winter/' + k + '.jpg?v=' + (k === 'garden' ? 'w2' : 'w1'); } /* 6.12z: огород без котла */
     if (l === 'boss' && st && st.boss && st.boss.lair && /^boss_[a-z0-9_]{1,24}$/.test(st.boss.lair)) return 'img/' + st.boss.lair + '.jpg?v=live6';
-    return 'img/' + (l || 'camp') + '.jpg?v=' + (l === 'camp' || !l ? 'live1' : l === 'garden' ? 'live2' : l === 'town' ? 'live3' : l === 'forest' ? 'live4' : l === 'boss' ? 'live6' : l === 'lake' ? 'lake1' : 'bs518');
+    return 'img/' + (l || 'camp') + '.jpg?v=' + (l === 'camp' || !l ? 'live1' : l === 'garden' ? 'live2b' : l === 'town' ? 'live3' : l === 'forest' ? 'live4' : l === 'boss' ? 'live6' : l === 'lake' ? 'lake1' : 'bs518');
   }
 
   let lastDefs = [], lastMore = [], sheetKind = '', tipCmds = new Set();
@@ -431,10 +431,10 @@
     let list = (D[c.tab === 'dungeon' ? 'forest' : c.tab] || []).slice(); /* 6.12i: в подземелье — те же кнопки, что в лесу (там и «Подземелье») */
     if (c.tab === 'camp') {
       const have = new Set(list.map(d => d[2]));
-      (D.forest || []).forEach(d => { if (/^(поход|пати|ход)$/.test(d[2]) && !have.has(d[2])) { list.push(d); have.add(d[2]); } });
+      (D.forest || []).forEach(d => { if (!Array.isArray(d) || (d[2] === 'поход' && typeof d[3] === 'function')) return; /* «Мини-игры» — инструкция, не поход */ const k = d[1] === 'Походы' ? 'поход' : d[2]; if (/^(поход|пати|ход)$/.test(k) && !have.has(k)) { list.push(d); have.add(k); } }); /* 6.12x: бета собирает походы в одну кнопку «Походы» — в лагере тоже она */
       // «В поход» и «Пати» — в начало, как в макете
       const pri = ['поход', 'пати', 'ход'];
-      list = list.slice().sort((a, b) => (pri.indexOf(a[2]) + 1 || 99) - (pri.indexOf(b[2]) + 1 || 99));
+      const pk = d => d[1] === 'Походы' ? 'поход' : d[2]; list = list.slice().sort((a, b) => (pri.indexOf(pk(a)) + 1 || 99) - (pri.indexOf(pk(b)) + 1 || 99));
     }
     list = list.concat([
       { _ui: 'inv', 0: '🎒', 1: 'Инвентарь', 4: '' },
@@ -654,7 +654,7 @@
     set('.unit-sub', sub);
     setW('.bar.hp i', hp / mhp * 100); set('.bar.hp span', 'HP ' + hp + '/' + mhp);
     setW('.bar.xp i', xp / xpN * 100); set('.bar.xp span', 'Опыт ' + xp + '/' + xpN);
-    set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0));
+    set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0)); { const f9 = el.querySelector('.ur-f'); if (f9) f9.title = 'Блюда: действующие и в запасе'; }
     paintHead(el.querySelector('canvas'), sprFromMe(me));
     { const r9 = me.rl, on = r9 && r9.on, port = el.querySelector('.port'); let ri = el.querySelector(':scope > .relb'); // 4.12: надетая реликвия — значок на аватарке
       if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; } } }
@@ -2151,3 +2151,17 @@
 })();
 
 (function () { const st = document.createElement('style'); st.textContent = '#bs.phone-p .actionbar button .sub{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.1;padding:0 2px;text-overflow:clip!important;max-width:100%!important;text-align:center}#bs.phone-p .actionbar button .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'; document.head.appendChild(st); })(); // 27.11: подписи на телефоне в 2 строки, не вылезают за кнопку
+/* 6.12x: отдельная кнопка «В лагерь» в карточке героя — с любого экрана, не в панели локации */
+setInterval(() => { try { const bs = document.getElementById('bs'), u = document.getElementById('bsUnit'); if (!bs || !u) return; const P = window.__panel, st = P && P.state, me = st && st.me;
+  const loc = bs.dataset.view || '', show = !!(me && me.n) && !/^(camp|dungeon|boss)$/.test(loc) && !bs.hidden; let b = document.getElementById('bsCampGo');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'bsCampGo'; b.textContent = '🔥 В лагерь'; b.title = 'отправить героя к костру восстанавливаться';
+    if (!document.getElementById('bsCampGoCss')) { const c = document.createElement('style'); c.id = 'bsCampGoCss'; c.textContent = '#bs #bsCampGo{display:inline-block!important;width:auto!important;height:auto!important;min-height:0!important;margin:6px 0 0!important;padding:3px 10px!important;border-radius:999px!important;border:1px solid #c99b4a!important;background:linear-gradient(#7a4b22,#5a3416)!important;color:#fff!important;font:600 12px/1.3 Rubik,system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer}#bs #bsCampGo[hidden]{display:none!important}'; document.head.appendChild(c); }
+    b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; b.textContent = '…'; try { if (window.PanelActions) PanelActions.fire('купить', 'лагерь', 'В лагерь'); } catch (e) {} setTimeout(() => { b.disabled = false; b.textContent = '🔥 В лагерь'; }, 2500); }); }
+  const host = u.querySelector('.unit-main') || u; if (b.parentElement !== host) host.appendChild(b); b.hidden = !show; } catch (e) {} }, 700);
+/* 6.12z: общий котёл — плашка сверху в лагере, как в OBS */
+setInterval(() => { try { const bs = document.getElementById('bs'); if (!bs) return; const P = window.__panel, st = P && P.state, pot = st && st.ref && st.ref.pot; let el = document.getElementById('bsPot');
+  const show = !!pot && !bs.hidden && (bs.dataset.view || '') === 'camp';
+  if (!el) { el = document.createElement('div'); el.id = 'bsPot'; el.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:5;background:rgba(30,18,10,.85);border:2px solid #c99b4a;border-radius:14px;padding:6px 16px;text-align:center;pointer-events:none;font:600 15px Rubik,system-ui,sans-serif;color:#ffd27a;white-space:nowrap'; bs.appendChild(el); }
+  el.hidden = !show; if (!show) return; const L = Math.max(0, Math.ceil((pot[1] - Date.now()) / 1000));
+  const h = '🍲 Общий котёл · ' + pot[0] + ' в котле · ' + Math.floor(L / 60) + ':' + String(L % 60).padStart(2, '0') + '<div style="font-weight:500;font-size:13px;color:#f3e6c8">бафф сейчас: +' + pot[2] + '% урона и HP на ' + pot[3] + ' волн · кнопка «Котёл»</div>';
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } } catch (e) {} }, 500);
