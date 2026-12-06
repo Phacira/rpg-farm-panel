@@ -73,7 +73,7 @@
     person: ['<circle cx="10" cy="6" r="3.2"/><path d="M4 17.5c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2"/>', '']
   };
   const MAP = {
-    '🎣': 'rod', '🏘': 'town', '🏠': 'town', '🌱': 'sprout', '🔥': 'fire', '🌲': 'tree', '👹': 'boss', '👾': 'boss', '🎒': 'bag', '📚': 'book', '📜': 'scroll', '🆕': 'news',
+    '🎣': 'rod', '🏘': 'town', '🏠': 'town', '🌱': 'sprout', '🔥': 'fire', '🌲': 'tree', '👹': 'boss', '👾': 'boss', '🎒': 'bag', '📚': 'trophy', /* 6.12z7: коллекции — не та же книжка, что «Как играть» */ '📜': 'scroll', '🆕': 'news',
     '📋': 'list', '⚒': 'anvil', '🔨': 'hammer', '🔧': 'wrench', '🏗': 'build', '💰': 'coin', '🪙': 'coin', '🍲': 'pot', '⚔': 'swords',
     '🗡': 'sword', '🏰': 'castle', '🏛': 'castle', '🧪': 'flask', '✨': 'star4', '✦': 'star4', '💫': 'star4', '🏆': 'trophy', '🥇': 'medal', '🥈': 'medal',
     '🥉': 'medal', '🏅': 'medal', '🎖': 'medal', '🍀': 'clover', '🛡': 'shield', '🎯': 'target', '🪵': 'log', '🪨': 'rock', '🎲': 'dice',

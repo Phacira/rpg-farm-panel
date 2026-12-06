@@ -212,7 +212,7 @@
   const vegImg = (id, alt) => `<img class="vegi" src="img/veg/${id}.png" alt="${esc(alt || '')}">`;
   // 1.12: улов рыбалки — своя вкладка «Рыба» в инвентаре (me.fs.bag: id → штук)
   const FISH_NM = { karas: 'Карась', okun: 'Окунь', yorsh: 'Ёрш', shuka: 'Щука', som: 'Сом', karp: 'Новогодний карп', zolotaya: 'Золотая рыбка', boot: 'Старый сапог', hook: 'Ржавый крючок' };
-  const fishList = me => Object.entries((me.fs && me.fs.bag) || {}).filter(([, n]) => +n > 0).map(([id, n]) => ({ id, n: +n, nm: FISH_NM[id] || id, html: `<img class="vegi ic fishi" src="img/fish/${esc(id)}.png?v=1" alt="" onerror="this.replaceWith('🐟')">` }));
+  const fishList = me => Object.entries((me.fs && me.fs.bag) || {}).filter(([, n]) => +n > 0).map(([id, n]) => ({ id, n: +n, nm: FISH_NM[id] || id, html: `<img class="vegi ic fishi" src="img/fish/${esc(id)}.png?v=2" alt="" onerror="this.replaceWith('🐟')">` }));
   const FISH_TIP = 'продать или приготовить: Озеро → «Продать рыбу», котёл → рыбное блюдо';
   window.__vegImg = vegImg;
   // v7panel20 п.7: железо — серый слиток (тот же пиксельный набор, что в игре) вместо ⛓️
@@ -439,7 +439,7 @@
   function statHtml(me) {
     // v7panel45b: без дубля HP-бара и «Броня: нет»; (+N) в подписи HP
     const sr = (me.sr || []).filter(r => !/^(Семена|Готовка|Уровень|Золото|Здоровье|Броня)$/.test(r[1]));
-    return `<div class="uc-stats">${sr.map(([i, n, v]) => `<div><span class="k">${esc(i)} ${esc(n)}</span><em>${esc(v)}</em></div>`).join('') || '<div class="dim">нет данных</div>'}</div>`;
+    return `<div class="uc-stats">${sr.map(([i, n, v]) => `<div><span class="k">${esc(i)} ${esc(n)}</span><em>${esc(v).replace(/✦ заточка \+[\d.]+/g, m => `<b style="color:#7fe07a;font-weight:800">${m}</b>`)}</em></div>`).join('') || '<div class="dim">нет данных</div>'}</div>`;
   }
   // v7panel20 п.8: журнал боя на пульте — последние 15 мин (ref.log от игры), прокрутка, фильтр «мои/все», повторы подряд — «×N»
   let logMine = false;

@@ -52,7 +52,7 @@
     const o = el(); st = 'bite'; tok = fs.tok; fishD = +fs.d || 0.3; zoneH = +fs.z || 0.2; name = fs.nm || 'Рыба'; until = Date.now() + Math.max(3, +fs.left || 20) * 1000;
     o.hidden = false; o.classList.remove('play', 'done'); document.body.classList.add('fishing');
     $('#foTitle').textContent = 'Клюёт!'; $('#foHint').textContent = 'Жми в любом месте, чтобы подсечь!'; $('#foArea').style.visibility = 'hidden';
-    const f = $('#foFish'); fid = fs.f || ''; f.innerHTML = fid && fid !== 'chest' ? `<img src="img/fish/${fid}.png?v=1" alt="" onerror="this.replaceWith('🐟')">` : (ICON[fid] || '🐟'); f.style.filter = fid === 'karp' ? FILT.karp : ''; // 28.11: картинки рыб
+    const f = $('#foFish'); fid = fs.f || ''; f.innerHTML = fid && fid !== 'chest' ? `<img src="img/fish/${fid}.png?v=2" alt="" onerror="this.replaceWith('🐟')">` : (ICON[fid] || '🐟'); f.style.filter = fid === 'karp' ? FILT.karp : ''; // 28.11: картинки рыб
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
   }
   function start() {
@@ -62,7 +62,7 @@
   }
   function finish(ok) {
     st = 'done'; hold = false; cancelAnimationFrame(raf); send(ok ? 'ок' : 'срыв');
-    $('#fishOv').classList.add('done'); $('#foTitle').textContent = ok ? 'Есть!' : 'Сорвалась…'; $('#foHint').textContent = ok ? `${name} на крючке — смотри улов в игре` : `${name} ушла подо лёд`; if (ok && fid && fid !== 'chest') $('#foHint').insertAdjacentHTML('afterbegin', `<img class="fo-big" src="img/fish/${fid}.png?v=1" alt="">`);
+    $('#fishOv').classList.add('done'); $('#foTitle').textContent = ok ? 'Есть!' : 'Сорвалась…'; $('#foHint').textContent = ok ? `${name} на крючке — смотри улов в игре` : `${name} ушла подо лёд`; if (ok && fid && fid !== 'chest') $('#foHint').insertAdjacentHTML('afterbegin', `<img class="fo-big" src="img/fish/${fid}.png?v=2" alt="">`);
     setTimeout(close, 2200);
   }
   function tick(t) {
@@ -99,7 +99,7 @@
   let wishEl = null, wishSent = false;
   function wishOpen(left) {
     if (!wishEl) { el(); wishEl = document.createElement('div'); wishEl.id = 'wishOv';
-      wishEl.innerHTML = '<div class="fo-card wish"><img class="fo-big" src="img/fish/zolotaya.png?v=1" alt=""><div class="fo-title">✨ Золотая рыбка!</div><div class="fo-hint">«Отпусти меня — исполню любое желание…»</div>' +
+      wishEl.innerHTML = '<div class="fo-card wish"><img class="fo-big" src="img/fish/zolotaya.png?v=2" alt=""><div class="fo-title">✨ Золотая рыбка!</div><div class="fo-hint">«Отпусти меня — исполню любое желание…»</div>' +
         '<div class="wish-b"><button type="button" data-w="1">🪙 Мешочек золота<small>+150 з</small></button><button type="button" data-w="2">🎣 Мастерство<small>+1 уровень рыбалки</small></button><button type="button" data-w="3">🍀 Удача рыбака<small>3 заброса — редкая рыба ×2</small></button></div><div class="fo-hint" id="wishT"></div></div>';
       document.body.appendChild(wishEl);
       wishEl.addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if (!b || wishSent) return; wishSent = true; try { if (window.PanelActions) PanelActions.fire('желание', b.dataset.w, 'Золотая рыбка'); } catch (x) {} wishEl.classList.add('done'); setTimeout(wishClose, 900); }); }
