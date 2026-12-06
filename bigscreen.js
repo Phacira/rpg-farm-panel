@@ -692,6 +692,7 @@
   const BST_IC = ['', '🌱', '🚜', '👑'];
   // 5.12: уведомления — плашка под карточкой героя, пока не открыли
   function fillNotes(c) { const root = $('#bs'); if (!root) return; if (c) window.__ntLastC = c; else c = window.__ntLastC; const me = c && c.me, L = ((me && me.nt) || []).filter(n => !(window.__ntRead && window.__ntRead.has(String(n[0])))); /* 6.12: открытые уведомления больше не висят */
+    { const R0 = window.__ntRead, all = (me && me.nt) || []; if (R0 && all.length && all.every(n => R0.has(String(n[0]))) && Date.now() - (window.__ntResend || 0) > 20000) { window.__ntResend = Date.now(); try { window.__panelSend && window.__panelSend({ type: 'cmd', id: 'nt' + Date.now(), cmd: 'купить', arg: 'прочитано все' }); } catch (e) {} } } /* 6.12z14: игра ещё помнит прочитанные (команда не дошла — откат команд) — повторяем раз в 20 с */
     { const u0 = $('#bsUnit'); if (u0 && window.ResizeObserver && !u0.__ntRO) { u0.__ntRO = new ResizeObserver(() => { try { fillNotes(); fillThanks(); } catch (e) {} }); u0.__ntRO.observe(u0); } }
     let el = $('#bsNotes'); if (!el) { el = document.createElement('div'); el.id = 'bsNotes'; el.className = 'bst-thx bnt'; el.addEventListener('click', () => { const P = window.__panel; if (window.__notesOpen && P && P.state) window.__notesOpen(P.state.me); el.hidden = true; }); root.appendChild(el); }
     el.hidden = !L.length; if (!L.length) return;
