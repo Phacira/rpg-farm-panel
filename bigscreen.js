@@ -415,6 +415,11 @@
   let WLAST = (() => { try { return localStorage.getItem('bs_winter') === '1'; } catch (e) { return false; } })(); // 5.12: пока снимок не пришёл — помним, была ли зима (раньше на секунду мелькала осень)
   function winterOn(st) { const ref = st && st.ref; if (!ref || !('wn' in ref)) return WFORCE || WLAST; const on = !!(ref.wn && ref.wn.on); if (on !== WLAST) { WLAST = on; try { localStorage.setItem('bs_winter', on ? '1' : '0'); } catch (e) { } } return WFORCE || on; }
   /* 6.12k: в подземелье — только свой отряд: [24] у героя и [5] у моба — номер отряда; без героя в подземелье — отряд, что сейчас в OBS */
+  /* 6.12z16: ловушка подземелья — надпись и цветной туман, как в OBS */
+  setInterval(() => { try { const bs = document.getElementById('bs'), st = window.__panel && window.__panel.state; if (!bs || !st || (bs.dataset.view || '') !== 'dungeon') return; const T = st.ref && st.ref.dtrap; if (!T) return; const r = dngRunOf(st) || st.drun, k = r && T[r] ? r : Object.keys(T)[0], v = k && T[k]; if (!v || window.__dtrapT === v[3]) return; window.__dtrapT = v[3]; if (Date.now() - v[3] > 6000) return;
+    const C = { poison: '156,255,90', spikes: '255,176,138', crystal: '159,232,255', lava: '255,138,58' }[v[0]] || '182,255,122'; let el = document.getElementById('bsTrap'); if (!el) { el = document.createElement('div'); el.id = 'bsTrap'; el.style.cssText = 'position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .4s'; bs.appendChild(el); }
+    el.innerHTML = '<div style="position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to bottom,rgba(' + C + ',0),rgba(' + C + ',.32))"></div><div style="position:absolute;left:50%;top:32%;transform:translateX(-50%);font:800 30px Rubik,system-ui,sans-serif;color:rgb(' + C + ');text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);white-space:nowrap">' + v[1] + ' Ловушка: ' + String(v[2]).replace(/[<>&]/g, '') + '!</div>';
+    el.style.opacity = '1'; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { el.hidden = true; }, 450); }, 2600); } catch (e) {} }, 400);
   function dngRunOf(st) { const L = (st && st.locs && st.locs.dungeon) || [], me = st && st.me && String(st.me.n || st.me.name || st.me.u || '').toLowerCase(), r = me && L.find(t => String(t[0]).toLowerCase() === me); return (r && r[24]) || (st && st.drun) || ''; }
   function bgOf(l, st) {
     if (l === 'dungeon') { const r9 = dngRunOf(st), R9 = (st && st.ref) || {}, th9 = (st && st.dths && st.dths[r9]) || (R9.dths && R9.dths[r9]) || (st && st.dth) || R9.dth || ''; /* 6.12z15: через ретранслятор зал приходит в ref */ return 'img/dungeon/bg_' + (/^[a-z]{3,10}$/.test(th9) ? th9 : 'crypt') + '.jpg?v=d1'; }
@@ -1575,7 +1580,7 @@
           if (seenFx.has('a:' + id)) return;
           seenFx.add('a:' + id); keep();
         }
-        if (aloc && aloc !== loc && aloc !== 'all') return;
+        if (aloc && aloc !== loc && aloc !== 'all' && !(aloc === 'dng_off' && loc === 'dungeon')) return; // 6.12: отряд, который OBS сейчас не показывает, шлёт dng_off — на сайте это твой бой, удары мобов нужны
         const want = (kind === 'mh' || kind === 'ma' || kind === 'md') ? 'mob' : (kind === 'l' || kind === 'h' || kind === 'd' || kind === 'wf') ? 'hero' : '';
         pending.push({ t: (id != null && a[1]) ? +a[1] : now, go: function () { findActors(who).filter(it => !want || it.kind === want).forEach(it => pulseKind(it, kind)); bossReact(kind, aloc || loc); } });
       });
@@ -1632,7 +1637,7 @@
     if (me) {
       const node = actorTween.nodes['h:' + me.n] || actorTween.nodes['h:' + String(me.n || '').toLowerCase()];
       const hx = node ? node.x : 900, hy = node ? node.y : 970;
-      if (node && (node.hp == null) && me.hp != null && (loc === 'forest' || loc === 'boss')) {
+      if (node && (node.hp == null) && me.hp != null && (loc === 'forest' || loc === 'boss' || loc === 'dungeon')) {
         const pk = 'me:' + me.n;
         if (inferMem.hp[pk] != null && me.hp < inferMem.hp[pk] - 0.4) {
           spawnFloat(hx - 20, hy - 90, '-' + Math.round(inferMem.hp[pk] - me.hp), '#ff7a6a', 30);

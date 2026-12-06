@@ -101,7 +101,7 @@
     setInterval(() => {
       const phone = innerWidth < 760 || (matchMedia && matchMedia('(pointer:coarse)').matches), bs = document.body.classList.contains('bs-on');
       const port = !phone && bs && document.querySelector('#bsUnit .port'), uf = port && port.parentElement;
-      const mb = document.getElementById('musBtn'); // 27.11: кнопка музыки (зима) — рядом с колокольчиком, без обводки; на маленьком пульте с ПК — как была
+      const mb = (window.__musBtnEl = document.getElementById('musBtn') || window.__musBtnEl); // 6.12: держим ссылку — меню справа внизу перерисовывается и выкидывало кнопку; 27.11: кнопка музыки (зима) — рядом с колокольчиком, без обводки; на маленьком пульте с ПК — как была
       const mic = !phone && bs && document.querySelector('#bsMicro'); // 5.12: большой экран на ПК — колокольчик и музыка к кнопкам справа внизу
       if (mic) { const R0 = { position: 'relative', left: 'auto', top: 'auto', right: 'auto', bottom: 'auto' }; if (b.parentElement !== mic) mic.insertBefore(b, mic.firstChild); Object.assign(b.style, R0); b.classList.add('inmic'); if (mb) { if (mb.parentElement !== mic) mic.insertBefore(mb, b.nextSibling); mb.classList.add('paired', 'inmic'); Object.assign(mb.style, R0); } return; }
       if (port) { if (b.parentElement !== uf) uf.appendChild(b); const c = port.offsetLeft + port.offsetWidth / 2, top = Math.round(port.offsetTop + port.offsetHeight + 2) + 'px';
