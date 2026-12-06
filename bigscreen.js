@@ -259,8 +259,9 @@
     document.addEventListener('touchmove', function (e) {
       if (!on) return;
       const ok = e.target.closest && e.target.closest('#bs .dock-pane, #bs .log-body, #bs .inv-body, #bs .sheet-body, #bs .actionbar, #bs .window, #bs .bossbar, #bs .qdone, #bs .bsp-col, #sheet, .sheet, .overlay'); // n2: окна кузницы/пульта и список заданий тоже листаются пальцем
-      if (!ok) e.preventDefault();
+      if (!ok && !scrollUp(e.target)) e.preventDefault(); /* 6.12x: любое окно с прокруткой листается пальцем (гайды, рыбалка, эльфы, бусти и т. д.) */
     }, { passive: false });
+    function scrollUp(el) { for (let n = el; n && n !== document.body && n.nodeType === 1; n = n.parentElement) { if (n.id === 'bs' || n.id === 'bsStage') return false; const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) && (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1)) return true; } return false; }
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => { if (on) requestLayout(); });
       ['bsBoss', 'bsBar', 'bsDock'].forEach(id => { const n = document.getElementById(id); if (n) ro.observe(n); });
@@ -892,12 +893,21 @@
   function hiResParty(root, c) { // 27.11: в блоке «Пати» — крупные спрайты h7 вместо мелких 64px
     try { root.querySelectorAll('.bsPtyFull .pm[title]').forEach(pm => { const n = String(pm.getAttribute('title') || '').replace(/ — выбыл$/, ''), t = findHeroTup(c && c.state, n); const u = t && sprUrl(t); if (!u) return;
       const old = pm.querySelector('.hpic'); if (!old || old.dataset.hr === u) return; const im = document.createElement('img'); im.className = 'hpic sm'; im.dataset.hr = u; im.src = u; im.alt = ''; old.replaceWith(im); }); } catch (e) {} }
+  // 6.12u: очередь в подземелье — тот же вид, что у пати
+  function dngQOf(c) { const d = c && c.ref && c.ref.dq; return d && (+d.qn || (d.q || []).length) ? d : null; }
+  function dngQHtml(c, D) {
+    const sz = +D.sz || 5, qn = +D.qn || (D.q || []).length, stt = qn >= sz ? 'отряд собран — уходит' : (+D.left > 0 ? 'спуск через ' + fmtPtyLeft(+D.left) : 'набор идёт');
+    const rows = partyRows({ ref: { pty: { q: D.q || [] } }, state: c.state, user: c.user, me: c.me });
+    const cnt = Math.min(qn, sz) + '/' + sz + (qn > sz ? ' +' + (qn - sz) : '') + (qn < sz && +D.left > 0 ? ' · ' + fmtPtyLeft(+D.left) : '');
+    return '<header>🗝 Очередь в подземелье<span class="pcnt">' + esc(cnt) + '</span></header><div class="ph-sub">' + esc(stt) + '</div><ul class="qlist">' + rows.join('') + '</ul>';
+  }
   function fillParty(c) {
     const el = $('#bsParty'), chip = $('#bsPartyChip');
     const P = ptyOf(c), GH = g9HikeOf(c);
     const inCamp = bsLoc === 'camp';
     const q = (P && P.q) || [], qn = +((P && P.qn) || q.length), sz = +((P && P.sz) || 3);
-    const show = !!(P && (qn > 0 || inCamp)) || !!GH;
+    const DQ = dngQOf(c);
+    const show = !!(P && (qn > 0 || inCamp)) || !!GH || !!DQ;
     if (el) {
       if (!show) { el.hidden = true; el.innerHTML = ''; }
       else {
@@ -914,14 +924,18 @@
         else if (GH) { const gc = Math.min(+GH.hq, +GH.hmax || 5) + '/' + (+GH.hmax || 5) + (+GH.hsec > 0 ? ' · ' + fmtPtyLeft(+GH.hsec) : '');
           const hp = '<header>🏰 Гильд-поход<span class="pcnt">' + esc(gc) + '</span></header>' + g9HikeHtml(c, GH);
           el.innerHTML = (P && (qn > 0 || inCamp)) ? el.innerHTML + hp : hp; }
+        if (DQ) { const dh = dngQHtml(c, DQ); el.innerHTML = (P && (qn > 0 || inCamp)) || GH ? el.innerHTML + dh : dh; } /* 6.12u */
       }
     }
     const tab = document.querySelector('#bs .party-tab');
     if (tab) tab.hidden = !show;
     if (chip) {
-      const phoneShow = !!(P && qn > 0) || !!GH;
+      const phoneShow = !!(P && qn > 0) || !!GH || !!DQ;
       chip.hidden = !phoneShow;
-      if (GH && !(P && qn > 0)) {
+      if (DQ && !(P && qn > 0) && !GH) { const dsz = +DQ.sz || 5, dn = +DQ.qn || 0;
+        chip.innerHTML = '<span>🗝 Подземелье</span><b>' + esc(Math.min(dn, dsz) + '/' + dsz + (dn < dsz && +DQ.left > 0 ? ' · ' + fmtPtyLeft(+DQ.left) : '')) + '</b>';
+        chip.title = 'Очередь в подземелье';
+      } else if (GH && !(P && qn > 0)) {
         chip.innerHTML = '<span>🏰 Гильд-поход</span><b>' + esc(Math.min(+GH.hq, +GH.hmax || 5) + '/' + (+GH.hmax || 5) + (+GH.hsec > 0 ? ' · ' + fmtPtyLeft(+GH.hsec) : '')) + '</b>';
         chip.title = 'Сбор гильд-похода';
       } else if (phoneShow) {
@@ -1102,7 +1116,8 @@
   }
   /* 6.12r: мобы подземелья на сайте анимированы — лист кадров [кадров, ширина, высота, доля тела, летает] */
   const DSITE = { dng_bats: [18, 297, 200, 0.75, 1], dng_ghost: [13, 235, 220, 0.96, 1], dng_slime: [24, 218, 150, 0.83, 0], dng_beetle: [13, 320, 170, 0.87, 0], dng_skel: [10, 207, 215, 0.71, 0], dng_knight: [9, 403, 335, 0.63, 0], dng_golem: [14, 316, 303, 0.67, 0], dng_batking: [12, 321, 336, 0.42, 1] };
-  (function () { const c = document.createElement('style'); c.textContent = '@keyframes dspr{from{background-position-x:0%}to{background-position-x:100%}}#bs .mob img.dspr{background-repeat:no-repeat;background-size:var(--bsz) 100%;animation:dspr var(--dur) steps(var(--nf),jump-none) infinite;filter:none}#bs .mob.dprop img{filter:none}'; document.head.appendChild(c); })();
+  setInterval(() => { try { const r = window.__panel && window.__panel.state && window.__panel.state.me && window.__panel.state.me.dg && window.__panel.state.me.dg.r, ev = r && r[8]; document.querySelectorAll('#bs .dprop .dvt').forEach(t => { const s = ev && ev[4] ? Math.max(0, Math.ceil((ev[4] - Date.now()) / 1000)) : 0; t.textContent = s ? ' · ' + s + ' с' : ''; }); } catch (e) {} }, 500); /* 6.12w: таймер костра/встречи на сайте */
+  (function () { const c = document.createElement('style'); c.textContent = '@keyframes dspr{from{background-position-x:0%}to{background-position-x:100%}}#bs .mob img.dspr{background-repeat:no-repeat;background-size:var(--bsz) 100%;animation:dspr var(--dur) steps(var(--nf),jump-none) infinite;filter:none}#bs .mob.dprop img{filter:none}#bs .mob.atk img.dspr{animation:dspr var(--dur) steps(var(--nf),jump-none) infinite,bs-dlunge .7s ease-out}#bs .mob.flip.atk img.dspr{animation:dspr var(--dur) steps(var(--nf),jump-none) infinite,bs-dlunge-f .7s ease-out}@keyframes bs-dlunge{0%,100%{transform:translateX(-50%)}40%{transform:translateX(-50%) translateX(-70px)}}@keyframes bs-dlunge-f{0%,100%{transform:translateX(-50%) scaleX(-1)}40%{transform:translateX(-50%) scaleX(-1) translateX(70px)}}'; document.head.appendChild(c); })();
   const DSPR_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   function dsprImg(img, id, mh) { const D = DSITE[id]; if (!D) return false; const [n, fw, fh, bf, fly] = D, w = Math.round(mh * fw / fh);
     img.onerror = null; img.onload = null; img.src = DSPR_PX; img.className = (img.className.replace(/\bdspr\b/, '') + ' dspr').trim();
@@ -1406,9 +1421,9 @@
 
     { /* 6.12r: карта этажа сверху, как в OBS */ const r = l === 'dungeon' && st && st.me && st.me.dg && st.me.dg.r, root = document.getElementById('bs'); let mp = document.getElementById('bsDngMap');
       if (!r || !root) { if (mp) mp.hidden = true; } else {
-        if (!mp) { mp = document.createElement('div'); mp.id = 'bsDngMap'; mp.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:30;background:rgba(18,12,22,.85);border:2px solid #7a5a2e;border-radius:14px;padding:6px 14px 10px;text-align:center;pointer-events:none;font:600 15px Rubik,system-ui,sans-serif;color:#ffd27a'; root.appendChild(mp); }
-        const MD = { dark: '🌑 Тьма', rage: '😡 Ярость', nocamp: '🚫 Без костра', traps2: '⚠ Злые ловушки' }, ic = Array.from(String(r[7] || '').replace(/️/g, '')).filter(c => c.trim()), cur = ic.findIndex((c, i) => i >= 0 && c !== '❔' && false);
-        const h9 = '<div>🗝 Этаж ' + r[0] + (r[6] && MD[r[6]] ? ' · ' + MD[r[6]] : '') + ' · ' + (r[4] > 1 ? 'отряд ' + r[4] : 'соло') + '</div><div style="display:flex;gap:6px;justify-content:center;margin-top:6px">' + ic.map(c => '<span style="display:inline-block;width:34px;height:34px;line-height:34px;border-radius:8px;background:#241a28;font-size:20px">' + c + '</span>').join('') + '</div>';
+        if (!mp) { mp = document.createElement('div'); mp.id = 'bsDngMap'; mp.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:5;background:rgba(18,12,22,.85);border:2px solid #7a5a2e;border-radius:14px;padding:6px 14px 10px;text-align:center;pointer-events:none;font:600 15px Rubik,system-ui,sans-serif;color:#ffd27a'; root.appendChild(mp); }
+        const MD = { dark: '🌑 Тьма', rage: '😡 Ярость', nocamp: '🚫 Без костра', traps2: '⚠ Злые ловушки' }, ic = Array.from(String(r[7] || '').replace(/️/g, '')).filter(c => c.trim()), cur = r[10] != null ? Math.min(+r[10], ic.length - 1) : -1; /* 6.12w: текущая комната */
+        const h9 = '<div>🗝 Этаж ' + r[0] + (r[6] && MD[r[6]] ? ' · ' + MD[r[6]] : '') + ' · ' + (r[4] > 1 ? 'отряд ' + r[4] : 'соло') + '</div><div style="display:flex;gap:6px;justify-content:center;margin-top:6px">' + ic.map((c, i) => '<span style="display:inline-block;width:34px;height:34px;line-height:34px;border-radius:8px;font-size:20px;' + (i === cur ? 'background:#5a3f18;box-shadow:0 0 0 2px #ffd27a' : 'background:#241a28') + (cur >= 0 && i < cur ? ';opacity:.35' : '') + '">' + c + '</span>').join('') + '</div>';
         if (mp.dataset.h !== h9) { mp.dataset.h = h9; mp.innerHTML = h9; } mp.hidden = false; } }
     if (l === 'dungeon') { /* 6.12r: на сайте — костёр, торговец, сундуки, статуя */
       const ev = st && st.me && st.me.dg && st.me.dg.r && st.me.dg.r[8], k9 = ev ? 'dev:' + ev[0] : '';
@@ -1416,7 +1431,7 @@
         if (!it) { const el = document.createElement('div'); el.className = 'mob dprop';
           const P = { camp: '<img src="img/dungeon/dng_campfire.webp?v=1" style="height:300px">', shop: '<img src="img/dungeon/dng_stall.webp?v=1" style="height:300px;left:60px"><img src="img/dungeon/dng_goblin.webp?v=1" style="height:210px;left:-120px">', vault: [0, 1, 2].map(i => '<img src="img/dungeon/dng_chest.webp?v=1" style="height:115px;left:' + (i * 170 - 170) + 'px">').join(''), statue: '<img src="img/dungeon/dng_statue.webp?v=1" style="height:460px;opacity:.85;filter:brightness(.75)">' }[ev[0]] || '';
           const T = { camp: '🔥 Привал у костра', shop: '🧙 Подземный торговец', vault: '💰 Сокровищница', statue: '🗿 Статуя' }[ev[0]] || '';
-          el.innerHTML = P + '<div class="mname" style="bottom:-46px">' + T + '</div>'; box.appendChild(el);
+          el.innerHTML = P + '<div class="mname" style="bottom:-46px">' + T + '<span class="dvt"></span></div>'; box.appendChild(el);
           it = actorTween.nodes[k9] = { el, kind: 'mob', id: k9, x: hx + (ev[0] === 'statue' ? 520 : 400), y: ev[0] === 'statue' ? 1000 : 1130, from: null }; applyActorPos(it); } }
     }
     if (l === 'boss' && st && st.boss && (st.boss.ph === 'fight' || st.boss.ph === 'signup') && st.boss.key) { // v9e: босс виден и во время записи, как на стриме
