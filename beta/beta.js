@@ -18,6 +18,7 @@
     build: ['<path d="M3 17h14M5 17V9h10v8M5 13h10M10 9v8M7 9V5h6v4"/>', ''],
     coin: ['<circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="3.8"/>', '#e8b866'],
     pot: ['<path d="M3 9h14M4 9c0 4 2.5 7 6 7s6-3 6-7M8 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2"/>', ''],
+    feast: ['<path d="M13.5 3.5a3.5 3.5 0 00-4.95 4.95l-4 4a1.6 1.6 0 101.2 2.6 1.6 1.6 0 102.6 1.2l4-4a3.5 3.5 0 001.15-8.75z"/><path d="M15 15.5l2 2M17 15.5l-2 2"/>', '#ffb25a'], /* 6.12z11: пиршество — общий котёл */
     swords: ['<path d="M4 4l9 9M16 4l-9 9M11 15l4-4M5 11l4 4M3 17l2-2M17 17l-2-2"/>', ''],
     castle: ['<path d="M3 17V7h2v2h2V7h2v2h2V7h2v2h2V7h2v10zM8 17v-4h4v4"/>', ''],
     flask: ['<path d="M8 3h4M9 3v5l-4 8h10l-4-8V3M7 13h6"/>', '#c9a2ff'],
@@ -74,7 +75,7 @@
   };
   const MAP = {
     '🎣': 'rod', '🏘': 'town', '🏠': 'town', '🌱': 'sprout', '🔥': 'fire', '🌲': 'tree', '👹': 'boss', '👾': 'boss', '🎒': 'bag', '📚': 'trophy', /* 6.12z7: коллекции — не та же книжка, что «Как играть» */ '📜': 'scroll', '🆕': 'news',
-    '📋': 'list', '⚒': 'anvil', '🔨': 'hammer', '🔧': 'wrench', '🏗': 'build', '💰': 'coin', '🪙': 'coin', '🍲': 'pot', '⚔': 'swords',
+    '📋': 'list', '⚒': 'anvil', '🔨': 'hammer', '🔧': 'wrench', '🏗': 'build', '💰': 'coin', '🪙': 'coin', '🍲': 'pot', '🍖': 'feast', '⚔': 'swords',
     '🗡': 'sword', '🏰': 'castle', '🏛': 'castle', '🧪': 'flask', '✨': 'star4', '✦': 'star4', '💫': 'star4', '🏆': 'trophy', '🥇': 'medal', '🥈': 'medal',
     '🥉': 'medal', '🏅': 'medal', '🎖': 'medal', '🍀': 'clover', '🛡': 'shield', '🎯': 'target', '🪵': 'log', '🪨': 'rock', '🎲': 'dice',
     '⏳': 'hourglass', '⛓': 'chain', '🐾': 'paw', '🔮': 'orb', '🏷': 'tag', '💍': 'ring', '📿': 'amulet', '🐞': 'bug', '🐛': 'bug', '🐌': 'bug',
