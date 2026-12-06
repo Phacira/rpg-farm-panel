@@ -6,7 +6,7 @@
   const LOCN = { camp: 'Лагерь', forest: 'Лес', boss: 'Босс', garden: 'Огород', town: 'Город', lake: 'Озеро', dungeon: 'Подземелье' };
   const CLSN = { warrior: 'Воин', archer: 'Лучник', mage: 'Маг', priest: 'Жрец', paladin: 'Паладин', assassin: 'Ассасин' };
   const MOB_RU = { dng_skel: 'Скелет-воин', dng_slime: 'Кристальная слизь', dng_bats: 'Стая летучих мышей', dng_beetle: 'Каменный жук', dng_ghost: 'Призрак-шахтёр', dng_knight: 'Рыцарь-скелет', dng_golem: 'Кристальный голем', dng_batking: 'Король летучих мышей', wolf: 'Волк', goblin: 'Гоблин', slime: 'Слизень', rat: 'Стая крыс', tree_spirit: 'Дух дерева', mimic: 'Мимик', ogre_boss: 'Огр', queen_boss: 'Королева-Матка', treant_king_boss: 'Король Трентов', goblin_saw: 'Гоблин с пилой', guild_wolf_alpha: 'Вожак стаи', guild_goblin_chief: 'Гоблин-вождь', guild_moss_golem: 'Мшистый голем' }; // 1.12: зимние и гильдейские мобы
-  const MOB_H = { dng_skel: 250, dng_slime: 150, dng_bats: 175, dng_beetle: 170, dng_ghost: 240, dng_knight: 370, dng_golem: 380, dng_batking: 300, slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120, goblin_saw: 160, guild_wolf_alpha: 300, guild_goblin_chief: 290, guild_moss_golem: 320 };
+  const MOB_H = { dng_skel: 207, dng_slime: 105, dng_bats: 125, dng_beetle: 120, dng_ghost: 170, dng_knight: 335, dng_golem: 303, dng_batking: 380, slime: 100, goblin: 150, wolf: 130, rat: 64, tree_spirit: 170, mimic: 120, goblin_saw: 160, guild_wolf_alpha: 300, guild_goblin_chief: 290, guild_moss_golem: 320 };
   const MOB_GROUP = { rat: 3 };
   const MOB_PACK = [[-0.55, -0.34, 0.9], [0.55, -0.34, 0.9], [0, 0, 1]];
   const GUILD_RU = { fire: 'Огненный легион', moon: 'Лунные тени', gold: 'Золотой колос', silver: 'Серебряный лист' };
@@ -660,6 +660,7 @@
     { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; hk.title = 'Выбрать поход'; hk.addEventListener('click', e => { e.stopPropagation(); if (window.__hikeMenu) window.__hikeMenu(); }); /* 5.12: нажимается — выбор похода */ const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
       const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
       const tx = left > 0 ? `⚔ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход ✓'; hk.title = left > 0 ? 'Поход — через ' + tx.slice(2) + '. Нажми — выбрать поход' : 'Поход готов — нажми, чтобы выбрать'; hk.classList.toggle('ready', left <= 0); /* 5.12: коротко, все плашки в одну строку */ if (hk.textContent !== tx) hk.textContent = tx; }
+    { const inD = me.loc === 'dungeon'; if (inD && !window.__dngFol && bsLoc !== 'dungeon') { window.__dngFol = 1; setTimeout(() => { const bt = document.querySelector('#bsLocbar button[data-loc="dungeon"]'); if (bt) bt.click(); }, 80); } if (!inD) window.__dngFol = 0; } /* 6.12o: спустился в подземелье — сайт сам переключается туда (один раз за спуск) */
     { const d9 = me.dg, r9 = d9 && d9.r; if (r9 && r9[1] && !r9[3]) { window.__dngAsk = window.__dngAsk || {}; const k9 = r9[0] + ':' + (r9[4] || 0); if (!window.__dngAsk[k9] && window.__dngMenu) { window.__dngAsk[k9] = 1; setTimeout(() => window.__dngMenu(), 50); } } if (r9 && r9[8] && !r9[8][2] && r9[8][0] !== 'camp') { /* 6.12j: на привал меню само не открываем */ window.__dngAsk = window.__dngAsk || {}; const k8 = 'e' + r9[0] + ':' + r9[8][0] + ':' + (r9[7] || ''); if (!window.__dngAsk[k8] && window.__dngMenu) { window.__dngAsk[k8] = 1; setTimeout(() => window.__dngMenu(), 50); } } } /* 6.12: торговец/сундуки/статуя — сразу окно */ // 5.12: после стража — сразу спросить «глубже или выйти»
     { const fs = me.fs; let fk = el.querySelector('.ur-fi'); // 5.12: статус рыбалки у аватарки — сколько забросов и когда снова
       if (!fk) { fk = document.createElement('div'); fk.className = 'ur-h ur-fi'; fk.title = 'На рыбалку'; fk.addEventListener('click', e => { e.stopPropagation(); if (window.PanelActions && PanelActions.fire) PanelActions.fire('рыбалка', '', 'Рыбачить'); }); /* 5.12: нажимается — на озеро и закинуть удочку */ const hk0 = el.querySelector('.ur-h'); if (hk0) hk0.after(fk); else el.appendChild(fk); }
@@ -1030,7 +1031,7 @@
     let list = ((st && st.locs && st.locs[l]) || []).filter(t => !isSleeping(t)).map(t => t.slice()).sort((a, b) => a[2] - b[2] || a[1] - b[1]);
     if (l === 'dungeon') { const r9 = dngRunOf(st); if (r9) list = list.filter(t => !t[24] || t[24] === r9); } /* 6.12k: чужие отряды в подземелье не видны */
     if (l === 'forest') { // n2: отряд похода — только в лесу (у босса его не показываем)
-      const have = new Set(list.map(t => String(t[0]).toLowerCase()));
+      const have = new Set(list.map(t => String(t[0]).toLowerCase()).concat(((st && st.locs && st.locs.dungeon) || []).map(t => String(t[0]).toLowerCase()))); /* 6.12o: кто в подземелье — не в лесу */
       partyMb(st).forEach(m => {
         const n = m && m[0]; if (!n || have.has(String(n).toLowerCase())) return;
         list.push(mbTup(m, l));
@@ -1070,7 +1071,7 @@
   function setMobAff(el, k) { const cur = el.querySelector('.maff'); if ((cur ? cur.dataset.a : '') === (k || '')) return; if (cur) cur.remove(); const h = mobAffHtml(k); if (h) el.insertAdjacentHTML('beforeend', h); }
   function forestMobs(st, list, meName) {
     const names = {};
-    const fm = st && st.me && st.me.fm;
+    const fm = st && st.me && st.me.loc !== 'dungeon' && st.me.fm; /* 6.12o: мой бой в подземелье — не в лесу */
     if (fm && fm[0]) names[fm[0]] = fm[1] || names[fm[0]];
     const raw = (st && Array.isArray(st.mobs) && st.mobs.length) ? st.mobs
       : (st && st.ref && Array.isArray(st.ref.mobs) ? st.ref.mobs : []);
@@ -1096,9 +1097,19 @@
     return groups.map(g => {
       const key = g.heroes.length > 1 ? ('m:' + g.id + ':' + Math.round(g.y / 50)) : ('m:' + (g.owner || g.id));
       let aff = ''; { let bd = 1e9; raw.forEach(r => { if (r && r[0] === g.id && r[4]) { const d = Math.abs(+r[2] - g.y); if (d < bd && d < 160) { bd = d; aff = r[4]; } } }); }
-      return Object.assign(mobMeta(g.id, names[g.id], st), { key: key, x: g.x + FOREST_GAP, y: g.y, hp: g.hp, owner: g.owner, id: g.id, aff: aff });
+      return Object.assign(mobMeta(g.id, names[g.id], st), { key: key, x: g.x + FOREST_GAP + ((MOB_H[g.id] || 0) > 300 ? 170 : 0), /* 6.12r: большой страж дальше */ y: g.y, hp: g.hp, owner: g.owner, id: g.id, aff: aff });
     });
   }
+  /* 6.12r: мобы подземелья на сайте анимированы — лист кадров [кадров, ширина, высота, доля тела, летает] */
+  const DSITE = { dng_bats: [18, 297, 200, 0.75, 1], dng_ghost: [13, 235, 220, 0.96, 1], dng_slime: [24, 218, 150, 0.83, 0], dng_beetle: [13, 320, 170, 0.87, 0], dng_skel: [10, 207, 215, 0.71, 0], dng_knight: [9, 403, 335, 0.63, 0], dng_golem: [14, 316, 303, 0.67, 0], dng_batking: [12, 321, 336, 0.42, 1] };
+  (function () { const c = document.createElement('style'); c.textContent = '@keyframes dspr{from{background-position-x:0%}to{background-position-x:100%}}#bs .mob img.dspr{background-repeat:no-repeat;background-size:var(--bsz) 100%;animation:dspr var(--dur) steps(var(--nf),jump-none) infinite;filter:none}#bs .mob.dprop img{filter:none}'; document.head.appendChild(c); })();
+  const DSPR_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  function dsprImg(img, id, mh) { const D = DSITE[id]; if (!D) return false; const [n, fw, fh, bf, fly] = D, w = Math.round(mh * fw / fh);
+    img.onerror = null; img.onload = null; img.src = DSPR_PX; img.className = (img.className.replace(/\bdspr\b/, '') + ' dspr').trim();
+    img.style.width = w + 'px'; img.style.backgroundImage = 'url(img/mob/' + id + '_s.webp?v=2)'; img.style.setProperty('--bsz', (n * 100) + '%'); img.style.setProperty('--nf', n); img.style.setProperty('--dur', (n / 12).toFixed(2) + 's');
+    if (fly) img.style.bottom = Math.round(mh * bf * 0.45) + 'px';
+    const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(mh * bf + (fly ? mh * bf * 0.45 : 0)); const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; }
+    return true; }
   function mobSrc(id) {
     if (id === 'mimic') return 'img/mob/mimic.png';
     return 'img/mob/' + id + '.png';
@@ -1352,6 +1363,7 @@
           }).join('');
         };
         const bindImg = function (img) {
+          if (dsprImg(img, m.id, mh)) return; /* 6.12r */
           const src = mobSrc(m.id), fb = mobSrcFb(m.id);
           img.src = src;
           img.onerror = (fb && fb !== src) ? function () { img.onerror = function () { img.remove(); }; img.src = fb; } : function () { img.remove(); };
@@ -1369,7 +1381,7 @@
           el.innerHTML = packHtml()
             + '<div class="mname">' + esc(nm) + '</div>'
             + (hp != null ? '<div class="mhp bar hp"><i style="width:' + Math.max(0, Math.min(100, +hp)) + '%"></i><span>' + esc(hp) + '%</span></div>' : '');
-          el.querySelectorAll('img').forEach(bindImg); setMobAff(el, m.aff);
+          el.querySelectorAll('img').forEach(bindImg); el.querySelectorAll('img.dspr').forEach(im => dsprImg(im, m.id, mh)); setMobAff(el, m.aff);
           box.appendChild(el);
           it = actorTween.nodes[key] = { el, kind: 'mob', id: m.id, owner: m.owner, x: +m.x, y: +m.y, from: null, hp: m.hp };
           applyActorPos(it);
@@ -1392,6 +1404,21 @@
       });
     }
 
+    { /* 6.12r: карта этажа сверху, как в OBS */ const r = l === 'dungeon' && st && st.me && st.me.dg && st.me.dg.r, root = document.getElementById('bs'); let mp = document.getElementById('bsDngMap');
+      if (!r || !root) { if (mp) mp.hidden = true; } else {
+        if (!mp) { mp = document.createElement('div'); mp.id = 'bsDngMap'; mp.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:30;background:rgba(18,12,22,.85);border:2px solid #7a5a2e;border-radius:14px;padding:6px 14px 10px;text-align:center;pointer-events:none;font:600 15px Rubik,system-ui,sans-serif;color:#ffd27a'; root.appendChild(mp); }
+        const MD = { dark: '🌑 Тьма', rage: '😡 Ярость', nocamp: '🚫 Без костра', traps2: '⚠ Злые ловушки' }, ic = Array.from(String(r[7] || '').replace(/️/g, '')).filter(c => c.trim()), cur = ic.findIndex((c, i) => i >= 0 && c !== '❔' && false);
+        const h9 = '<div>🗝 Этаж ' + r[0] + (r[6] && MD[r[6]] ? ' · ' + MD[r[6]] : '') + ' · ' + (r[4] > 1 ? 'отряд ' + r[4] : 'соло') + '</div><div style="display:flex;gap:6px;justify-content:center;margin-top:6px">' + ic.map(c => '<span style="display:inline-block;width:34px;height:34px;line-height:34px;border-radius:8px;background:#241a28;font-size:20px">' + c + '</span>').join('') + '</div>';
+        if (mp.dataset.h !== h9) { mp.dataset.h = h9; mp.innerHTML = h9; } mp.hidden = false; } }
+    if (l === 'dungeon') { /* 6.12r: на сайте — костёр, торговец, сундуки, статуя */
+      const ev = st && st.me && st.me.dg && st.me.dg.r && st.me.dg.r[8], k9 = ev ? 'dev:' + ev[0] : '';
+      if (k9) { seen.add(k9); let it = actorTween.nodes[k9]; const hx = list.length ? Math.max.apply(null, list.map(t => +t[1])) : 900;
+        if (!it) { const el = document.createElement('div'); el.className = 'mob dprop';
+          const P = { camp: '<img src="img/dungeon/dng_campfire.webp?v=1" style="height:300px">', shop: '<img src="img/dungeon/dng_stall.webp?v=1" style="height:300px;left:60px"><img src="img/dungeon/dng_goblin.webp?v=1" style="height:210px;left:-120px">', vault: [0, 1, 2].map(i => '<img src="img/dungeon/dng_chest.webp?v=1" style="height:115px;left:' + (i * 170 - 170) + 'px">').join(''), statue: '<img src="img/dungeon/dng_statue.webp?v=1" style="height:460px;opacity:.85;filter:brightness(.75)">' }[ev[0]] || '';
+          const T = { camp: '🔥 Привал у костра', shop: '🧙 Подземный торговец', vault: '💰 Сокровищница', statue: '🗿 Статуя' }[ev[0]] || '';
+          el.innerHTML = P + '<div class="mname" style="bottom:-46px">' + T + '</div>'; box.appendChild(el);
+          it = actorTween.nodes[k9] = { el, kind: 'mob', id: k9, x: hx + (ev[0] === 'statue' ? 520 : 400), y: ev[0] === 'statue' ? 1000 : 1130, from: null }; applyActorPos(it); } }
+    }
     if (l === 'boss' && st && st.boss && (st.boss.ph === 'fight' || st.boss.ph === 'signup') && st.boss.key) { // v9e: босс виден и во время записи, как на стриме
       const id = st.boss.key, src = bossSrc(id), flip = !!BOSS_MIRROR[id];
       const flt0 = (st.boss.flt || '') + (st.boss.sk ? ' grayscale(1) brightness(1.18) contrast(1.25)' : ''), flt = /^[a-z0-9().,\s-]*$/i.test(flt0) && flt0.trim() ? ' filter:' + esc(flt0.trim()) + ';' : ' filter:none;'; // 3.12: каменная корка
@@ -2082,7 +2109,7 @@
 // v12: зима на большом экране — снег поверх сцены, без листопада и летних флагов
 (function () {
   let cv = null, flakes = [], raf = 0, last = 0, wasOn = false;
-  const WF = /[?&]winter=1/.test(location.search); function on() { const P = window.__panel, st = P && P.state, wn = st && st.ref && st.ref.wn; return WF || !!(wn && wn.on); }
+  const WF = /[?&]winter=1/.test(location.search); function on() { const P = window.__panel, st = P && P.state, wn = st && st.ref && st.ref.wn; if ((document.getElementById('bs') || {}).dataset && document.getElementById('bs').dataset.view === 'dungeon') return false; /* 6.12r: в подземелье снега нет */ return WF || !!(wn && wn.on); }
   function ensure() { const sc = document.getElementById('bsScene'); if (!sc) return null; if (!cv || cv.parentNode !== sc) { cv = document.createElement('canvas'); cv.id = 'bsSnow'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5'; sc.appendChild(cv); } return cv; }
   function tick(t) { raf = 0; const c = ensure(); if (!c || !on()) { if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); return; }
     if (t - last < 40) { raf = requestAnimationFrame(tick); return; } const dt = last ? Math.min(0.1, (t - last) / 1000) : 0.04; last = t;
