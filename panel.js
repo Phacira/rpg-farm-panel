@@ -438,7 +438,7 @@
   }
   function statHtml(me) {
     // v7panel45b: без дубля HP-бара и «Броня: нет»; (+N) в подписи HP
-    const sr = (me.sr || []).filter(r => !/^(Семена|Готовка|Уровень|Золото|Здоровье|Броня)$/.test(r[1]));
+    const sr = (me.sr || []).filter(r => !/^(Семена|Готовка|Уровень|Золото|Здоровье|Броня)(\s|$)/.test(r[1]));
     return `<div class="uc-stats">${sr.map(([i, n, v]) => `<div><span class="k">${esc(i)} ${esc(n)}</span><em>${esc(v).replace(/✦ заточка \+[\d.]+/g, m => `<b style="color:#7fe07a;font-weight:800">${m}</b>`)}</em></div>`).join('') || '<div class="dim">нет данных</div>'}</div>`;
   }
   // v7panel20 п.8: журнал боя на пульте — последние 15 мин (ref.log от игры), прокрутка, фильтр «мои/все», повторы подряд — «×N»
@@ -671,7 +671,7 @@
     return `<div class="hcard uc" data-gid="${esc(gid)}"><button type="button" class="uc-fold" data-ucfold="1" title="Оставить только главное — чтобы Пати и Журнал влезали">▴ Свернуть</button><div class="uc-head"><div class="uc-port">${heroPic(me.k6, me.hair, me.dy, me.cls, 'big')}${me.ptOn ? `<img class="hpet" src="img/pet/${esc(me.ptOn)}.png" onerror="this.outerHTML='<span class=hpet>🐾</span>'" alt="">` : ''}</div>
       <div><div class="hname">★ ${esc(me.n)} <small>${esc(me.cn || me.cls || '')} · ур. ${esc(me.lv)}</small></div>
       <div class="hst">${esc(ST[me.st] || me.st || '')} · ${esc(LOCN[me.loc] || me.loc || '')}</div>
-      <div class="uc-meta">${gPill}<span class="uc-pill">💰 ${esc(me.gold)}</span><span class="uc-pill">🌱 ${esc(me.sd || 0)}</span><span class="uc-pill">✨ ${esc(me.sdp || 0)}</span>${cook ? `<span class="uc-pill">🍲 ${esc(cook)}</span>` : ''}</div></div></div>
+      <div class="uc-meta">${gPill}<span class="uc-pill">💰 ${esc(me.gold)}</span><span class="uc-pill">🌱 ${esc(me.sd || 0)}</span><span class="uc-pill">✨ ${esc(me.sdp || 0)}</span>${(() => { const K = me.skl || (me.fs ? [null, null, [me.fs.lv, me.fs.xp, me.fs.xn]] : []), N = [['🍳', 'готовка'], ['⚗️', 'алхимия'], ['🎣', 'рыбалка']]; /* 6.12: уровни навыков вместо старого счётчика наград готовки */ return K.map((q, i) => q ? `<span class="uc-pill" title="${N[i][1]}: ${q[2] ? 'опыт ' + q[1] + ' из ' + q[2] : 'максимум'}">${N[i][0]} ${N[i][1]} ${esc(q[0])}</span>` : '').join(''); })()}</div></div></div>
       ${myFight(me)}
       ${meter('HP' + hpBonusOf(me), me.hp, me.mhp, 'hp')}${me.mmp ? meter('Мана', me.mp || 0, me.mmp, 'mp') : ''}${meter('Опыт', me.xp, me.xpN, 'xp')}
       ${eqBlock}
