@@ -2,5 +2,5 @@
 <script>
 // Вспомогательная страница: отдаёт картинку из ref/ открывшему окну (для загрузки референса в Grok).
 const f = new URLSearchParams(location.search).get('f') || '';
-if (/^[a-z0-9_\-]+\.(png|jpg|webp)$/i.test(f) && window.opener) fetch(f).then(r => r.blob()).then(b => { const R = new FileReader(); R.onload = () => { window.opener.postMessage({ refImg: R.result, name: f }, '*'); setTimeout(() => window.close(), 500); }; R.readAsDataURL(b); });
+if (/^[a-z0-9_\-]+\.(png|jpg|webp)$/i.test(f) && (window.opener || window.parent !== window)) fetch(f).then(r => r.blob()).then(b => { const R = new FileReader(); R.onload = () => { (window.opener || window.parent).postMessage({ refImg: R.result, name: f }, '*'); setTimeout(() => window.close(), 500); }; R.readAsDataURL(b); });
 </script>
