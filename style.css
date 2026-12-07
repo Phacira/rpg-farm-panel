@@ -494,3 +494,4 @@ button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;bo
 .bst-info a.bi-link{color:#ffd24a;font-weight:700;text-decoration:underline;text-underline-offset:3px}.bst-info a.bi-link:hover{color:#fff3b0}
 
 @media(min-width:480px){.sopts>button.solo{grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}} /* 6.12: непарная кнопка — по центру */
+.binv:has(.bsn){flex-wrap:wrap} /* 7.12: ники записавшихся — отдельной строкой */
