@@ -330,6 +330,10 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
       L.push({ label: `🗝 Купить ключ — ${d.kg} з + ${d.kt} жет.`, sub: d.bt ? 'у кузнеца · раз в день' : 'сегодня уже покупал(а)', cmd: 'купить', arg: 'подземелье ключ', dis: !d.bt || (me.gold || 0) < d.kg, confirm: `Купить ключ подземелья за ${d.kg} золота и ${d.kt} жетона?` });
       return L; };
     window.__dailyMenu = () => { const b = dailyBtn(); if (b.length) choose(b[0], b[0][3](), '📋 Задания дня'); }; /* 6.12z6: из блока «Задания» */
+    window.__relMenu = () => { const o = relMine(); if (o.length) choose(['💎', 'Реликвия', 'реликвия', '', ''], o, '💎 Реликвия'); }; // 8.12: из слота на карточке героя
+    window.__petMenu = () => { const o = pets(); if (o.length) choose(['🐾', 'Питомец', 'экип', '', ''], o, '🐾 Питомец'); };
+    window.__relIc = id => REL_IC[id] || '💎';
+    window.__dngLog = () => { try { const d = me && me.dg, ev = d && d.r && d.r[8]; if (!ev || ev[0] !== 'camp') return; fire('купить', 'подземелье дерево', '🪵 Бревно в костёр'); } catch (e) { } }; // 8.12
     window.__dngMenu = () => { const o = dngOpts(); if (o.length) choose(['🗝', 'Подземелье', 'купить', '', ''], o, '🗝 Подземелье'); };
     const dngBtn = () => { const d = me && me.dg; if (!d) return []; const b = ['🗝', 'Подземелье', 'купить', dngOpts, d.r ? (d.r[1] ? 'решай: глубже или выйти!' : `этаж ${d.r[0]}`) : d.q ? `очередь ${d.q[0]}/${d.q[1]}` : d.ok ? `ключей: ${d.k}` : `с ${d.mn} ур.`]; return [b]; };
     const bstInfo = () => { if (!me) return []; let seen = false; try { seen = localStorage.getItem('bst_info_seen') === '1'; } catch (e) { } // 5.12: для тех, у кого нет Бусти — что даёт подписка (подсвечена, пока не открыли)
@@ -369,8 +373,8 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
       const pr = it => [it[2] ? `${it[2]} з` : '', it[3] ? `${it[3]} жет.` : '', it[4] ? `${it[4]} рыб` : ''].filter(Boolean).join(' + ');
       const can = it => gold >= it[2] && (my.tok || 0) >= it[3] && (my.fish || 0) >= it[4];
       // 3.12: какой слот займёт покупка — видно на кнопке и в «Купить?»
-      const mcSlot = it => ({ charm: '🔸 слот: талисман', pet: '🐾 слот: питомец', scroll: '📜 свиток', bag: '🎁 сразу в руки', trinket: '🍀 мелочь на 1 поход' })[it[8]] || '';
-      const mcSlotLong = it => it[8] === 'charm' ? `Слот «Талисман» — отдельный, не кольцо и не амулет кузницы. Талисман у героя один: ${my.ch ? `новый заменит «${my.ch[0]}»` : 'сейчас пусто'}.` : it[8] === 'pet' ? 'Слот «Питомец»: питомец сразу пойдёт с героем, прежний останется в коллекции (сменить — «Мой герой» → «Питомец»).' : it[8] === 'scroll' ? 'Свиток — расходник: действует сразу, слот не занимает.' : it[8] === 'trinket' ? 'Мелочь за золото: действует в следующем походе, слот не занимает. Купить можно раз в день — и это засчитывается в задание дня «Купи у торговца».' : 'Открывается сразу, слот не занимает.';
+      const mcSlot = it => ({ charm: '🔸 слот: талисман', pet: '🐾 слот: питомец', scroll: '📜 свиток', bag: '🎁 сразу в руки', trinket: '🍀 мелочь на 1 поход', petbuff: '🐾 бафф питомцу · 2 ч' })[it[8]] || '';
+      const mcSlotLong = it => it[8] === 'charm' ? `Слот «Талисман» — отдельный, не кольцо и не амулет кузницы. Талисман у героя один: ${my.ch ? `новый заменит «${my.ch[0]}»` : 'сейчас пусто'}.` : it[8] === 'pet' ? 'Слот «Питомец»: питомец сразу пойдёт с героем, прежний останется в коллекции (сменить — «Мой герой» → «Питомец»).' : it[8] === 'scroll' ? 'Свиток — расходник: действует сразу, слот не занимает.' : it[8] === 'petbuff' ? 'Бафф питомцу: действует 2 часа, пока питомец с тобой. Если питомца нет — купить не получится.' : it[8] === 'trinket' ? 'Мелочь за золото: действует в следующем походе, слот не занимает. Купить можно раз в день — и это засчитывается в задание дня «Купи у торговца».' : 'Открывается сразу, слот не занимает.';
       const st = m.st, stNw = window.__stNew(st), WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (stNw ? ' •' : ''), sub: stNw ? 'новая история!' : 'поговорить', next: [
           { label: 'Расскажи о себе', next: [{ note: 1, label: m.w, sub: st.bio }] },
           { label: 'Что нового?' + (stNw ? ' • новое' : ''), onOpen: () => window.__stSeen(st), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (stNw && st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
@@ -713,3 +717,12 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
 setInterval(() => { try { const sh = document.getElementById('sheet'); if (!sh || sh.hidden || !/Подземелье/.test((sh.querySelector('h3') || {}).textContent || '')) return; const P9 = window.__panel, d = P9 && P9.state && P9.state.me && P9.state.me.dg, r = d && d.r; if (!r) return; const u = r[1] ? r[9] : (r[8] && r[8][4]); if (!u) return; const s = Math.max(0, Math.ceil((u - Date.now()) / 1000));
       sh.querySelectorAll('small, p.snote').forEach(el => { const S2 = String(s).padStart(2, '\u2007'), t = el.textContent, n = t.replace(/[\d\u2007]+ с на решение/, S2 + ' с на решение').replace(/осталось [\d\u2007]+ с/, 'осталось ' + S2 + ' с').replace(/\(([\d\u2007]+) с\)/, '(' + S2 + ' с)'); if (n !== t) { el.style.fontVariantNumeric = 'tabular-nums'; el.textContent = n; } /* 6.12z15: ширина не прыгает — подсказка не мигает */ }); } catch (e) {} }, 1000); /* 6.12w: живой таймер в окне подземелья */
 try { if (!window.__ntRead) window.__ntRead = new Set(JSON.parse(localStorage.getItem('rpgNtRead') || '[]')); } catch (e) {} /* 6.12z6 */
+// 8.12: подземелье — на привале над сценой пульсирующая кнопка «Подкинуть бревно» (не надо искать в меню)
+(function () { setInterval(() => { try {
+  const st = window.__panel && window.__panel.state, me = st && st.me, d = me && me.dg, ev = d && d.r && d.r[8], it = ev && ev[3];
+  const lg = Array.isArray(it) ? +it[0] || 0 : 0, wd = Array.isArray(it) ? +it[1] || 0 : 0, show = !!(ev && ev[0] === 'camp' && lg < 3 && wd > 0);
+  let b = document.getElementById('dngLogBtn');
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'dngLogBtn'; b.type = 'button'; b.onclick = () => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); if (window.__dngLog) window.__dngLog(); }; document.body.appendChild(b); }
+  const tx = `🪵 Подкинуть бревно в костёр · у тебя ${wd} · в костре ${lg}/3`; if (b.textContent !== tx) b.textContent = tx;
+} catch (e) { } }, 500); })();

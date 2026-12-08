@@ -593,6 +593,7 @@
   }
   document.addEventListener('click', e => {
     const f = e.target.closest('[data-ucfold]'); if (f) { cardCol = f.dataset.ucfold === '1'; try { localStorage.setItem(COL_KEY, cardCol ? '1' : '0'); } catch (x) {} render(); return; }
+    const sp = e.target.closest('button[data-spslot]'); if (sp && !sp.disabled) { if (sp.dataset.spslot === 'rel' && window.__relMenu) window.__relMenu(); if (sp.dataset.spslot === 'pet' && window.__petMenu) window.__petMenu(); return; } // 8.12
     const t = e.target.closest('[data-eqset]'); if (t) { setView = +t.dataset.eqset || 1; setMsg = null; render(); return; }
     const w = e.target.closest('button[data-eqwear]'); if (w && !w.disabled) { const n = +w.dataset.eqwear; setFire('экип', 'сет ' + n, 'Сет ' + n + ' · надеть'); return; }
     const v = e.target.closest('button[data-eqsave]'); if (v && !v.disabled) { const n = +v.dataset.eqsave;
@@ -658,7 +659,8 @@
     // 28.11: аура — как питомец (в окне героя)
     const AUF = { fire: 'fire', frost: 'frost', leaf: 'leaf', moondust: 'moon', gold: 'gold', shadow: 'shadow', xmas: 'xmas' }, auM = me.au || null, auNm = auM && auM.on ? (((state.ref && state.ref.au) || []).find(a => a[0] === auM.on) || [])[1] || auM.on : '';
     const aur = !auM ? '' : auM.on ? `<span class="uc-tag pet">${AUF[auM.on] ? `<img src="img/auras/${AUF[auM.on]}.png?v=5" alt="" style="object-fit:contain">` : '✨'} ${esc(auNm)}</span>` : '<span class="uc-tag lab">аура: нет</span>';
-    const bfs = (me.bf || []);
+    const bfs = (me.bf || []).slice(); { const M9 = me.mc || {}; /* 8.12: баффы от торговцев — тоже в «баффах» */
+      if (M9.pf) bfs.push(['🧺 Питомец сыт', '+10% золота и опыта из походов · ещё ' + M9.pf + ' мин', '']); if (M9.xs) bfs.push(['📜 Свиток озарения', '+25% опыта · ещё ' + M9.xs + ' мин', '']); if (M9.gs) bfs.push(['📜 Свиток удачной сделки', '+25% золота · ещё ' + M9.gs + ' мин', '']); if (M9.tr) bfs.push(['🍀 Мелочь торговца', 'бонус в следующем походе', '']); }
     const wv = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'волна' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'волны' : 'волн');
     const feastHtml = (me.fe ? `<span class="uc-tag bf"><b>🍲 Общий котёл</b> — +${esc(me.fe[0])}% урона и здоровья · осталось ${esc(wv(+me.fe[1]))} в походе</span>` : '') + (me.fbd ? `<span class="uc-tag bf" style="border-color:#8a4a4a"><b>🤢 Испорченный котёл</b> — ${esc(me.fbd[0])}% урона и здоровья · осталось ${esc(wv(+me.fbd[1]))}</span>` : ''); /* 6.12z13 */
     const bfHtml = bfs.length || feastHtml
@@ -668,13 +670,20 @@
     const gPill = gid !== 'none' && gName ? `<span class="uc-pill g">${esc(gName)}</span>` : '<span class="uc-pill">без гильдии</span>';
     if (cardCol) return miniCard(me, gid, gPill); // v47
     const eqBlock = INV_OBS ? '' : hasSets(me) ? setsHtml(me, slotsHtml, detail, eqN, ref) : `<div class="uc-eq">${slotsHtml}</div>${detail}`; // v47: сеты — только с новой игрой
+    // 8.12: особые слоты — реликвия, талисман, питомец (в сеты не входят); нажать — выбрать
+    const spec = (() => { if (INV_OBS) return ''; const rl = me.rl, R = ref.rl, mc = me.mc || {}, cells = [];
+      if (rl && (rl.ok || Object.keys(rl.l || {}).length)) { const on = rl.on, nm = on && R ? ((R.l.find(x => x[0] === on) || [])[1] || on) : '';
+        cells.push(`<button type="button" class="uc-slot sp${on ? '' : ' empty'}" data-spslot="rel" title="Реликвия: ${esc(on ? nm + ' · ' + rl.l[on][0] + ' ур. — ' + (rl.l[on][1] || '') : 'не надета')}"><span class="vegi icfb">${on && window.__relIc ? window.__relIc(on) : '💎'}</span><span class="sn">Реликвия</span><span class="nm">${esc(on ? nm : 'не надета')}</span>${on ? `<span class="pct hi">${esc(rl.l[on][0])} ур.</span>` : `<span class="pct">✧ ${esc(rl.e)}</span>`}</button>`); }
+      cells.push(`<div class="uc-slot sp${mc.ch ? '' : ' empty'}" title="Талисман: ${esc(mc.ch ? mc.ch[0] + ' — ' + mc.ch[1] : 'нет — покупается у Старьёвщика Бруно')}"><span class="vegi icfb">🔸</span><span class="sn">Талисман</span><span class="nm">${esc(mc.ch ? mc.ch[0] : 'нет')}</span><span class="pct${mc.ch ? ' hi' : ''}">${esc(mc.ch ? mc.ch[1] : 'у торговца Бруно')}</span></div>`);
+      cells.push(`<button type="button" class="uc-slot sp${me.ptOn ? '' : ' empty'}" data-spslot="pet"${me.pt && me.pt.length ? '' : ' disabled'} title="Питомец: ${esc(me.ptOn ? petName : 'не взят')}">${me.ptOn && PET_OK[me.ptOn] !== 0 ? `<img class="spi" src="img/pet/${esc(me.ptOn)}.png" alt="" onerror="PET_OK['${esc(me.ptOn)}']=0;this.replaceWith(Object.assign(document.createElement('span'),{className:'vegi icfb',textContent:'🐾'}))">` : '<span class="vegi icfb">🐾</span>'}<span class="sn">Питомец</span><span class="nm">${esc(me.ptOn ? petName : 'не взят')}</span></button>`);
+      return `<div class="uc-sphdr">Особые слоты <small>в сеты не входят</small></div><div class="uc-eq uc-sp">${cells.join('')}</div>`; })();
     return `<div class="hcard uc" data-gid="${esc(gid)}"><button type="button" class="uc-fold" data-ucfold="1" title="Оставить только главное — чтобы Пати и Журнал влезали">▴ Свернуть</button><div class="uc-head"><div class="uc-port">${heroPic(me.k6, me.hair, me.dy, me.cls, 'big')}${me.ptOn ? `<img class="hpet" src="img/pet/${esc(me.ptOn)}.png" onerror="this.outerHTML='<span class=hpet>🐾</span>'" alt="">` : ''}</div>
       <div><div class="hname">★ ${esc(me.n)} <small>${esc(me.cn || me.cls || '')} · ур. ${esc(me.lv)}</small></div>
       <div class="hst">${esc(ST[me.st] || me.st || '')} · ${esc(LOCN[me.loc] || me.loc || '')}</div>
       <div class="uc-meta">${gPill}<span class="uc-pill">💰 ${esc(me.gold)}</span><span class="uc-pill">🌱 ${esc(me.sd || 0)}</span><span class="uc-pill">✨ ${esc(me.sdp || 0)}</span>${(() => { const K = me.skl || (me.fs ? [null, null, [me.fs.lv, me.fs.xp, me.fs.xn]] : []), N = [['🍳', 'готовка'], ['⚗️', 'алхимия'], ['🎣', 'рыбалка']]; /* 6.12: уровни навыков вместо старого счётчика наград готовки */ return K.map((q, i) => q ? `<span class="uc-pill" title="${N[i][1]}: ${q[2] ? 'опыт ' + q[1] + ' из ' + q[2] : 'максимум'}">${N[i][0]} ${N[i][1]} ${esc(q[0])}</span>` : '').join(''); })()}</div></div></div>
       ${myFight(me)}
       ${meter('HP' + hpBonusOf(me), me.hp, me.mhp, 'hp')}${me.mmp ? meter('Мана', me.mp || 0, me.mmp, 'mp') : ''}${meter('Опыт', me.xp, me.xpN, 'xp')}
-      ${eqBlock}
+      ${eqBlock}${spec}
       ${tab === 'me' || document.body.classList.contains('bs-on') ? (INV_OBS ? '' : statHtml(me)) : ''} <!-- v10: на большом экране в инвентаре тоже видны атака и защита -->
       <div class="uc-status"><div class="uc-row">${ttl}${pet}${aur}</div><div class="uc-row">${bfHtml}</div></div>
       <div class="uc-day">${dayBits.join('')}</div>
