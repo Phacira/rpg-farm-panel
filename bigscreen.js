@@ -537,7 +537,7 @@
     }
     return tips;
   }
-  function fillInvite(c) { const el = $('#bsInvite'); if (!el) return; const h = window.BossInvite ? window.BossInvite(c && c.state, true) : ''; // 4.12: приглашение на босса
+  function fillInvite(c) { const el = $('#bsInvite'); if (!el) return; window.__bsLocNow = bsLoc; const h = window.BossInvite ? window.BossInvite(c && c.state, true) : ''; // 4.12: приглашение на босса
     el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
   function fillTips(tips) {
     const el = $('#bsTips'); if (!el) return;
