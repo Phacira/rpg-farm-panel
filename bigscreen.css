@@ -839,3 +839,4 @@ html body #bs#bs #bsMicro button.bst-btn.bst-new .ic{box-shadow:0 0 10px #ffd24a
 #bs .hero canvas.lgb,#bs .hero canvas.lgf{position:absolute;left:0;bottom:0;transform:translateX(-50%);pointer-events:none}
 #bs .hero.lgfull > img:not(.deco){filter:drop-shadow(0 0 5px var(--lgglow)) drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 #bs .hero .name i.lgsg{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.35em;margin-right:3px;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #000)}
+#bs .hero .name b.hwt{display:block;color:#ffd24a;font-size:.95em;font-weight:800;text-shadow:0 1px 2px #000,0 0 6px rgba(255,190,60,.6);line-height:1.1}

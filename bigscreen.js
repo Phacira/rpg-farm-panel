@@ -1301,12 +1301,19 @@
   const LGC9 = { guard: '#3fd6c8', dawn: '#ffb53a', song: '#ff9fd0', moon: '#8fb4ff' }, LGE9 = new Set();
   function lgHazeSet(el, m, calm) {
     const on = !!(m && !calm), img = el.querySelector(':scope > img:not(.deco)');
-    let b = el.querySelector(':scope > canvas.lgb'), f = el.querySelector(':scope > canvas.lgf');
-    if (!on) { if (b) b.remove(); if (f) f.remove(); LGE9.delete(el); el._lg = null; if (img) img.style.removeProperty('--lgglow'); el.classList.remove('lgfull'); return; }
-    if (!b) { b = document.createElement('canvas'); b.className = 'lgb'; if (img) img.before(b); else el.prepend(b); }
-    if (!f) { f = document.createElement('canvas'); f.className = 'lgf'; el.appendChild(f); }
-    el._lg = { id: m[1], f: m[2] === '4', seed: (String(el.dataset.n || '').length * 7.3) % 9 }; LGE9.add(el);
+    if (!on) { el._lg = null; if (img) img.style.removeProperty('--lgglow'); el.classList.remove('lgfull'); fxCv9(el); return; }
+    el._lg = { id: m[1], f: m[2] === '4', seed: (String(el.dataset.n || '').length * 7.3) % 9 }; fxCv9(el);
     el.classList.toggle('lgfull', m[2] === '4'); if (img) img.style.setProperty('--lgglow', LGC9[m[1]] || '#fff'); lgLoop9(); }
+  function fxCv9(el) { const need = !!(el._lg || el._hw), img = el.querySelector(':scope > img:not(.deco)'); let b = el.querySelector(':scope > canvas.lgb'), f = el.querySelector(':scope > canvas.lgf');
+    if (!need) { if (b) b.remove(); if (f) f.remove(); LGE9.delete(el); return; }
+    if (!b) { b = document.createElement('canvas'); b.className = 'lgb'; if (img) img.before(b); else el.prepend(b); }
+    if (!f) { f = document.createElement('canvas'); f.className = 'lgf'; el.appendChild(f); } LGE9.add(el); lgLoop9(); }
+  function hwSet9(el, on) { if (!!el._hw === !!on) return; el._hw = !!on; fxCv9(el); }
+  function hwRing9(ctx, x, y, hh, t) { /* как в OBS: тонкое золотое кольцо и две искорки по кругу */ const k = hh / 240, RX = 52 * k, RY = 14 * k, cy = y + 3 * k, br = 0.75 + 0.25 * Math.sin(t * 2.2);
+    ctx.save(); ctx.lineWidth = 2.5 * Math.max(0.6, k); ctx.strokeStyle = 'rgba(240,180,40,' + (0.85 * br).toFixed(3) + ')'; ctx.shadowColor = '#ffb820'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.ellipse(x, cy, RX, RY, 0, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(0.6, k); ctx.strokeStyle = 'rgba(255,226,140,' + (0.5 * br).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(x, cy, RX - 6 * k, RY - 2 * k, 0, 0, 7); ctx.stroke();
+    for (let j = 0; j < 2; j++) { const a = t * 0.9 + j * Math.PI, sx = x + Math.cos(a) * RX, sy = cy + Math.sin(a) * RY, r = 5.5 * Math.max(0.6, k) * (0.6 + 0.4 * Math.sin(t * 7 + j * 2)); ctx.globalAlpha = 0.95; ctx.fillStyle = '#fff4c8'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.3, sy - r * 0.3); ctx.lineTo(sx + r, sy); ctx.lineTo(sx + r * 0.3, sy + r * 0.3); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.3, sy + r * 0.3); ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.3, sy - r * 0.3); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   const LGCR9 = {}; function lgCres9(R, glow) { const k = Math.round(R) + (glow ? 'g' : ''); let c = LGCR9[k]; if (c) return c; const P = Math.ceil(R * 0.6) + 14, S = Math.ceil(R * 2 + P * 2); const c0 = document.createElement('canvas'); c0.width = c0.height = S; const g0 = c0.getContext('2d'), m = S / 2;
     g0.fillStyle = '#e4ecff'; g0.beginPath(); g0.arc(m, m, R, 0, 7); g0.fill(); g0.globalCompositeOperation = 'destination-out'; g0.beginPath(); g0.arc(m + R * 0.45, m - R * 0.2, R * 0.85, 0, 7); g0.fill();
     c = LGCR9[k] = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.shadowColor = '#8fb4ff'; g.shadowBlur = glow ? 18 : 8; g.drawImage(c0, 0, 0); return c; }
@@ -1349,10 +1356,10 @@
       else if (id === 'moon') { if (i % 2) continue; /* 8.12: без размытых пятен тумана */ else { const cr = lgCres9(Math.max(4, (f ? 7 : 6) * k), 0); ctx.drawImage(cr, px - cr.width / 2, py - cr.height / 2); } } }
     ctx.restore(); }
   let LGRAF9 = 0; function lgLoop9() { if (LGRAF9) return; const step = () => { LGRAF9 = 0; if (!LGE9.size) return; const t0 = performance.now() / 1000, dpr = Math.min(2, window.devicePixelRatio || 1);
-      LGE9.forEach(el => { if (!el.isConnected || !el._lg) { LGE9.delete(el); return; } const img = el.querySelector(':scope > img:not(.deco)'), hh = img && img.offsetHeight || 150, W = Math.round(hh * 1.5), H = Math.round(hh * 1.35), pad = Math.round(hh * 0.12);
-        const t = t0 + el._lg.seed, flip = el.classList.contains('flip');
+      LGE9.forEach(el => { if (!el.isConnected || !(el._lg || el._hw)) { LGE9.delete(el); return; } const img = el.querySelector(':scope > img:not(.deco)'), hh = img && img.offsetHeight || 150, W = Math.round(hh * 1.5), H = Math.round(hh * 1.35), pad = Math.round(hh * 0.12);
+        const t = t0 + (el._lg ? el._lg.seed : 0), flip = el.classList.contains('flip');
         [['lgb', lgBack9], ['lgf', lgFront9]].forEach(([cl, fn]) => { const c = el.querySelector(':scope > canvas.' + cl); if (!c) return; if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.marginBottom = -pad + 'px'; }
-          const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); fn(g, el._lg, W / 2, H - pad, hh, t, flip); }); });
+          const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); if (cl === 'lgb' && el._hw) hwRing9(g, W / 2, H - pad, hh, t); if (el._lg) fn(g, el._lg, W / 2, H - pad, hh, t, flip); }); });
       if (LGE9.size && !document.hidden) LGRAF9 = requestAnimationFrame(step); else if (LGE9.size) LGRAF9 = setTimeout(step, 500); };
     LGRAF9 = requestAnimationFrame(step); }
   let MOON9 = null; function moonC9() { if (MOON9) return MOON9; const c0 = document.createElement('canvas'); c0.width = c0.height = 44; const g0 = c0.getContext('2d'); g0.fillStyle = '#f2f8ff'; g0.beginPath(); g0.arc(22, 22, 15, 0, 7); g0.fill(); g0.globalCompositeOperation = 'destination-out'; g0.beginPath(); g0.arc(31, 16, 13, 0, 7); g0.fill();
@@ -1423,7 +1430,8 @@
       let it = actorTween.nodes[key];
       const gtitle = GUILD_RU[g] || GUILD_RU[mb && mb[2]] || (mine && me && me.gd) || '';
       const lgT = String(t[25] || ''), lgM = /^(guard|dawn|song|moon)([24])$/.exec(lgT); /* 7.12: легендарный сет — [набор, 2|4] */
-      const nameHtml = '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
+      const hw9 = +t[26] === 1; /* 8.12: герой недели — титул и золотое кольцо, как в OBS */
+      const nameHtml = (hw9 ? '<b class="hwt">★ Герой недели</b>' : '') + '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
         + (lgM && lgM[2] === '4' ? '<i class="lgsg" title="Легендарный сет собран" style="background-image:url(img/ic/set_' + lgM[1] + '_t.png?v=1)"></i>' : '')
         + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '') + (t[23] ? '<i class="relb" style="background-image:url(img/relic/' + String(t[23]).replace('+', '_10').replace(/[^a-z_0-9]/g, '') + '.png)"></i>' : '')
         + '<small>' + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
@@ -1443,7 +1451,7 @@
           img.src = src;
           img.onerror = (fb && fb !== src) ? function () { img.onerror = null; img.dataset.bad = src; img.src = fb; } : function () { img.remove(); };
         }
-        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip); lgHazeSet(el, lgM, !!(t.length > 19 && t[19]));
+        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip); hwSet9(el, hw9); lgHazeSet(el, lgM, !!(t.length > 19 && t[19]));
         it = actorTween.nodes[key] = { el, kind: 'hero', x: +t[1], y: +t[2], from: null, hp: isFinite(hpN) ? hpN : null, mhp: isFinite(hpM) ? hpM : null, sh: isFinite(shN) ? shN : null };
         applyActorPos(it);
       } else {
@@ -1452,7 +1460,7 @@
         it.el.style.setProperty('--hs', hs);
         const img = it.el.querySelector('img:not(.deco)');
         if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
-        decoApply(it.el, l === 'lake' ? '' : t[20], flip); lgHazeSet(it.el, lgM, !!(t.length > 19 && t[19]));
+        decoApply(it.el, l === 'lake' ? '' : t[20], flip); hwSet9(it.el, hw9); lgHazeSet(it.el, lgM, !!(t.length > 19 && t[19]));
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
         let bar = it.el.querySelector('.hhp');
