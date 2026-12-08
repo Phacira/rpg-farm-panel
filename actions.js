@@ -724,5 +724,5 @@ try { if (!window.__ntRead) window.__ntRead = new Set(JSON.parse(localStorage.ge
   let b = document.getElementById('dngLogBtn');
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'dngLogBtn'; b.type = 'button'; b.onclick = () => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); if (window.__dngLog) window.__dngLog(); }; document.body.appendChild(b); }
-  const tx = `🪵 Подкинуть бревно в костёр · у тебя ${wd} · в костре ${lg}/3`; if (b.textContent !== tx) b.textContent = tx;
+  const tx = `🔥 Подкинуть бревно в костёр · у тебя ${wd} · в костре ${lg}/3`; if (b.textContent !== tx) b.textContent = tx;
 } catch (e) { } }, 500); })();

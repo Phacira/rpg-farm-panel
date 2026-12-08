@@ -504,6 +504,6 @@ button.act.bst-btn,button.act.bst-btn.b1,button.act.bst-btn.b3{animation:none;bo
 .uc-sphdr{margin:8px 0 0;font:800 11px/1.2 inherit;letter-spacing:.08em;text-transform:uppercase;color:#cfb88f}.uc-sphdr small{font-weight:400;letter-spacing:0;text-transform:none;color:#9c8a70;margin-left:6px}
 .uc-sp .uc-slot.sp .vegi{font-size:22px}.uc-sp .spi{width:30px;height:30px;object-fit:contain;image-rendering:auto}
 .uc-sp .uc-slot.sp .pct{font-size:11px;white-space:normal;line-height:1.2}
-#dngLogBtn{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:60;padding:12px 22px;border-radius:14px;border:2px solid #ffcf6a;background:linear-gradient(#8a4a1a,#5a2c0e);color:#fff1cf;font:800 16px/1.2 inherit;box-shadow:0 0 0 0 rgba(255,190,80,.7);animation:dngLogP 1.4s ease-out infinite;cursor:pointer}
+#dngLogBtn{position:fixed;left:50%;top:132px;transform:translateX(-50%);z-index:60;padding:12px 22px;border-radius:14px;border:2px solid #ffcf6a;background:linear-gradient(#8a4a1a,#5a2c0e);color:#fff1cf;font:800 16px/1.2 inherit;box-shadow:0 0 0 0 rgba(255,190,80,.7);animation:dngLogP 1.4s ease-out infinite;cursor:pointer}
 #dngLogBtn:disabled{opacity:.6;animation:none}
 @keyframes dngLogP{0%{box-shadow:0 0 0 0 rgba(255,190,80,.75)}70%{box-shadow:0 0 0 16px rgba(255,190,80,0)}100%{box-shadow:0 0 0 0 rgba(255,190,80,0)}}
