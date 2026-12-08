@@ -679,8 +679,6 @@
       if (M9.pf) { L.push('🧺 ' + M9.pf + ' мин'); T.push('Питомец сыт: +10% золота и опыта, ещё ' + M9.pf + ' мин'); }
       if (M9.xs) { L.push('📜 ' + M9.xs + ' мин'); T.push('Свиток озарения: +25% опыта, ещё ' + M9.xs + ' мин'); }
       if (M9.gs) { L.push('💰 ' + M9.gs + ' мин'); T.push('Свиток удачной сделки: +25% золота, ещё ' + M9.gs + ' мин'); }
-      if (me.fe) { L.push('🍲 ' + me.fe[1] + ' волн'); T.push('Общий котёл: +' + me.fe[0] + '% урона и здоровья, ещё ' + me.fe[1] + ' волн'); }
-      if (me.fbd) { L.push('🤢'); T.push('Испорченный котёл — дебафф'); }
       let bk = el.querySelector('.ur-bf'); if (!bk) { bk = document.createElement('div'); bk.className = 'ur-h ur-bf ready'; const fk1 = el.querySelector('.ur-fi'); if (fk1) fk1.after(bk); else el.appendChild(bk); }
       bk.hidden = !L.length; const tx = L.join(' · '); if (bk.textContent !== tx) bk.textContent = tx; bk.title = T.join('\n'); }
     { const it = (me.dr && me.dr.i) || [], by = {}; it.forEach(x => { by[x[0]] = +x[1]; }); const bad = it.filter(x => +x[1] < 30); let dk = el.querySelector('.ur-dur'); // 5.12: поломка снаряжения — человечек как в WoW: жёлтое — сильно изношено, красное — сломано
