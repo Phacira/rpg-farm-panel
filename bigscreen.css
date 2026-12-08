@@ -834,3 +834,8 @@ html body #bs#bs #bsMicro button.bst-btn.bst-new .ic{box-shadow:0 0 10px #ffd24a
 /* 7.12: подземный торговец дышит и чуть покачивается */
 #bs img.dgob{transform-origin:50% 100%;animation:bs-gobbr 2.9s ease-in-out infinite}
 @keyframes bs-gobbr{0%,100%{transform:translateX(-50%) scale(1,1) rotate(0deg)}25%{transform:translateX(-50%) scale(.99,1.028) rotate(.8deg)}50%{transform:translateX(-50%) scale(1,1) rotate(0deg)}75%{transform:translateX(-50%) scale(1.008,.985) rotate(-.8deg)}}
+
+/* 8.12: легендарные сеты — эффекты рисуются на холстах (как в OBS); 4 части — свечение контура */
+#bs .hero canvas.lgb,#bs .hero canvas.lgf{position:absolute;left:0;bottom:0;transform:translateX(-50%);pointer-events:none}
+#bs .hero.lgfull > img:not(.deco){filter:drop-shadow(0 0 5px var(--lgglow)) drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+#bs .hero .name i.lgsg{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.35em;margin-right:3px;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #000)}

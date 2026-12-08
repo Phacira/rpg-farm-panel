@@ -72,7 +72,7 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
     const SLOT_HDR = [['weapon', 'Оружие'], ['armor', 'Броня'], ['offhand', 'Левая рука (щит)'], ['trinket', 'Амулет'], ['ring', 'Кольца (2 слота)']];
     const slotKey = sl => /^ring/.test(sl || '') ? 'ring' : sl;
     const shop = () => { const G = shopGear(), out = []; SLOT_HDR.forEach(([k, t]) => { const L = G.filter(o => slotKey(o._slot) === k); if (L.length) out.push({ hdr: 1, label: t }, ...L); }); const rest = G.filter(o => !SLOT_HDR.some(([k]) => k === slotKey(o._slot))); if (rest.length) out.push({ hdr: 1, label: 'Другое' }, ...rest); const A = auraShop(); if (A.length) out.push({ hdr: 1, label: 'Ауры' }, ...A); return out; };
-    const shopGear = () => (ref.eq || []).filter(i => (!i[4] || (me && i[4].includes(me.cls))) && !(i[8] && !(me && (me.eqOwn || []).includes(i[0])))).map( /* 3.12: снятое с продажи видно только владельцам */([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
+    const shopGear = () => (ref.eq || []).filter(i => !i[9] && (!i[4] || (me && i[4].includes(me.cls))) && !(i[8] && !(me && (me.eqOwn || []).includes(i[0])))).map( /* 3.12: снятое с продажи видно только владельцам */([id, name, price, slot, , bs, stt]) => { // v7panel20 п.2: + статы вещи; v49.9: у своей вещи — Надеть / Продать
       const own = me && (me.eqOwn || []).includes(id), on = me && eqWorn(id);
       const ic = ref.ic ? (window.__eqIcK ? window.__eqIcK(id) : id) : ''; // v7panel21 п.1: иконка вещи на кнопке
       const so9 = +(me && me.g9 && me.g9.so) || 0, pp = so9 ? Math.round(price * (1 - so9 / 100)) : price; // v9d: скидка гильдии недели
@@ -180,7 +180,7 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
     const hairOk = (HAIR_AVAILABLE || ref.hairOn === true) && (ref.hair || []).length > 0;
     // v7panel44: кузня (eqOwn снятое, 30%) + лут сундука (rpg_gear / me.lgs|lg+ref.gear, 40*tier). Без ref.gear и lgs — старая игра, лут в списке не показываем.
     // v49.8: цена с заточкой и лишние копии — из me.esp {id: [цена, +ур, копий]} (игра ≥ v49.8); иначе старые 30%
-    const sellSmith = () => [...new Set(me && me.eqOwn || [])].map(id => { const it = (ref.eq || []).find(i => i[0] === id); return it && sellOffer(it[0], it[1], it[2]); }).filter(s => s && s.can).map(s => s.row);
+    const sellSmith = () => [...new Set(me && me.eqOwn || [])].map(id => { const it = (ref.eq || []).find(i => i[0] === id); return it && !it[9] && sellOffer(it[0], it[1], it[2]); }).filter(s => s && s.can).map(s => s.row);
     const sellLootRows = () => {
       if (!(ref.gear && ref.gear.length) && !(me && me.lgs && me.lgs.length)) return [];
       const rows = (me && me.lgs && me.lgs.length) ? me.lgs : (me && me.lg || []).map(id => { const g = (ref.gear || []).find(x => x[0] === id); return g || null; }).filter(Boolean);
@@ -303,6 +303,20 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
       return [head].concat(own).concat(r.on ? [{ label: 'Снять реликвию', arg: 'реликвия снять', cmd: 'купить', confirm: 'Снять реликвию?' }] : []).concat(rest); };
     const relBtn = () => { const r = me && me.rl; if (!r || !(r.ok || Object.keys(r.l).length)) return []; const on = r.on && ((ref && ref.rl && ref.rl.l.find(x => x[0] === r.on)) || [])[1];
       return [['💎', 'Реликвия', 'реликвия', relMine, on ? `${REL_IC[r.on] || ''} ${on} · ${r.l[r.on][0]} ур.` : `не надета · ✧ ${r.e}`]]; };
+    // 7.12: ⚜ легендарные сеты — части своего класса, бонусы 2/4, осколки, выбор части с доски почёта
+    const lgBtn = () => { const L = me && me.lgx, S = ref && ref.lgs; if (!L || !S || !L.s.length) return []; const own = new Set(L.own || []), icK = id => ref.ic ? (window.__eqIcK ? window.__eqIcK(id) : id) : '';
+      const best = L.s.reduce((a, x) => x[1] > a[1] ? x : a, ['', 0]), bd = S.find(x => x[0] === best[0]);
+      const list = () => { const out = [{ note: 1, label: '⚜ Легендарные сеты', sub: `4 части: оружие, броня, левая рука, амулет. Бонус — за 2 и за 4 надетые части одного сета.\nГде взять: стражи подземелья с 7 этажа, победа на доске почёта недели (часть на выбор), героический босс (топ-3 по урону).\nПовтор — осколок легенды ✦; 5 осколков → любая недостающая часть у кузнеца. Заточка переносится с вещи того же слота.\nУ тебя: ✦ ${L.sh}/5` + (L.pk ? ` · можно взять часть: ${L.pk}` : '') }];
+        if (best[1] >= 2 && me.au && me.au.on) { const an = (((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on; out.push({ label: '✨ Показать ауру сета', rows: [['oeff', `сейчас видна твоя аура «${an}» — аура сета скрыта`], ['oslot', 'снимет декоративную ауру; надеть её снова — «Аура»']], cmd: 'снять', arg: 'аура', confirm: `Снять ауру «${an}», чтобы была видна аура сета?` }); } /* 8.12: либо своя аура, либо аура сета */
+        L.s.forEach(([k, n]) => { const d = S.find(x => x[0] === k); if (!d) return; const parts = (ref.eq || []).filter(i => i[9] === k && (!i[4] || i[4].includes(me.cls)));
+          out.push({ note: 1, label: `${d[2]} ${d[1]} · надето ${n}/4`, sub: `2 части: ${d[4]}${n >= 2 ? ' ✓' : ''} · 4 части: ${d[5]}${n >= 4 ? ' ✓' : ''}` });
+          parts.forEach(i => { const has = own.has(i[0]), on = Object.values(me.eqOn || {}).includes(i[0]), slot = (SLOT_RU[i[3]] || i[3]) + (i[6] ? ' · ' + i[6] : '');
+            if (has) out.push({ ic: icK(i[0]), label: i[1] + (on ? ' · надето' : ''), sub: slot, arg: i[0], dis: on, confirm: `Надеть «${i[1]}»?` });
+            else if (L.pk) out.push({ ic: icK(i[0]), label: i[1] + ' — взять', sub: slot + '\nнаграда доски почёта', arg: 'легенда взять ' + i[1], confirm: `Взять «${i[1]}» как награду доски почёта?` });
+            else if (L.sh >= 5) out.push({ ic: icK(i[0]), label: i[1] + ' — выковать', sub: slot + '\nкузнец: 5 осколков ✦', arg: 'легенда ковать ' + i[1], confirm: `Выковать «${i[1]}» за 5 осколков?` });
+            else out.push({ ic: icK(i[0]), label: i[1] + ' — ещё нет', sub: slot, dis: true }); }); });
+        return out; };
+      return [['⚜', 'Легенд. сеты', 'экип', list, best[1] >= 2 && bd ? `${bd[2]} ${bd[1]} · ${best[1]}/4` : `✦ ${L.sh}/5` + (L.pk ? ' · выбор!' : '')]]; };
     // 4.12: 🎡 колесо фермы (бустеры)
     const wheelBtn = () => { const w = me && me.wh; if (!w) return []; const R = (ref && ref.wh) || {}, TN = ['', 'Садовник', 'Фермер', 'Меценат'];
       const list = () => [{ note: 1, label: '🎡 Колесо фермы', sub: (w.t ? `Ты ${TN[w.t]} на Бусти: ${w.t} ${w.t === 1 ? 'вращение' : 'вращения'} в неделю (копится максимум за 2 недели) и +1 за салат раз в неделю.` : 'Подписка закончилась — можно докрутить оставшиеся вращения.') + ` Сейчас вращений: ${w.n}. Колода фермы: ${w.d}/12 карточек.` },
@@ -458,7 +472,7 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
       boss: bossOrder(me, [['☠', 'Записаться', 'босс', '', 'в отряд на босса'], ['👊', 'Удар', 'удар', '', 'раз в 60 с'], ['💚', 'Лечить', 'лечить', '', 'раз в 30 с'],
         ['💫', 'Оглушить', 'оглушить', '', 'красный каст'], ['🕸', 'Связать', 'связать', '', 'жёлтый каст'], ['🔮', 'Очистить', 'очистить', '', 'фиолетовый каст'],
         ['🐌', 'Замедлить', 'замедлить', '', 'замедлить каст'], ['🛡', 'Заслон', 'заслон', '', 'щит отряду'], ['🎯', 'Прикрыть', 'прикрыть', '', 'принять удар Метки'], ['✝', 'Воскресить', 'воскресить', '', 'поднять союзника']]),
-      me: me ? [...bstBtn(), ...giftBtn, ...fqMe(), turnBtn, ...(me.col ? [['📚', 'Коллекции', 'коллекции', () => { if (window.Album) Album.open(me, ref); return null; }, window.Album ? Album.summary(me, ref) : '']] : []), ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ...relBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
+      me: me ? [...bstBtn(), ...giftBtn, ...fqMe(), turnBtn, ...(me.col ? [['📚', 'Коллекции', 'коллекции', () => { if (window.Album) Album.open(me, ref); return null; }, window.Album ? Album.summary(me, ref) : '']] : []), ['🎒', 'Надеть', 'экип', wear, 'своё снаряжение'], ['🧤', 'Снять', 'снять', unwear, 'вещь со слота'], ['💰', 'Продать вещь', 'продать', sellEq, 'кузня · трофеи'], ...trophyBtn(), ...relBtn(), ...lgBtn(), ['🏷', 'Титул', 'титул', titles, me.ttOn || 'выбрать'],
         ...(me.pt && me.pt.length ? [['🐾', 'Питомец', 'экип', pets, ((me.pt.find(p => p[0] === me.ptOn) || [])[1]) || 'не взят']] : []),
         ...(me.au && me.au.own && me.au.own.length ? [['✨', 'Аура', 'экип', () => auraShop().filter(o => !o.note), me.au.on ? ((((ref.au || []).find(a => a[0] === me.au.on)) || [])[1] || me.au.on) : 'не надета']] : []), // 28.11
         hairBtn, ['🏰', 'Гильдия', 'гильдия', guildMenu, me.gd || 'выбрать'], ['⚒', 'Кузница', 'купить', shop, 'купить / надеть / продать'], ...(me.dr && me.dr.i && me.dr.i.length ? [['🔧', 'Починить', 'чинить', repair, 'у кузницы · ' + me.dr.t + ' з']] : []), ...sharpBtn()]

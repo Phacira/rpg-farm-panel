@@ -1296,6 +1296,65 @@
     if (pose === 'sleep') { for (let j = 0; j < 3; j++) { const q = (t * 0.25 + j / 3) % 1; ctx.globalAlpha = q < 0.2 ? q / 0.2 : 1 - (q - 0.2) / 0.8; ctx.fillStyle = '#e8e0ff'; ctx.font = `700 ${14 + j * 4}px sans-serif`; ctx.fillText('z', x + dir * (30 + q * 18), y - 40 - q * 40 - j * 6); } ctx.globalAlpha = 1; }
     const hh9 = fx && fx.h && nowS - fx.h < 1800 ? fx.h : (age >= 0 && age < 0.4 ? fx.t : 0); if (hh9) { const q = (nowS - hh9) / 1800; if (q < 1) for (let j = 0; j < 5; j++) { const hx = x + (j - 2) * 13 + Math.sin(q * 6 + j) * 5, hy = y - H - 10 - q * 50 - (j % 2) * 10, s = 7 + (j % 2) * 2; ctx.globalAlpha = q < 0.2 ? q / 0.2 : 1 - (q - 0.2) / 0.8; ctx.fillStyle = j % 2 ? '#ff8ac8' : '#ff5a8a'; ctx.beginPath(); ctx.moveTo(hx, hy + s * 0.9); ctx.bezierCurveTo(hx - s * 1.4, hy - s * 0.2, hx - s * 0.6, hy - s * 1.2, hx, hy - s * 0.4); ctx.bezierCurveTo(hx + s * 0.6, hy - s * 1.2, hx + s * 1.4, hy - s * 0.2, hx, hy + s * 0.9); ctx.fill(); } ctx.globalAlpha = 1; }
     ctx.restore(); }
+  /* 8.12: легендарные сеты на сайте — тем же рисованием, что в OBS (v3): кольцо на полу, клинки Зари, пузыри Стража, нимб и перья Рассвета, полумесяц Луны; 4 части — ещё свечение контура.
+     Надета своя декоративная аура — эффектов сета нет (только знак у ника). */
+  const LGC9 = { guard: '#3fd6c8', dawn: '#ffb53a', song: '#ff9fd0', moon: '#8fb4ff' }, LGE9 = new Set();
+  function lgHazeSet(el, m, calm) {
+    const on = !!(m && !calm), img = el.querySelector(':scope > img:not(.deco)');
+    let b = el.querySelector(':scope > canvas.lgb'), f = el.querySelector(':scope > canvas.lgf');
+    if (!on) { if (b) b.remove(); if (f) f.remove(); LGE9.delete(el); el._lg = null; if (img) img.style.removeProperty('--lgglow'); el.classList.remove('lgfull'); return; }
+    if (!b) { b = document.createElement('canvas'); b.className = 'lgb'; if (img) img.before(b); else el.prepend(b); }
+    if (!f) { f = document.createElement('canvas'); f.className = 'lgf'; el.appendChild(f); }
+    el._lg = { id: m[1], f: m[2] === '4', seed: (String(el.dataset.n || '').length * 7.3) % 9 }; LGE9.add(el);
+    el.classList.toggle('lgfull', m[2] === '4'); if (img) img.style.setProperty('--lgglow', LGC9[m[1]] || '#fff'); lgLoop9(); }
+  const LGCR9 = {}; function lgCres9(R, glow) { const k = Math.round(R) + (glow ? 'g' : ''); let c = LGCR9[k]; if (c) return c; const P = Math.ceil(R * 0.6) + 14, S = Math.ceil(R * 2 + P * 2); const c0 = document.createElement('canvas'); c0.width = c0.height = S; const g0 = c0.getContext('2d'), m = S / 2;
+    g0.fillStyle = '#e4ecff'; g0.beginPath(); g0.arc(m, m, R, 0, 7); g0.fill(); g0.globalCompositeOperation = 'destination-out'; g0.beginPath(); g0.arc(m + R * 0.45, m - R * 0.2, R * 0.85, 0, 7); g0.fill();
+    c = LGCR9[k] = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.shadowColor = '#8fb4ff'; g.shadowBlur = glow ? 18 : 8; g.drawImage(c0, 0, 0); return c; }
+  function lgRing9(ctx, id, x, y, hh, t, f) { const C = LGC9[id], rx = Math.max(30, hh * 0.36), ry = rx * 0.3; ctx.save(); ctx.translate(x, y); ctx.shadowColor = C; ctx.shadowBlur = 7; ctx.lineCap = 'round';
+    const ring = (sc, a, w) => { ctx.globalAlpha = a; ctx.strokeStyle = C; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(0, 0, rx * sc, ry * sc, 0, 0, 7); ctx.stroke(); };
+    if (id === 'guard') { for (let k = 0; k < (f ? 3 : 2); k++) { const p = (t * 0.32 + k / (f ? 3 : 2)) % 1; ring(0.45 + p * 0.75, (1 - p) * (f ? 0.8 : 0.55), 1.8); } }
+    else { ring(1, f ? 0.75 : 0.45, f ? 2 : 1.5); if (f) { ring(0.84, 0.28, 1);
+      const n = id === 'dawn' ? 16 : id === 'moon' ? 8 : 10, rot = t * (id === 'dawn' ? 0.25 : 0.12) * (id === 'moon' ? -1 : 1);
+      for (let i = 0; i < n; i++) { const a = rot + i * Math.PI * 2 / n, cx = Math.cos(a) * rx * 0.92, cy = Math.sin(a) * ry * 0.92; ctx.globalAlpha = 0.55 + 0.35 * Math.sin(a); ctx.fillStyle = C; ctx.strokeStyle = C; ctx.lineWidth = 1.4;
+        if (id === 'dawn') { const ox = Math.cos(a), oy = Math.sin(a) * 0.3, l = i % 2 ? 5 : 9; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ox * l, cy + oy * l); ctx.stroke(); }
+        else if (id === 'song') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, 0, 2.2, 4.6, 0, 0, 7); ctx.fill(); ctx.restore(); }
+        else { const ph = i / n, s = 3.4; ctx.beginPath(); ctx.arc(cx, cy, s, 0, 7); ctx.globalAlpha *= 0.35; ctx.fill(); ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(cx, cy, s, -Math.PI / 2, Math.PI / 2, false); ctx.ellipse(cx, cy, s * Math.abs(Math.cos(ph * Math.PI * 2)), s, 0, Math.PI / 2, -Math.PI / 2, Math.cos(ph * Math.PI * 2) > 0); ctx.fill(); } } } }
+    ctx.restore(); }
+  function lgBlade9(ctx, x, y, ang, L, alpha, glow) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha; ctx.shadowColor = '#ffb53a'; ctx.shadowBlur = glow;
+    const g = ctx.createLinearGradient(-L * 0.5, 0, L * 0.5, 0); g.addColorStop(0, '#fff6d8'); g.addColorStop(0.6, '#ffd36a'); g.addColorStop(1, '#ff9d1a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(L * 0.5, 0); ctx.lineTo(-L * 0.15, -L * 0.09); ctx.lineTo(-L * 0.15, L * 0.09); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c9861c'; ctx.fillRect(-L * 0.2, -L * 0.16, L * 0.06, L * 0.32); ctx.fillStyle = '#7a4a12'; ctx.fillRect(-L * 0.42, -L * 0.035, L * 0.22, L * 0.07); ctx.restore(); }
+  function lgDawn9(ctx, x, y, hh, t, front) { const n = 3, rx = hh * 0.5, ry = hh * 0.12, cy = y - hh * 0.45, L = hh * 0.3;
+    for (let i = 0; i < n; i++) { for (let k = 5; k >= 0; k--) { const a = (t - k * 0.045) * 1.6 + i * Math.PI * 2 / n, oc = Math.cos(a), os = Math.sin(a); if ((os > 0) !== front) continue; const px = x + oc * rx, py = cy + os * ry, sc = 0.82 + 0.18 * os;
+        lgBlade9(ctx, px, py, Math.atan2(oc * ry, -os * rx), L * sc, k === 0 ? 1 : 0.3 * (1 - k / 6), k === 0 ? 16 : 4); } } }
+  function lgBub9(ctx, px, py, r, a) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(90,220,210,.22)'; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(60,230,215,1)'; ctx.lineWidth = 2.4 * Math.min(1, r / 6 + 0.4); ctx.shadowColor = '#3fd6c8'; ctx.shadowBlur = 6; ctx.stroke(); ctx.fillStyle = 'rgba(200,255,250,.85)'; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(px - r * 0.35, py - r * 0.35, Math.max(0.8, r * 0.28), 0, 7); ctx.fill(); ctx.restore(); }
+  function lgDeep9(ctx, x, y, hh, t, front) { const N = 16, k = hh / 240; for (let i = 0; i < N; i++) { const sp = 0.16 + (i % 4) * 0.03, p = (t * sp + i * 0.618) % 1, side = Math.sin(i * 2.4 + 0.5), z = Math.cos(i * 2.4 + 0.5); if ((z > 0) !== front) continue;
+      const px = x + side * hh * 0.34 + Math.sin(t * 1.7 + i) * 6 * k, py = y - 6 * k - p * hh * 1.05, a = (p < 0.12 ? p / 0.12 : 1 - (p - 0.12) / 0.88) * 0.9;
+      if (i % 3 === 2) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#7ffff0'; ctx.shadowColor = '#3fd6c8'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(px, py, 2.2 * Math.max(0.6, k), 0, 7); ctx.fill(); ctx.restore(); }
+      else lgBub9(ctx, px, py, (6 + (i % 3) * 3 + p * 4) * Math.max(0.55, k), Math.min(1, a * 1.2)); } }
+  function lgBack9(ctx, L, x, y, hh, t, flip) { lgRing9(ctx, L.id, x, y, hh, t, L.f);
+    if (L.f && L.id === 'guard') lgDeep9(ctx, x, y, hh, t, false);
+    if (L.f && L.id === 'dawn') lgDawn9(ctx, x, y, hh, t, false);
+    if (L.f && L.id === 'moon') { const cx = x - (flip ? -1 : 1) * hh * 0.18, cy = y - hh * 0.78 + Math.sin(t * 1.3) * 4, cr = lgCres9(hh * 0.2, 1); ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(cr, cx - cr.width / 2, cy - cr.height / 2); ctx.restore(); } }
+  function lgFront9(ctx, L, x, y, hh, t) { const id = L.id, f = L.f, C = LGC9[id], r = Math.max(24, hh * 0.32), top = y - hh, k = hh / 240; ctx.save();
+    if (f && id === 'guard') lgDeep9(ctx, x, y, hh, t, true);
+    if (f && id === 'dawn') lgDawn9(ctx, x, y, hh, t, true);
+    if (f && id === 'song') { const hy = top + hh * 0.02 + Math.sin(t * 1.6) * 3; ctx.shadowColor = C; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(255,240,250,.95)'; ctx.lineWidth = 4 * Math.max(0.6, k); ctx.beginPath(); ctx.ellipse(x, hy, hh * 0.13, hh * 0.035, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = C + 'e6'; ctx.lineWidth = 2 * Math.max(0.6, k); ctx.stroke(); ctx.shadowBlur = 0; }
+    const N = f ? 10 : 6, sp = { guard: 0.22, dawn: 0.5, song: 0.18, moon: 0.2 }[id] || 0.3;
+    for (let i = 0; i < N; i++) { const p = (t * sp + i / N) % 1, ph = i * 2.39, a = (p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85) * (f ? 1 : 0.75);
+      let px = x + Math.sin(ph) * r * 1.1, py = y - p * hh * (f ? 0.95 : 0.7); ctx.globalAlpha = a;
+      if (id === 'guard') { if (f) continue; lgBub9(ctx, px, py, (3 + (i % 3)) * Math.max(0.6, k), a); }
+      else if (id === 'dawn') { const s = (f ? 6 : 4.5) * Math.max(0.6, k) * (0.7 + 0.3 * Math.sin(t * 12 + i)); px += Math.sin(t * 3 + i) * 4; ctx.fillStyle = i % 3 ? '#ffd87a' : '#fff3c4'; ctx.shadowColor = C; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(px, py - s); ctx.quadraticCurveTo(px, py, px + s, py); ctx.quadraticCurveTo(px, py, px, py + s); ctx.quadraticCurveTo(px, py, px - s, py); ctx.quadraticCurveTo(px, py, px, py - s); ctx.fill(); }
+      else if (id === 'song') { py = y - hh * 1.05 + p * hh * 1.0; px = x + Math.sin(ph) * r * 1.2 + Math.sin(t * 2 + i) * 10 * k; ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(t * 2.2 + i) * 0.7); ctx.scale(Math.max(0.6, k), Math.max(0.6, k)); ctx.fillStyle = i % 2 ? '#ffe3f1' : '#ffb8dc'; ctx.shadowColor = C; ctx.shadowBlur = 6; ctx.beginPath(); ctx.ellipse(0, 0, 3.2, 9, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(170,90,130,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 11); ctx.stroke(); ctx.restore(); }
+      else if (id === 'moon') { if (i % 2) continue; /* 8.12: без размытых пятен тумана */ else { const cr = lgCres9(Math.max(4, (f ? 7 : 6) * k), 0); ctx.drawImage(cr, px - cr.width / 2, py - cr.height / 2); } } }
+    ctx.restore(); }
+  let LGRAF9 = 0; function lgLoop9() { if (LGRAF9) return; const step = () => { LGRAF9 = 0; if (!LGE9.size) return; const t0 = performance.now() / 1000, dpr = Math.min(2, window.devicePixelRatio || 1);
+      LGE9.forEach(el => { if (!el.isConnected || !el._lg) { LGE9.delete(el); return; } const img = el.querySelector(':scope > img:not(.deco)'), hh = img && img.offsetHeight || 150, W = Math.round(hh * 1.5), H = Math.round(hh * 1.35), pad = Math.round(hh * 0.12);
+        const t = t0 + el._lg.seed, flip = el.classList.contains('flip');
+        [['lgb', lgBack9], ['lgf', lgFront9]].forEach(([cl, fn]) => { const c = el.querySelector(':scope > canvas.' + cl); if (!c) return; if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.marginBottom = -pad + 'px'; }
+          const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); fn(g, el._lg, W / 2, H - pad, hh, t, flip); }); });
+      if (LGE9.size && !document.hidden) LGRAF9 = requestAnimationFrame(step); else if (LGE9.size) LGRAF9 = setTimeout(step, 500); };
+    LGRAF9 = requestAnimationFrame(step); }
   function petDraw9(c, tm) { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); ctx.save(); ctx.translate(PW9 / 2, PT9);
     if (c._id === 'unicorn_star') { /* 7.12: Звёздная единорожка стримера — как в OBS */ const U9 = PET9.uni || (PET9.uni = {}), imOf = p => U9[p] || (U9[p] = Object.assign(new Image(), { src: 'img/pet2/uni_' + p + '.png?v=1' })); const R9 = (window.__panel && window.__panel.state && window.__panel.state.ref && window.__panel.state.ref.uni) || [0, 0, '', 0]; uniDraw9(ctx, (c._flip ? 1 : -1) * 96, -28 + Math.sin(tm * 1.6) * 5, tm, c._flip, (() => { const n = Date.now(); if (R9[0] && U9._t0 !== R9[0]) { U9._t0 = R9[0]; U9._tl = n; } if (R9[1] && U9._h0 !== R9[1]) { U9._h0 = R9[1]; U9._hl = n; } return { p: R9[2] || '', t: U9._tl || 0, h: U9._hl || 0 }; })(), imOf, !!R9[3]); ctx.restore(); return; }
     if (c._id === 'goldfish') { /* 6.12g: золотая рыбка в пузыре — как в OBS */ const side = c._flip ? 1 : -1, x = side * 76, cy = -72 + Math.sin(tm * 2.2) * 7, R = 36, t = tm; let im = PET9.gf; if (!im) { im = PET9.gf = new Image(); im.src = 'img/pet2/goldfish.png?v=1'; }
@@ -1361,7 +1420,9 @@
       const shPct = showSh ? Math.max(0, Math.min(100, shN / shM * 100)) : 0;
       let it = actorTween.nodes[key];
       const gtitle = GUILD_RU[g] || GUILD_RU[mb && mb[2]] || (mine && me && me.gd) || '';
+      const lgT = String(t[25] || ''), lgM = /^(guard|dawn|song|moon)([24])$/.exec(lgT); /* 7.12: легендарный сет — [набор, 2|4] */
       const nameHtml = '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
+        + (lgM && lgM[2] === '4' ? '<i class="lgsg" title="Легендарный сет собран" style="background-image:url(img/ic/set_' + lgM[1] + '_t.png?v=1)"></i>' : '')
         + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '') + (t[23] ? '<i class="relb" style="background-image:url(img/relic/' + String(t[23]).replace('+', '_10').replace(/[^a-z_0-9]/g, '') + '.png)"></i>' : '')
         + '<small>' + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
       const hpHtml = (showHp ? ('<div class="hhp bar hp' + (hpPct <= 35 ? ' low' : '') + '"><i style="width:' + hpPct + '%"></i></div>') : '')
@@ -1380,7 +1441,7 @@
           img.src = src;
           img.onerror = (fb && fb !== src) ? function () { img.onerror = null; img.dataset.bad = src; img.src = fb; } : function () { img.remove(); };
         }
-        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip);
+        box.appendChild(el); decoApply(el, l === 'lake' ? '' : t[20], flip); lgHazeSet(el, lgM, !!(t.length > 19 && t[19]));
         it = actorTween.nodes[key] = { el, kind: 'hero', x: +t[1], y: +t[2], from: null, hp: isFinite(hpN) ? hpN : null, mhp: isFinite(hpM) ? hpM : null, sh: isFinite(shN) ? shN : null };
         applyActorPos(it);
       } else {
@@ -1389,7 +1450,7 @@
         it.el.style.setProperty('--hs', hs);
         const img = it.el.querySelector('img:not(.deco)');
         if (src && img && (img.dataset.orig || img.getAttribute('src')) !== src && img.dataset.bad !== src) { delete img.dataset.orig; img.src = src; } // v8.1: не возвращаться к картинке, которая не загрузилась (был цикл → герой пропадал)
-        decoApply(it.el, l === 'lake' ? '' : t[20], flip);
+        decoApply(it.el, l === 'lake' ? '' : t[20], flip); lgHazeSet(it.el, lgM, !!(t.length > 19 && t[19]));
         const nm = it.el.querySelector('.name');
         if (nm) nm.innerHTML = nameHtml;
         let bar = it.el.querySelector('.hhp');
