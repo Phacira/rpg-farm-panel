@@ -727,9 +727,9 @@
     if (W && W[0] === WHS.sid && W[5]) { const r = el.querySelector('.whl-r'); if (r && r.hidden) { r.hidden = false; r.innerHTML = `<b>${esc(WHS.lbl)}</b><small>${esc(W[5])}</small>`; } }
     if (Date.now() > WHS.end) { el.hidden = true; WHS.el = null; } }
   function fillMerch(c) { const box = $('#bsMerch'); if (!box) return; const st = c && c.state, m = st && st.ref && st.ref.mc, vl = ($('#bs') && $('#bs').dataset.view) || bsLoc;
-    const g = m && Array.isArray(m.g) && vl === 'town' ? m.g : null, sig = g ? [m.id, g.join(','), m.w, m.st && m.st.nw ? 1 : 0].join('|') : '';
+    const g = m && Array.isArray(m.g) && vl === 'town' ? m.g : null, sig = g ? [m.id, g.join(','), m.w, window.__stNew && window.__stNew(m.st) ? 1 : 0].join('|') : '';
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; if (!g) { box.innerHTML = ''; return; }
-    const [cx, cy, cw, ch, mx, my, mh, fl, mw] = g, nw = m.st && m.st.nw;
+    const [cx, cy, cw, ch, mx, my, mh, fl, mw] = g, nw = window.__stNew ? window.__stNew(m.st) : m.st && m.st.nw;
     box.innerHTML = (cw ? `<button type="button" class="mc-cart" data-merch="1" title="Торговец: ${esc(m.w)}" style="left:${cx}px;top:${cy - ch}px;width:${cw}px;height:${ch}px;z-index:${cy}"><i class="mc-sh" style="width:${Math.round(cw * 0.88)}px"></i><img src="img/merch/cart_${esc(m.id)}.png?v=1" alt=""></button>` : '')
       + `<button type="button" class="mc-man" data-merch="1" title="Поговорить: ${esc(m.w)}" style="left:${mx}px;top:${my}px;z-index:${my}"><i class="mc-sh" style="width:${Math.round((mw || mh * 0.6) * 0.84)}px"></i><img src="img/merch/${esc(m.id)}.png?v=1" alt="" style="height:${mh}px${fl ? ';transform:translateX(-50%) scaleX(-1)' : ''}"><span class="mc-nm" style="bottom:${mh + 6}px">${esc(m.w)}</span><span class="mc-talk${nw ? ' nw' : ''}" style="bottom:${mh + 44}px">💬${nw ? '<b>новое</b>' : ''}</span></button>`; }
   { let md = null; document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-merch]')) md = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);

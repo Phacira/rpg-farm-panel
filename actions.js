@@ -1,3 +1,6 @@
+// 8.12: «новое» у торговца — личная отметка «прочитано» (в браузере зрителя), а не на весь день
+window.__stNew = st => { if (!st || !st.nw) return 0; try { return localStorage.getItem('rpg_stseen') === st.who + ':' + st.nw ? 0 : st.nw; } catch (e) { return st.nw; } };
+window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stseen', st.who + ':' + st.nw); } catch (e) { } try { const b = document.querySelector('#bsMerch, .mc-man'); document.querySelectorAll('[data-sig]').forEach(x => { if (x.querySelector && x.querySelector('.mc-man')) x.dataset.sig = ''; }); } catch (e) { } };
 /* v42repair: repair action buttons */
 // Пульт зрителя, шаг 3 (v7panel3): кнопки-действия. Кнопка → relay → игра выполняет то же, что чат-команда от ВАШЕГО ника (ник relay берёт из Twitch-токена).
 // Ответа в чат нет: результат или ошибка показываются здесь, под кнопками.
@@ -368,9 +371,9 @@
       // 3.12: какой слот займёт покупка — видно на кнопке и в «Купить?»
       const mcSlot = it => ({ charm: '🔸 слот: талисман', pet: '🐾 слот: питомец', scroll: '📜 свиток', bag: '🎁 сразу в руки', trinket: '🍀 мелочь на 1 поход' })[it[8]] || '';
       const mcSlotLong = it => it[8] === 'charm' ? `Слот «Талисман» — отдельный, не кольцо и не амулет кузницы. Талисман у героя один: ${my.ch ? `новый заменит «${my.ch[0]}»` : 'сейчас пусто'}.` : it[8] === 'pet' ? 'Слот «Питомец»: питомец сразу пойдёт с героем, прежний останется в коллекции (сменить — «Мой герой» → «Питомец»).' : it[8] === 'scroll' ? 'Свиток — расходник: действует сразу, слот не занимает.' : it[8] === 'trinket' ? 'Мелочь за золото: действует в следующем походе, слот не занимает. Купить можно раз в день — и это засчитывается в задание дня «Купи у торговца».' : 'Открывается сразу, слот не занимает.';
-      const st = m.st, WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (st.nw ? ' •' : ''), sub: st.nw ? 'новая история!' : 'поговорить', next: [
+      const st = m.st, stNw = window.__stNew(st), WN = { tamer: 'Тобиас', seer: 'Мирра', dwarf: 'Бруно' }, chat = st ? [{ label: (st.who === 'seer' ? '🔮 Заглянуть в хрустальный шар' : '🔥 Присесть у повозки') + (stNw ? ' •' : ''), sub: stNw ? 'новая история!' : 'поговорить', next: [
           { label: 'Расскажи о себе', next: [{ note: 1, label: m.w, sub: st.bio }] },
-          { label: 'Что нового?' + (st.nw ? ' • новое' : ''), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
+          { label: 'Что нового?' + (stNw ? ' • новое' : ''), onOpen: () => window.__stSeen(st), next: (st.quiet || !st.ch.length ? [{ note: 1, label: 'Сегодня', sub: st.quiet || 'Загляни в следующий раз.' }] : []).concat(st.ch.map((t, i) => ({ note: 1, label: `Глава ${i + 1} из 4` + (stNw && st.nw === i + 1 ? ' • новое' : ''), sub: t })).reverse()) },
           ...st.gos.map(g => ({ label: `Что скажешь про ${({ 'Тобиас': 'Тобиаса', 'Мирра': 'Мирру', 'Бруно': 'Бруно' })[String(g[0]).split(' ').slice(-1)[0]] || String(g[0]).split(' ').slice(-1)[0]}?`, next: [{ note: 1, label: m.w, sub: g[1] }] }))] }] : [];
       const q = my.fq || [0], qb = fqBtn(q, m);
       const rb = m.id === 'dwarf' ? [{ label: '💎 Реликвии', sub: 'выковать и улучшить', next: relBruno() }] : []; // 4.12
@@ -667,7 +670,7 @@
   function choose(d, opts, title, nested) {
     if (!opts) return; // v14: кнопка открыла своё окно (хоровод)
     if (!nested) SH_STACK = []; const self = [d, opts, title];
-    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.fn ? (close(), o.fn()) : o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? (SH_STACK.push(self), choose(d, o.next, o.label, true)) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })),
+    sheet(title, opts.map(o => Object.assign({}, o, { go: () => o.fn ? (close(), o.fn()) : o.url ? window.open(o.url, '_blank', 'noopener') : o.next ? ((o.onOpen && o.onOpen()), SH_STACK.push(self), choose(d, o.next, o.label, true)) : ask(d, o.arg, d[1] + (o.label ? ' · ' + o.label : ''), o.confirm, o.cmd) })),
       SH_STACK.length ? () => { const p = SH_STACK.pop(); choose(p[0], p[1], p[2], true); } : null);
   }
   function click(i) {
