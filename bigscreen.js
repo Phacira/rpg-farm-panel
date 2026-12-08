@@ -674,6 +674,15 @@
       fk.hidden = !fs; if (fs) { const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+fs.cd || 0) - age)), cm = fs.cm || 3, cl = left > 0 ? 0 : (fs.cl ?? cm);
         const mm9 = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, tx = fs.ph === 'bite' ? '🎣 клюёт!' : fs.ph === 'pull' ? '🎣 тянем!' : fs.ph === 'wait' || fs.ph === 'go' ? '🎣 ждём поклёвку…' : cl > 0 ? `🎣 ${cl}/${cm}` : `🎣 ${mm9}`; fk.title = cl > 0 && !fs.ph ? `Рыбалка: забросов ${cl} из ${cm} — нажми, чтобы пойти на озеро` : left > 0 && !fs.ph ? `Удочка отдыхает: ${cm} заброса через ${mm9}` : 'Рыбалка'; /* 5.12: короче — влезает в карточку */
         fk.classList.toggle('ready', cl > 0 || fs.ph === 'bite'); if (fk.textContent !== tx) fk.textContent = tx; } }
+    { const M9 = me.mc || {}, L = [], T = []; /* 8.12: баффы от торговцев и котла — значком под карточкой */
+      if (M9.tr) { L.push('🍀 бонус на поход'); T.push('Мелочь торговца: бонус в следующем походе'); }
+      if (M9.pf) { L.push('🧺 ' + M9.pf + ' мин'); T.push('Питомец сыт: +10% золота и опыта, ещё ' + M9.pf + ' мин'); }
+      if (M9.xs) { L.push('📜 ' + M9.xs + ' мин'); T.push('Свиток озарения: +25% опыта, ещё ' + M9.xs + ' мин'); }
+      if (M9.gs) { L.push('💰 ' + M9.gs + ' мин'); T.push('Свиток удачной сделки: +25% золота, ещё ' + M9.gs + ' мин'); }
+      if (me.fe) { L.push('🍲 ' + me.fe[1] + ' волн'); T.push('Общий котёл: +' + me.fe[0] + '% урона и здоровья, ещё ' + me.fe[1] + ' волн'); }
+      if (me.fbd) { L.push('🤢'); T.push('Испорченный котёл — дебафф'); }
+      let bk = el.querySelector('.ur-bf'); if (!bk) { bk = document.createElement('div'); bk.className = 'ur-h ur-bf ready'; const fk1 = el.querySelector('.ur-fi'); if (fk1) fk1.after(bk); else el.appendChild(bk); }
+      bk.hidden = !L.length; const tx = L.join(' · '); if (bk.textContent !== tx) bk.textContent = tx; bk.title = T.join('\n'); }
     { const it = (me.dr && me.dr.i) || [], by = {}; it.forEach(x => { by[x[0]] = +x[1]; }); const bad = it.filter(x => +x[1] < 30); let dk = el.querySelector('.ur-dur'); // 5.12: поломка снаряжения — человечек как в WoW: жёлтое — сильно изношено, красное — сломано
       if (!dk) { dk = document.createElement('div'); dk.className = 'ur-dur'; dk.title = 'Снаряжение изношено — починить у кузницы'; dk.addEventListener('click', e => { e.stopPropagation(); if (window.__repairMenu) window.__repairMenu(); }); const port = el.querySelector('.port'); (port && port.parentNode ? port.parentNode : el).appendChild(dk); }
       dk.hidden = !bad.length; if (bad.length) { const col = s => { const v = by[s]; return v == null || v >= 30 ? '#3a3340' : v <= 0 ? '#ff4a3a' : '#ffd24a'; };
@@ -1059,7 +1068,7 @@
     let list = ((st && st.locs && st.locs[l]) || []).filter(t => !isSleeping(t)).map(t => t.slice()).sort((a, b) => a[2] - b[2] || a[1] - b[1]);
     if (l === 'dungeon') { const r9 = dngRunOf(st); if (r9) list = list.filter(t => !t[24] || t[24] === r9); } /* 6.12k: чужие отряды в подземелье не видны */
     if (l === 'forest') { // n2: отряд похода — только в лесу (у босса его не показываем)
-      const have = new Set(list.map(t => String(t[0]).toLowerCase()).concat(((st && st.locs && st.locs.dungeon) || []).map(t => String(t[0]).toLowerCase()))); /* 6.12o: кто в подземелье — не в лесу */
+      const have = new Set(list.map(t => String(t[0]).toLowerCase()).concat(Object.values((st && st.locs) || {}).flat().map(t => String(t && t[0]).toLowerCase()))); /* 6.12o: кто в подземелье — не в лесу; 8.12: кто ещё идёт из лагеря (или где-то ещё) — тоже не рисуем «призрака» без декораций и питомца */
       partyMb(st).forEach(m => {
         const n = m && m[0]; if (!n || have.has(String(n).toLowerCase())) return;
         list.push(mbTup(m, l));
@@ -1136,7 +1145,7 @@
   const DSPR_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   function dsprImg(img, id, mh) { const D = DSITE[id]; if (!D) return false; const [n, fw, fh, bf, fly] = D, w = Math.round(mh * fw / fh);
     img.onerror = null; img.onload = null; img.src = DSPR_PX; img.className = (img.className.replace(/\bdspr\b/, '') + ' dspr').trim();
-    img.style.width = w + 'px'; img.style.backgroundImage = 'url(img/mob/' + id + '_s.webp?v=2)'; { const NA = DATK[id]; if (NA) { img.classList.add('hasatk'); img.style.setProperty('--atk', 'url(img/mob/' + id + '_a.webp?v=1)'); img.style.setProperty('--nfa', NA); img.style.setProperty('--bsza', (NA * 100) + '%'); } } /* 6.12z15: свой удар */ img.style.setProperty('--bsz', (n * 100) + '%'); img.style.setProperty('--nf', n); img.style.setProperty('--dur', (n / 12).toFixed(2) + 's');
+    img.style.width = w + 'px'; img.style.backgroundImage = 'url(img/mob/' + id + '_s.webp?v=3)'; { const NA = DATK[id]; if (NA) { img.classList.add('hasatk'); img.style.setProperty('--atk', 'url(img/mob/' + id + '_a.webp?v=2)'); img.style.setProperty('--nfa', NA); img.style.setProperty('--bsza', (NA * 100) + '%'); } } /* 6.12z15: свой удар */ img.style.setProperty('--bsz', (n * 100) + '%'); img.style.setProperty('--nf', n); img.style.setProperty('--dur', (n / 12).toFixed(2) + 's');
     if (fly) img.style.bottom = Math.round(mh * bf * 0.45) + 'px';
     const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(fly ? mh * 0.92 + mh * bf * 0.45 : mh * bf); /* 6.12z8: у летающих подпись над крыльями */ const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; const af = el.querySelector('.maff'); if (af) af.style.bottom = (top + 60) + 'px'; /* 8.12: свойство моба — над именем, не поверх */ }
     return true; }
