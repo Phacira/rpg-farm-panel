@@ -281,7 +281,7 @@
     const dailyBtn = () => { const d = me && me.dl; if (!d) return []; const done = d.l.filter(t => t[1] >= t[2]).length, J = n => n === 1 ? 'жетон' : n < 5 ? 'жетона' : 'жетонов';
       const tr = d.tr.map(t => [`${t[0]} из ${d.l.length}`, (t[3] ? `${t[3]} з` : '') + (t[2] && t[3] ? ' + ' : '') + (t[2] ? String(t[2]).toLowerCase() : '') + (t[4] ? ` + ${t[4]} ${J(t[4])}` : '') + (t[1] ? ' ✓' : ''), t[1] ? 'nx' : '']);
       return [['📋', 'Задания дня', 'задания', () => [{ note: 1, label: `Выполнено ${done} из ${d.l.length}`, lines: d.l.map(t => [t[0], t[1] >= t[2] ? '✓' : `${t[1]}/${t[2]}`, t[1] >= t[2] ? 'nx' : '']) },
-        { note: 1, label: 'Награды за рубежи', lines: tr.concat([[`Неделя: все задания ${d.wn} дн.`, d.wg ? 'получено ✓' : `${d.wk}/${d.wn} · золотой сундук + 5 ${J(5)}`, d.wg ? 'nx' : '']]) },
+        { note: 1, label: 'Награды за рубежи', lines: tr.concat([[`Неделя: все задания ${d.wn} дн.`, d.wg ? 'получено ✓' : `${d.wk}/${d.wn} · золотой сундук + 3 ${J(3)}`, d.wg ? 'nx' : '']]) },
         { note: 1, label: `Жетоны: ${d.tok}`, lines: [['Тратятся у бродячего торговца', 'вт и пт', '']] }], `${done}/${d.l.length}${d.tok ? ` · ${d.tok} ${J(d.tok)}` : ''}`]]; };
     // 4.12: реликвии — создание и улучшение у Бруно, надеть/снять в «Мой герой»
     const REL_IC = { fang: '🦇', coin: '🪙', banner: '🛡', heart: '🌿', horn: '🔥', bell: '🎐', sickle: '🌾', lure: '🎣' };
