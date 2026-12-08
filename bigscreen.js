@@ -1096,7 +1096,7 @@
     + '#bs .mob .maff:hover .tip,#bs .mob .maff.open .tip{display:block}'; document.head.appendChild(css);
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#bs .mob .maff'); document.querySelectorAll('#bs .mob .maff.open').forEach(x => { if (x !== a) x.classList.remove('open'); }); if (a) { a.classList.toggle('open'); e.stopPropagation(); } }, true); })();
   function mobAffHtml(k) { const A = k && MOB_AFF[k]; return A ? '<div class="maff" style="color:' + A[1] + '" data-a="' + k + '">' + esc(A[0]) + '<div class="tip">' + esc(A[2]) + '</div></div>' : ''; }
-  function setMobAff(el, k) { const cur = el.querySelector('.maff'); if ((cur ? cur.dataset.a : '') === (k || '')) return; if (cur) cur.remove(); const h = mobAffHtml(k); if (h) el.insertAdjacentHTML('beforeend', h); }
+  function setMobAff(el, k) { const cur = el.querySelector('.maff'); if ((cur ? cur.dataset.a : '') === (k || '')) return; if (cur) cur.remove(); const h = mobAffHtml(k); if (h) { el.insertAdjacentHTML('beforeend', h); const nm = el.querySelector('.mname'), af = el.querySelector('.maff'), b = nm && parseFloat(nm.style.bottom); if (af && b) af.style.bottom = (b + 30) + 'px'; } }
   function forestMobs(st, list, meName) {
     const names = {};
     const fm = st && st.me && st.me.loc !== 'dungeon' && st.me.fm; /* 6.12o: мой бой в подземелье — не в лесу */
@@ -1138,7 +1138,7 @@
     img.onerror = null; img.onload = null; img.src = DSPR_PX; img.className = (img.className.replace(/\bdspr\b/, '') + ' dspr').trim();
     img.style.width = w + 'px'; img.style.backgroundImage = 'url(img/mob/' + id + '_s.webp?v=2)'; { const NA = DATK[id]; if (NA) { img.classList.add('hasatk'); img.style.setProperty('--atk', 'url(img/mob/' + id + '_a.webp?v=1)'); img.style.setProperty('--nfa', NA); img.style.setProperty('--bsza', (NA * 100) + '%'); } } /* 6.12z15: свой удар */ img.style.setProperty('--bsz', (n * 100) + '%'); img.style.setProperty('--nf', n); img.style.setProperty('--dur', (n / 12).toFixed(2) + 's');
     if (fly) img.style.bottom = Math.round(mh * bf * 0.45) + 'px';
-    const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(fly ? mh * 0.92 + mh * bf * 0.45 : mh * bf); /* 6.12z8: у летающих подпись над крыльями */ const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; }
+    const el = img.parentElement; if (el) { el.style.setProperty('--mw', w + 'px'); const top = Math.round(fly ? mh * 0.92 + mh * bf * 0.45 : mh * bf); /* 6.12z8: у летающих подпись над крыльями */ const nm = el.querySelector('.mname'), hp = el.querySelector('.mhp'); if (nm) nm.style.bottom = (top + 30) + 'px'; if (hp) hp.style.bottom = (top + 10) + 'px'; const af = el.querySelector('.maff'); if (af) af.style.bottom = (top + 60) + 'px'; /* 8.12: свойство моба — над именем, не поверх */ }
     return true; }
   function mobSrc(id) {
     if (id === 'mimic') return 'img/mob/mimic.png';
