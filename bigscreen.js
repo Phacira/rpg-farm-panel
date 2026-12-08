@@ -1554,7 +1554,7 @@
           const P = { camp: '<i class="dfire-glow"></i><img src="img/dungeon/dng_campfire.webp?v=1" style="height:300px"><i class="dfire"></i>', /* 6.12z15: живое пламя */ shop: '<img src="img/dungeon/dng_stall.webp?v=1" style="height:300px;left:60px"><img class="dgob" src="img/dungeon/dng_goblin.webp?v=1" style="height:210px;left:-120px">', vault: [0, 1, 2].map(i => '<img src="img/dungeon/dng_chest.webp?v=1" style="height:115px;left:' + (i * 240 - 240) + 'px">').join(''), /* 6.12z9: шире */ statue: '<img src="img/dungeon/dng_statue.webp?v=1" style="height:460px;opacity:.85;filter:brightness(.75)">' }[ev[0]] || '';
           const T = { camp: '🔥 Привал у костра', shop: '🧙 Подземный торговец', vault: '💰 Сокровищница', statue: '🗿 Статуя' }[ev[0]] || '';
           el.innerHTML = P + '<div class="mname" style="bottom:-46px">' + T + '<span class="dvt"></span></div>'; box.appendChild(el);
-          it = actorTween.nodes[k9] = { el, kind: 'mob', id: k9, x: ev[0] === 'shop' ? 2080 : hx + (ev[0] === 'statue' ? 520 : 400), y: ev[0] === 'statue' ? 1000 : 1130, from: null }; applyActorPos(it); } } /* 6.12z15: торговец справа — окно его не закрывает */
+          it = actorTween.nodes[k9] = { el, kind: 'mob', id: k9, x: ev[0] === 'shop' ? 2080 : hx - 160 + (ev[0] === 'statue' ? 520 : 400) /* 8.12: отряд в игре сдвинут на 160 к центру, привал/сундуки — на прежнем месте */, y: ev[0] === 'statue' ? 1000 : 1130, from: null }; applyActorPos(it); } } /* 6.12z15: торговец справа — окно его не закрывает */
     }
     if (l === 'boss' && st && st.boss && (st.boss.ph === 'fight' || st.boss.ph === 'signup') && st.boss.key) { // v9e: босс виден и во время записи, как на стриме
       const id = st.boss.key, src = bossSrc(id), flip = !!BOSS_MIRROR[id];
