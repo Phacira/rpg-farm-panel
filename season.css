@@ -80,3 +80,4 @@
 .tr495 .trs{font-size:13px;opacity:.85}
 .tr495 .trbtn{font:inherit;font-weight:700;padding:8px 16px;border-radius:9px;border:2px solid #9dff6a;background:#2c5a1c;color:#f0ffe0;cursor:pointer;min-height:40px}
 .tr495 .trbtn:disabled{opacity:.5;cursor:default}
+.uc-slot:has(>.sh-lv) .shlv{display:none} /* 9.12: заточка показывалась дважды — оставляем один значок */
