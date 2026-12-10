@@ -1,7 +1,7 @@
 // 4.12: «Альбом коллекций» — книжка с анимацией открытия. Данные: ref.cl (каталог из игры) + me.col ("1101|0100…") + me.mnt (наставничество)
 (function () {
   const E = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const ICON = { fish: '🐟', pet: '🐾', aura: '✨', cook: '🍲' };
+  const ICON = { fish: '🐟', pet: '🐾', aura: '✨', cook: '🍲', alch: '⚗', garden: '🥕' };
   let root = null, tab = 0, data = null;
 
   function parse(me, ref) {
@@ -29,7 +29,7 @@
   function rightHtml() {
     const c = data[tab]; if (!c) return '<p class="alb-empty">Альбом пока пуст.</p>';
     const cards = c.items.map((it, k) => `<div class="alb-card${it.has ? ' has' : ''}" style="--d:${k * 45}ms"><div class="alb-pic">${pic(it)}${it.has ? '' : '<span class="alb-q">?</span>'}</div><small>${E(it.nm)}</small></div>`).join('');
-    const rw = [+c.gold ? c.gold + ' золота' : '', +c.tok ? c.tok + ' жетонов' : '', c.id === 'deck' ? 'аура «Золотое сияние»' : '', c.id === 'fish' ? 'питомец «Золотая рыбка в пузыре»' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' и $1'); // 7.12: за рыб — ещё и питомец // 5.12: у колоды награда — аура, а не золото
+    const rw = [+c.gold ? c.gold + ' золота' : '', +c.tok ? c.tok + ' жетонов' : '', c.id === 'deck' ? 'аура «Золотое сияние»' : '', c.id === 'fish' ? 'питомец «Золотая рыбка в пузыре»' : '', ({ cook: 'питомец «Ёжик-пекарь» (блюда держатся на 5% дольше)', alch: 'питомец «Жабка-алхимик» (зелья на 5% сильнее)', garden: 'питомец «Кротик-огородник» (шанс 5% на лишний овощ)', pet: 'питомец «Грифончик» (+5% опыта)', aura: 'питомец «Радужный светлячок» (+5% золота в походах)' })[c.id] || ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' и $1'); // 7.12: за рыб — ещё и питомец // 5.12: у колоды награда — аура, а не золото
     const seal = c.done ? `<div class="alb-seal done"><i class="alb-wax">✓</i><span>Собрано! Титул <b>«${E(c.title)}»</b>${rw ? `<br>${rw} — получено` : ''}</span></div>`
       : `<div class="alb-seal"><i class="alb-wax off">?</i><span>Собери все ${c.total} — титул <b>«${E(c.title)}»</b>${rw ? `,<br>${rw}` : ''}</span></div>`;
     return `<h3 class="alb-h">${ICON[c.id] || ''} ${E(c.nm)} <em>${c.have} / ${c.total}</em></h3><div class="alb-grid">${cards}</div>${seal}`;
