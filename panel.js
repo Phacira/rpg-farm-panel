@@ -10,6 +10,9 @@
   const LOCN = { town: 'Город', garden: 'Огород', camp: 'Лагерь', forest: 'Лес', boss: 'Босс', lake: 'Озеро', dungeon: 'Подземелье' };
   const VEG = { cucumber: '🥒', tomato: '🍅', carrot: '🥕', eggplant: '🍆', pumpkin: '🎃' };
   const mock = /[?&]mock=1/.test(location.search); let MOCK_CAST = null;
+  /* 10.12: питомцы торговца — та же картинка и перекраска, что на большом экране (bigscreen.js PET9) */
+  window.PET_BASE = { pet_goldcat: 'cat', pet_moonslime: 'slime', pet_owlfairy: 'fairy', pet_firedragon: 'dragon', pet_moonfox: 'moonfox' };
+  window.PET_FILT = { pet_goldcat: 'sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.15)', pet_moonslime: 'hue-rotate(-75deg) saturate(0.55) brightness(1.35)', pet_owlfairy: 'hue-rotate(-45deg) saturate(1.4) brightness(0.8)', pet_firedragon: 'hue-rotate(22deg) saturate(1.5) brightness(1.12)' };
   let user = null, state = null, tab = 'me', ws = null, retry = 1500, imgs = {};
   const redirect = () => location.origin + location.pathname.replace(/index\.html$/, '');
 
@@ -153,11 +156,12 @@
           const PET_EMO = { slime: '🟢', fairy: '🧚', cat: '🐱', dragon: '🐉', unicorn: '🦄' }; const petImgs = window.__petImgs || (window.__petImgs = {});
           const pid = state.me.ptOn;
           const P2 = { pet_goldcat: 'cat', pet_moonslime: 'slime', pet_owlfairy: 'fairy', pet_firedragon: 'dragon', pet_moonfox: 'moonfox' }; // 3.12: питомцы торговца
+          const PF2 = window.PET_FILT; // 10.12: перекраска питомцев торговца — как на большом экране
           if (!petImgs[pid]) { const im = new Image(); im.onload = () => draw(); im.onerror = () => draw(); im.src = P2[pid] ? `img/pet2/${P2[pid]}.png` : `img/pet/${pid}.png`; petImgs[pid] = im; } // v7panel35: перерисовать, когда картинка загрузилась
           const pim = petImgs[pid];
           const psz = Math.max(16, dh * 0.3);
           if (pim.complete && pim.naturalWidth) { // v7panel35: пропорции картинки, низ пета — на земле
-            const pw = psz * pim.naturalWidth / pim.naturalHeight; x.drawImage(pim, px + dw * 0.3, py - psz, pw, psz);
+            const pw = psz * pim.naturalWidth / pim.naturalHeight; const pf = PF2[pid]; if (pf && 'filter' in x) { x.save(); x.filter = pf; } x.drawImage(pim, px + dw * 0.3, py - psz, pw, psz); if (pf && 'filter' in x) x.restore();
           } else { // v7panel35: нет файла — эмодзи вместо жёлтого кружка
             x.save(); x.font = `${Math.round(psz)}px serif`; x.textBaseline = 'bottom'; x.fillText(PET_EMO[String(pid).replace(/^pet_/, '')] || '🐾', px + dw * 0.3, py); x.restore();
           }
@@ -654,7 +658,7 @@
     const ttl = me.ttOn ? `<span class="uc-tag ttl">🏷 ${esc(me.ttOn)}</span>` : '<span class="uc-tag lab">титул: нет</span>';
     window.PET_OK = window.PET_OK || {}; /* 6.12z13: не грузить заново картинку, которой нет — строка не дёргается */
     const pet = me.ptOn
-      ? `<span class="uc-tag pet">${PET_OK[me.ptOn] === 0 ? '🐾' : `<img src="img/pet/${esc(me.ptOn)}.png" alt="" onerror="PET_OK['${esc(me.ptOn)}']=0;this.replaceWith(document.createTextNode('🐾'))">`} ${esc(petName)}</span>`
+      ? `<span class="uc-tag pet">${PET_OK[me.ptOn] === 0 ? '🐾' : `<img src="${window.PET_BASE[me.ptOn] ? 'img/pet2/' + window.PET_BASE[me.ptOn] : 'img/pet/' + esc(me.ptOn)}.png" alt=""${window.PET_FILT[me.ptOn] ? ` style="filter:${window.PET_FILT[me.ptOn]}"` : ''} onerror="PET_OK['${esc(me.ptOn)}']=0;this.replaceWith(document.createTextNode('🐾'))">`} ${esc(petName)}</span>`
       : '<span class="uc-tag lab">питомец: нет</span>';
     // 28.11: аура — как питомец (в окне героя)
     const AUF = { fire: 'fire', frost: 'frost', leaf: 'leaf', moondust: 'moon', gold: 'gold', shadow: 'shadow', xmas: 'xmas' }, auM = me.au || null, auNm = auM && auM.on ? (((state.ref && state.ref.au) || []).find(a => a[0] === auM.on) || [])[1] || auM.on : '';
