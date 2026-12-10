@@ -75,6 +75,7 @@
   }
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, { once: true, capture: true }));
   function show(x) {
+    if (x.k === 'luck' && !x.me) { if (box.style.display !== 'none' && done !== key) { box.style.display = 'none'; clearT(); } key = ''; return; } /* 10.12: бросок удачи — только тому, кому выпал */
     const base = x.k + ':' + x.u, k = base + (x.k === 'fork' ? ':' + (x.vote || '') + (x.nl || 0) + (x.nr || 0) + (x.hint || '') + (x.btn || []).join() : ':' + (x.btn ? 1 : 0));
     if (k === key) return; if (done && done.split(':').slice(0, 2).join(':') === base && x.k !== 'fork') return;
     const same = key.split(':').slice(0, 2).join(':') === base; key = k; if (!same) { t0 = Date.now(); L0 = Math.max(1, x.left); done = ''; }
