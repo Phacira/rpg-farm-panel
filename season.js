@@ -30,8 +30,9 @@
     const cur = lvOf(id); if (cur >= 10) return { id, cur, max: true };
     const tgt = cur + 1, c = X.cost[tgt] || [0, 0, 0], off = slot === 'offhand', gold = off ? Math.round(c[0] * X.om) : c[0], iron = off ? ((X.oi || {})[tgt] || 0) : c[2], shards = c[1];
     const base = X.ch[tgt] || 1, pity = tgt <= 5 ? 0 : Math.min(X.pt[1], pityOf(id) * X.pt[0]), fg = tgt <= 5 ? 0 : (X.fg || 0), lk = luck && tgt > 5 ? X.lk : 0;
-    const have = { gold: num(me().gold), shards: me().sh.s | 0, iron: ((me().mats || me().mt || {}).iron | 0) };
-    return { id, cur, tgt, gold, iron, shards, base, pity, fg, lk, p: Math.min(1, base + pity + fg + lk), stack: pityOf(id), fail: tgt >= 6, have };
+    const have = { gold: num(me().gold), shards: me().sh.s | 0, iron: ((me().mats || me().mt || {}).iron | 0), dst: me().sh.ds | 0 };
+    const dst = /^set_/.test(id) ? ({ 6: 1, 7: 1, 8: 2, 9: 2, 10: 3 })[tgt] || 0 : 0; /* 10.12: легендарный сет +6…+10 — ещё и камни глубин */
+    return { id, cur, tgt, gold, iron, shards, dst, base, pity, fg, lk, p: Math.min(1, base + pity + fg + lk), stack: pityOf(id), fail: tgt >= 6, have };
   }
   const ironHave = () => { const m = me(); return m.mats ? (m.mats.iron | 0) : m.mt ? (m.mt.iron | 0) : (m.fe | 0); };
 
@@ -75,11 +76,12 @@
         <div>💰 Цена</div><div class="${lack(q.have.gold, q.gold)}"><b>${q.gold}</b> золота <small>(у тебя ${q.have.gold})</small></div>
         ${q.shards ? `<div>✦ Осколок</div><div class="${lack(q.have.shards, q.shards)}"><b>${q.shards}</b> Звёздный осколок <small>(у тебя ${q.have.shards}; падают с босса)</small></div>` : ''}
         ${q.iron ? `<div>⛓️ Железо</div><div class="${lack(ironHave(), q.iron)}"><b>${q.iron}</b> слитка <small>(у тебя ${ironHave()})</small></div>` : ''}
+        ${q.dst ? `<div>🌑 Камни глубин</div><div class="${lack(q.have.dst, q.dst)}"><b>${q.dst}</b> ${q.dst === 1 ? 'камень' : 'камня'} <small>(у тебя ${q.have.dst}; падают в подземелье с 5 этажа)</small></div>` : ''}
         ${q.fail ? `<div>⬇ Если неудача</div><div><span class="bad2">откат сразу до <b>+${X.ft}</b></span> <small>(вещь не ломается)</small></div>` : ''}
       </div>
       ${q.fail ? `<label class="sh-scroll${(m.sh.l | 0) > 0 ? '' : ' off'}"><input type="checkbox" data-luck="1" ${d.luck ? 'checked' : ''} ${(m.sh.l | 0) > 0 ? '' : 'disabled'}> 🍀 Использовать <b>Свиток удачи</b>: +${Math.round(X.lk * 100)}% к шансу <small>(у тебя ${m.sh.l | 0}) — тратится при любом исходе, от отката не спасает</small></label>` : ''}`;
-    const ok = !max && q.have.gold >= q.gold && q.have.shards >= q.shards && ironHave() >= q.iron && !busy;
-    const go = max ? '' : `<button type="button" class="go" data-go="1"${ok ? '' : ' disabled'}>${busy ? 'точим…' : `⚒ Точить за ${q.gold} 💰${q.shards ? ' + ' + q.shards + ' ✦' : ''}${q.iron ? ' + ' + q.iron + ' ⛓️' : ''}`}</button>`;
+    const ok = !max && q.have.gold >= q.gold && q.have.shards >= q.shards && ironHave() >= q.iron && q.have.dst >= (q.dst || 0) && !busy;
+    const go = max ? '' : `<button type="button" class="go" data-go="1"${ok ? '' : ' disabled'}>${busy ? 'точим…' : `⚒ Точить за ${q.gold} 💰${q.shards ? ' + ' + q.shards + ' ✦' : ''}${q.iron ? ' + ' + q.iron + ' ⛓️' : ''}${q.dst ? ' + ' + q.dst + ' 🌑' : ''}`}</button>`;
     return `<div class="sh-back"><div class="sh-dlg" role="dialog" aria-label="Заточка">
       <div class="sh-h">⚒ Заточка<button type="button" class="sh-x" title="Закрыть">✕</button></div>
       <div class="sh-item"><div class="sh-ic">${d.slot === 'weapon' ? '⚔️' : d.slot === 'armor' ? '🛡️' : '🔰'}</div><div><div class="sh-nm">${esc(nm)} <span class="sh-lv ${lvCls(cur)}">+${cur}</span>${max ? '' : ` → <span class="sh-lv ${lvCls(tgt)}">+${tgt}</span>`}</div>
