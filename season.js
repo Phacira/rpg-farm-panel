@@ -61,6 +61,7 @@
   // ---------- диалог заточки ----------
   function dlgHtml() {
     const d = dlg, X = S(), m = me(); if (!hasSh()) return '';
+    if (((m.sh && m.sh.l) | 0) <= 0) d.luck = false; /* 10.12: свитков не осталось — галочка снимается, иначе заточка не запускалась */
     const q = quote(d.slot, d.luck), nm = q.id ? itemName(q.id) : '';
     if (q.empty) return `<div class="sh-back"><div class="sh-dlg"><div class="sh-h">⚒ Заточка<button type="button" class="sh-x" title="Закрыть">✕</button></div><p>Слот пуст — сначала купи вещь в кузнице.</p></div></div>`;
     const max = !!q.max, cur = q.cur, tgt = q.tgt;
