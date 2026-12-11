@@ -197,7 +197,7 @@
     $('#bsLogOv').addEventListener('click', e => { if (e.target.id === 'bsLogOv') setLog(false); });
     $('#bsSheetX').onclick = () => setSheet(false);
     const pchip = $('#bsPartyChip');
-    if (pchip) pchip.onclick = () => setSheet('party');
+    if (pchip) pchip.onclick = () => { if (pchip.dataset.k === 'dng' && window.__dngMenu) { window.__dngMenu(); return; } setSheet('party'); }; /* 11.12: плашка подземелья открывает подземелье, а не пати-поход */
     $('#bsSheet').addEventListener('click', e => { if (e.target.id === 'bsSheet') setSheet(false); });
     $('#bsLocbar').addEventListener('click', e => {
       const b = e.target.closest('button[data-loc]'); if (!b) return;
@@ -213,6 +213,7 @@
       if (b.dataset.ui === 'inv') return setInv(true);
       if (b.dataset.ui === 'log') return setLog(true);
       if (b.dataset.ui === 'news') return setNews();
+      if (b.dataset.ui === 'fame') { if (window.__fameOpen) window.__fameOpen(); return; } /* 11.12 */
       if (b.dataset.ui === 'quests') return setSheet('quests');
       if (b.dataset.ui === 'more') return setSheet('more');
       const i = +b.dataset.i, defs = lastDefs[i];
@@ -220,6 +221,7 @@
       if (defs._ui === 'inv') return setInv(true);
       if (defs._ui === 'log') return setLog(true);
       if (defs._ui === 'news') return setNews();
+      if (defs._ui === 'fame') { if (window.__fameOpen) window.__fameOpen(); return; }
       if (defs[2] && window.__bossLeft && __bossLeft(defs[2])) return;
       if (window.PanelActions && PanelActions.activate) PanelActions.activate(defs);
     };
@@ -444,7 +446,8 @@
     list = list.concat([
       { _ui: 'inv', 0: '🎒', 1: 'Инвентарь', 4: '' },
       { _ui: 'log', 0: '📜', 1: 'Журнал', 4: '' },
-      { _ui: 'news', 0: '🆕', 1: 'Что нового', 4: window.RPGNews && RPGNews.unseen() ? '● новое' : '' } // v8.5
+      { _ui: 'news', 0: '🆕', 1: 'Что нового', 4: window.RPGNews && RPGNews.unseen() ? '● новое' : '' }, // v8.5
+      { _ui: 'fame', 0: '🏛', 1: 'Зал славы', 4: '' } // 11.12
     ]);
     // normalize array-like
     const out = list.map(d => Array.isArray(d) ? d : Object.assign([d[0], d[1], d._ui, '', d[4]], d));
@@ -476,7 +479,7 @@
   function splitPhoneBar(defs, kind) {
     const quest = { _ui: 'quests', 0: '📋', 1: 'Задания', 4: '' };
     const more = { _ui: 'more', 0: '⋯', 1: 'Ещё', 4: '' };
-    const isUi = d => d._ui === 'inv' || d._ui === 'log' || d._ui === 'news';
+    const isUi = d => d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || d._ui === 'fame';
     const isOther = d => d[7] === 'other';
     const ui = defs.filter(isUi);
     const others = defs.filter(d => !isUi(d) && isOther(d));
@@ -507,11 +510,11 @@
     $('#bsLocbar').innerHTML = LOCS.filter(l => hasLoc(l[0])).map((l, i) => `<button type="button" data-loc="${l[0]}"${l[0] === bsLoc ? ' class="on"' : ''} title="${l[2]} — клавиша ${i + 1}"><sup class="kn">${i + 1}</sup><span class="ic">${l[1]}</span><span class="lbl">${l[2]}</span></button>`).join('');
     // 3.12: ПК — общие кнопки (сумка, журнал, новое, обычный пульт) в маленьком меню справа снизу, в панели только действия локации
     const mic = $('#bsMicro'); if (mic) { const pcK = kind === 'pc' || kind === 'phone-p'; mic.hidden = !pcK;
-      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()]].concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : [], [['off', '🔄', 'Обычный пульт']]).filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
+      if (pcK) { const UI = kind === 'phone-p' ? [['inv', '🎒', 'Сумка'], ['quests', '📋', 'Задания'], ['coll', '📚', 'Альбом'], ['log', '📜', 'Журнал'], ['fame', '🏛', 'Слава'], ['news', '🆕', 'Новое', window.RPGNews && RPGNews.unseen()]].filter(u => u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)).concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : []) : [['inv', '🎒', 'Сумка'], ['coll', '📚', 'Коллекции'], ['log', '📜', 'Журнал'], ['fame', '🏛', 'Зал славы'], ['news', '🆕', 'Что нового', window.RPGNews && RPGNews.unseen()]].concat(window.__lastMe ? [['boo', '👑', 'Бусти']] : [], [['off', '🔄', 'Обычный пульт']]).filter(u => (u[0] !== 'coll' || (window.__lastMe && window.__lastMe.col)) && (u[0] !== 'bst' || (window.__bstList && window.__bstList.length)));
         const h9 = UI.map(u => `<button type="button" data-ui="${u[0]}" title="${u[2]}"${u[0] === 'boo' ? ' class="bst-btn b' + ((window.__lastMe.wh && +window.__lastMe.wh.t) || 2) + (!window.__lastMe.wh && !(() => { try { return localStorage.getItem('bst_info_seen') === '1'; } catch (e) { return true; } })() ? ' bst-new' : '') + '"' : ''}><span class="ic">${u[1]}</span><small>${u[2]}</small>${u[3] ? '<i class="dot"></i>' : ''}</button>`).join(''); if (mic.dataset.h !== h9) { mic.dataset.h = h9; mic.innerHTML = h9; } } }
     const pp9 = kind === 'phone-p', bj = pp9 && bsLoc === 'boss' && !(window.__lastMe && window.__lastMe.bsu) ? split.main.find(d => d[2] === 'босс') : null; /* 7.12: записан — кнопку не показываем */ // 3.12: телефон — «Записаться» отдельной кнопкой справа снизу
     { const jb = $('#bsJoin'); if (jb) { jb.hidden = !bj; if (bj) { const i9 = defs.indexOf(bj), h9 = btnHtml(bj, i9, false).replace(/^<button[^>]*>/, '').replace(/<\/button>$/, ''); jb.dataset.i = String(i9); jb.disabled = !!bj[6]; if (jb.dataset.h !== h9) { jb.dataset.h = h9; jb.innerHTML = h9; } } } }
-    const mainL = split.main.filter(d => d !== bj && !(pp9 && bsLoc === 'boss' && d[2] === 'босс' && window.__lastMe && window.__lastMe.bsu) && !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || (pp9 && d._ui === 'quests'))));
+    const mainL = split.main.filter(d => d !== bj && !(pp9 && bsLoc === 'boss' && d[2] === 'босс' && window.__lastMe && window.__lastMe.bsu) && !((kind === 'pc' || pp9) && (d._ui === 'inv' || d._ui === 'log' || d._ui === 'news' || d._ui === 'fame' || (pp9 && d._ui === 'quests'))));
     { const fb = $('#bsFab'); if (fb) { fb.hidden = !pp9; const n9 = mainL.filter(d => !d._ui && !d[6]).length; const cn = fb.querySelector('.cnt'); if (cn) { cn.textContent = n9 ? String(n9) : ''; cn.hidden = !n9; } } }
     $('#bsBar').innerHTML = mainL.map(d => btnHtml(d, d._ui ? -1 : defs.indexOf(d), false)).join('');
     if (sheetKind) fillSheet();
@@ -662,7 +665,7 @@
     set('.ur-g', '🪙 ' + (me.gold || 0)); set('.ur-p', '🧪 ' + (me.pot || 0)); set('.ur-f', '🍲 ' + (me.food || 0)); { const f9 = el.querySelector('.ur-f'); if (f9) f9.title = 'Блюда: действующие и в запасе'; }
     paintHead(el.querySelector('canvas'), sprFromMe(me));
     { const r9 = me.rl, on = r9 && r9.on, port = el.querySelector('.port'); let ri = el.querySelector(':scope > .relb'); // 4.12: надетая реликвия — значок на аватарке
-      if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; } } }
+      if (port) { if (!on) { if (ri) ri.remove(); } else { const lv = (r9.l[on] || [0])[0], src = 'img/relic/' + on + (lv >= 10 ? '_10' : '') + '.png'; if (!ri) { ri = document.createElement('i'); ri.className = 'relb'; port.after(ri); } const bg = 'url("' + src + '")'; if (ri.style.backgroundImage !== bg) ri.style.backgroundImage = bg; const nm = ((c.ref && c.ref.rl && c.ref.rl.l.find(x => x[0] === on)) || [])[1] || ''; ri.title = nm + ' · ' + lv + ' ур.'; const pw = port.offsetWidth || 64, ph = port.offsetHeight || 64, sz = Math.round(Math.max(18, Math.min(30, pw * 0.42))); ri.style.width = ri.style.height = sz + 'px'; ri.style.left = Math.round(port.offsetLeft + pw - sz * 0.72) + 'px'; ri.style.top = Math.round(port.offsetTop + ph - sz * 0.72) + 'px'; /* 11.12: значок — в углу аватарки при любом её размере, не наезжает на плашки */ } } }
     { let hk = el.querySelector('.ur-h'); if (!hk) { hk = document.createElement('div'); hk.className = 'ur-h'; hk.title = 'Выбрать поход'; hk.addEventListener('click', e => { e.stopPropagation(); if (window.__hikeMenu) window.__hikeMenu(); }); /* 5.12: нажимается — выбор похода */ const t0 = el.querySelector('.ur-t'); if (t0) t0.before(hk); else el.appendChild(hk); } // 4.12: откат похода у аватарки
       const st0 = c.state || {}, age = Math.max(0, (Date.now() - (st0._rx || st0.t || Date.now())) / 1000), left = Math.max(0, Math.ceil((+me.cd || 0) - age));
       const tx = left > 0 ? `⚔ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⚔ поход ✓'; hk.title = left > 0 ? 'Поход — через ' + tx.slice(2) + '. Нажми — выбрать поход' : 'Поход готов — нажми, чтобы выбрать'; hk.classList.toggle('ready', left <= 0); /* 5.12: коротко, все плашки в одну строку */ if (hk.textContent !== tx) hk.textContent = tx; }
@@ -956,15 +959,15 @@
       chip.hidden = !phoneShow;
       if (DQ && !(P && qn > 0) && !GH) { const dsz = +DQ.sz || 5, dn = +DQ.qn || 0;
         chip.innerHTML = '<span>🗝 Подземелье</span><b>' + esc(Math.min(dn, dsz) + '/' + dsz + (dn < dsz && +DQ.left > 0 ? ' · ' + fmtPtyLeft(+DQ.left) : '')) + '</b>';
-        chip.title = 'Очередь в подземелье';
+        chip.title = 'Очередь в подземелье'; chip.dataset.k = 'dng';
       } else if (GH && !(P && qn > 0)) {
         chip.innerHTML = '<span>🏰 Гильд-поход</span><b>' + esc(Math.min(+GH.hq, +GH.hmax || 5) + '/' + (+GH.hmax || 5) + (+GH.hsec > 0 ? ' · ' + fmtPtyLeft(+GH.hsec) : '')) + '</b>';
-        chip.title = 'Сбор гильд-похода';
+        chip.title = 'Сбор гильд-похода'; chip.dataset.k = 'gh';
       } else if (phoneShow) {
         const extra = qn > sz ? ' +' + (qn - sz) : '';
         const left = (!P.lane && P.left > 0) ? ' · ' + fmtPtyLeft(P.left) : (P.lane ? ' · тропа' : '');
         chip.innerHTML = '<span>⚔ Пати</span><b>' + esc(Math.min(qn, sz) + '/' + sz + extra + left) + '</b>';
-        chip.title = 'Очередь на пати-поход';
+        chip.title = 'Очередь на пати-поход'; chip.dataset.k = 'party';
       }
     }
     if (sheetKind === 'party') fillSheet();
@@ -1211,15 +1214,84 @@
 
   // 27.11: ауры героев (как в игре); «чужие ауры» можно скрыть в настройках (колокольчик)
   const AURA9 = { fire: ['fire', 460, 461], frost: ['frost', 474, 451], leaf: ['leaf', 503, 545], moondust: ['moon', 489, 372], gold: ['gold', 496, 355], shadow: ['shadow', 454, 331], xmas: ['xmas', 529, 376] }, AURA_RY = { fire: 332, frost: 354, leaf: 448, moondust: 251, gold: 249, shadow: 195, xmas: 196 }, AURA_OX = { fire: -3, leaf: 4, shadow: 7 };
-  function auraSet(el, id, mine) { let d = el.querySelector(':scope > .aura9'); let others = true; try { others = localStorage.getItem('rpgAuraOthers') !== '0'; } catch (e) {}
-    const A = id && AURA9[id], show = !!(A && (mine || others));
-    if (!show) { if (d) d.remove(); return; }
-    if (!d) { d = document.createElement('div'); d.className = 'aura9'; const sh = el.querySelector(':scope > .shadow'); el.insertBefore(d, sh ? sh.nextSibling : el.firstChild); }
-    if (d.dataset.id === id) return; d.dataset.id = id; const k = 192 * 1.2 / A[1], q9 = id === 'xmas' ? .72 : 1, w = (id === 'xmas' ? 560 : 520) * k, h = A[2] * k * q9, b = (A[2] - AURA_RY[id]) * k * q9;
-    d.style.cssText = `position:absolute;left:0;bottom:calc(${-b.toFixed(1)}px * var(--hs,1));width:calc(${w.toFixed(1)}px * var(--hs,1));height:calc(${h.toFixed(1)}px * var(--hs,1));transform:translateX(calc(-50% - ${((AURA_OX[id] || 0) * k).toFixed(1)}px * var(--hs,1)));background:url(img/auras/${A[0]}.png?v=6) center/100% 100% no-repeat;pointer-events:none;animation:aura9 3.2s ease-in-out infinite`;
-    const PK = { fire: ['u', '#ffb04a', 'border-radius:1px;transform:rotate(45deg)', 5], frost: ['u', '#e6f6ff', 'border-radius:50%', 4], leaf: ['d', '#d58a3a', 'border-radius:0 80% 0 80%', 9], moondust: ['t', '#efeaff', 'border-radius:50%', 4], gold: ['u', '#ffd24a', 'border-radius:50%;box-shadow:inset -1px -1px #c9961e', 7], shadow: ['u', 'radial-gradient(circle at 50% 72%,#ecd6ff 0,#b070ff 40%,rgba(110,40,230,.6) 65%,rgba(110,40,230,0) 80%)', 'border-radius:50% 50% 50% 50%/72% 72% 28% 28%', 7] /* 8.12: язычки пламени вместо кружков */, xmas: ['d', '#ffffff', 'border-radius:50%', 4] }[id];
-    if (PK) { let hh = ''; for (let q = 0; q < 6; q++) { const L = 18 + (q * 13) % 64, T = PK[0] === 't' ? 20 + (q * 17) % 50 : PK[0] === 'u' ? 45 + (q * 7) % 20 : 5 + (q * 11) % 20, dur = PK[0] === 't' ? 1.6 + q * .3 : 2.4 + (q % 3) * .7;
-      hh += `<i style="left:${L}%;top:${T}%;width:${PK[3]}px;height:${PK[0] === 'd' && id === 'leaf' ? PK[3] * .6 : id === 'shadow' ? PK[3] * 1.7 : PK[3]}px;background:${PK[1]};${PK[2]};animation:au9${PK[0]} ${dur}s ${-q * .55}s linear infinite"></i>`; } d.innerHTML = hh; } }
+  /* 11.12: ауры — тем же кодом, что в игре (OBS): картинка + бегущий блик + свои частицы; «пиксельные» ауры тоже */
+  const AURA9X = (() => { let ctx = null, tm = 0;
+  const AURA_COL = { fire: ['#ff7a2a', '#ffd04a'], frost: ['#7ad8ff', '#e6f8ff'], holy: ['#fff2a0', '#ffffff'], shadow: ['#7a3aff', '#2a0a4a'] };
+  // v6.57a: витринные ауры — пиксельные частицы, приглушённые, по прямым линиям (без покачиваний и дрожания)
+  const AURA_PX = { ember: { c: ['#d0703a', '#e8b060'], dir: -1, sp: .35, n: 10, s: 8, a: .75 }, leaf: { c: ['#8aaa50', '#c0a858'], dir: 1, sp: .25, n: 9, s: 8, a: .7 },
+    moondust: { c: ['#a8b0d8', '#e0e4f4'], dir: -1, sp: .18, n: 14, s: 6, a: .65 }, starcrown: { c: ['#e8d080', '#fff4c0'], ring: 1, n: 9, s: 8, a: .8 } };
+  function drawAuraPx(A, x, y, hh, seed) {
+    ctx.save();
+    for (let k = 0; k < A.n; k++) {
+      const s = A.s, col = k % 3 ? A.c[0] : A.c[1];
+      if (A.ring) { const a = k / A.n * Math.PI * 2 + seed * 6, tw = (Math.floor(tm * 2 + k * 1.7) % 4) / 3; // звёзды стоят на месте, только мерцают ступенями
+        ctx.globalAlpha = A.a * (.35 + .65 * tw); ctx.fillStyle = col; ctx.fillRect(Math.round(x + Math.cos(a) * hh * .3 - s / 2), Math.round(y - hh * 1.1 + Math.sin(a) * hh * .06 - s / 2), s, s); continue; }
+      const p = (tm * A.sp + k / A.n + seed) % 1, lane = ((k * 37 + Math.floor(seed * 97)) % 11) / 10 - .5; // фиксированная «дорожка» для каждой частицы
+      const px0 = x + lane * hh * .62, py0 = A.dir < 0 ? y - hh * (.1 + p * .95) : y - hh * (1.05 - p * .95);
+      ctx.globalAlpha = A.a * Math.sin(p * Math.PI); ctx.fillStyle = col; ctx.fillRect(Math.round(px0 - s / 2), Math.round(py0 - s / 2), s, s);
+    }
+    ctx.restore();
+  }
+  const AURA_IMG = { fire: { f: 'fire', rw: 460, ry: 332, ox: -3 }, frost: { f: 'frost', rw: 474, ry: 354 }, leaf: { f: 'leaf', rw: 503, ry: 448, ox: 4 }, moondust: { f: 'moon', rw: 489, ry: 251 }, gold: { f: 'gold', rw: 496, ry: 249 }, shadow: { f: 'shadow', rw: 454, ry: 195, ox: 7 }, xmas: { f: 'xmas', rw: 529, ry: 196, sq: 0.72 } };
+  const AURA_IM = {}; function auraIm(f) { if (AURA_IM[f]) return AURA_IM[f]; const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = `img/auras/${f}.png?v=6`; return AURA_IM[f] = im; }
+  // 28.11: частицы-фигурки вместо квадратиков. k: вид; dir: -1 вверх / 1 вниз
+  const AURA_P2 = { fire: { k: 'spark', c: ['#ff8a2a', '#ffd04a'], dir: -1, sp: .6, n: 9 }, frost: { k: 'flake', c: ['#cdeeff', '#ffffff'], dir: -1, sp: .25, n: 7 }, leaf: { k: 'leaf', c: ['#d9a441', '#c4652e', '#e8c25a'], dir: 1, sp: .16, n: 6 },
+    moondust: { k: 'star', c: ['#d8d0ff', '#ffffff'], n: 7 }, gold: { k: 'coin', c: ['#ffd24a', '#c9961e'], dir: -1, sp: .32, n: 6 }, shadow: { k: 'wisp', c: ['#9a5aff', '#c890ff'], dir: -1, sp: .38, n: 9, low: 1 }, xmas: { k: 'flake', c: ['#ffffff', '#ffe9a0'], dir: 1, sp: .14, n: 8 } };
+  function auraPart(A, x, y, hh, seed) { ctx.save(); const u = Math.max(1, Math.round(hh / 64));
+    for (let k = 0; k < A.n; k++) { const col = A.c[k % A.c.length], lane = ((k * 37 + Math.floor(seed * 97)) % 11) / 10 - .5;
+      if (!A.dir) { const a = k / A.n * Math.PI * 2 + seed * 6, tw = .5 + .5 * Math.sin(tm * 3 + k * 2.1), px = Math.round(x + Math.cos(a) * hh * .42), py = Math.round(y - hh * .55 + Math.sin(a) * hh * .45);
+        ctx.globalAlpha = .25 + .75 * tw; ctx.fillStyle = col; const r = Math.round((1 + tw) * u); ctx.fillRect(px - r * 2, py, r * 4 + 1, u); ctx.fillRect(px, py - r * 2, u, r * 4 + 1); continue; }
+      const p = (tm * A.sp + k / A.n + seed) % 1, sway = Math.sin(tm * 2 + k * 1.7) * hh * (A.k === 'leaf' ? .12 : .04);
+      const px = Math.round(x + lane * hh * .7 + sway), py = Math.round(A.dir < 0 ? y - hh * (A.low ? .02 + p * .45 : .05 + p * 1.0) : y - hh * (1.15 - p * 1.1));
+      ctx.globalAlpha = .9 * Math.sin(p * Math.PI); ctx.fillStyle = col;
+      if (A.k === 'spark') { const r = 2 * u * (1 - p * .6); ctx.beginPath(); ctx.moveTo(px, py - r * 2); ctx.lineTo(px + r, py); ctx.lineTo(px, py + r * 2); ctx.lineTo(px - r, py); ctx.fill(); }
+      else if (A.k === 'flake') { const r = 2 * u; ctx.fillRect(px - r, py, r * 2 + u, u); ctx.fillRect(px, py - r, u, r * 2 + u); ctx.globalAlpha *= .7; ctx.fillRect(px - u, py - u, u, u); ctx.fillRect(px + u, py + u, u, u); ctx.fillRect(px + u, py - u, u, u); ctx.fillRect(px - u, py + u, u, u); }
+      else if (A.k === 'leaf') { ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(tm * 2.5 + k) * 1.1); ctx.beginPath(); ctx.ellipse(0, 0, 4 * u, 2 * u, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(90,50,20,.6)'; ctx.fillRect(-4 * u, 0, 8 * u, Math.max(1, u / 2)); ctx.restore(); }
+      else if (A.k === 'coin') { const w = Math.max(1, Math.abs(Math.cos(tm * 4 + k)) * 3 * u); ctx.beginPath(); ctx.ellipse(px, py, w, 3 * u, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.fillRect(Math.round(px - w / 3), py - u, u, u); }
+      else if (A.k === 'wisp') { /* 8.12: вместо кружков — светящиеся язычки пламени в стиле кольца: отрываются от круга, мерцают и тают */
+        const L = hh * .09 * (1 - p * .55), wd = L * .38, fl = Math.sin(tm * 11 + k * 2.3), tipx = px + fl * wd * .6;
+        ctx.globalAlpha = .9 * Math.sin(Math.min(1, p * 1.25) * Math.PI);
+        const gr = ctx.createRadialGradient(px, py - L * .25, 0, px, py - L * .25, L * .9); gr.addColorStop(0, '#e6ccff'); gr.addColorStop(.3, '#b070ff'); gr.addColorStop(.7, 'rgba(110,40,230,.75)'); gr.addColorStop(1, 'rgba(90,30,200,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(tipx, py - L); ctx.quadraticCurveTo(px + wd * 1.3, py - L * .2, px, py + wd * .5); ctx.quadraticCurveTo(px - wd * 1.3, py - L * .2, tipx, py - L); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over'; }
+      else { ctx.globalAlpha *= .6; ctx.beginPath(); ctx.arc(px, py, (2 + p * 3) * u, 0, 7); ctx.fill(); } }
+    ctx.restore(); }
+  const AURA_SH = document.createElement('canvas'), AURA_SG = AURA_SH.getContext('2d');
+  function drawAuraImg(id, x, y, hh, seed) { const A = AURA_IMG[id], im = auraIm(A.f); if (!im._ok) return false; /* 28.11: статично + перелив (блик бежит по ауре) */
+    const s = hh * 1.2 / A.rw, sq = A.sq || 1, w = Math.round(im.width * s), h = Math.round(im.height * s * sq), X = Math.round(x - w / 2 - (A.ox || 0) * s), Y = Math.round(y - 2 - A.ry * s * sq);
+    ctx.save(); ctx.globalAlpha = 0.95; ctx.imageSmoothingEnabled = true; ctx.drawImage(im, X, Y, w, h); ctx.restore();
+    if (AURA_SH.width < w || AURA_SH.height < h) { AURA_SH.width = Math.max(AURA_SH.width, w); AURA_SH.height = Math.max(AURA_SH.height, h); }
+    const g = AURA_SG, ph = ((tm * 0.35 + seed) % 1) * 1.6 - 0.3; g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0, w, h); g.globalCompositeOperation = 'source-atop';
+    const gr = g.createLinearGradient(w * ph - w * 0.25, 0, w * ph + w * 0.25, h * 0.6); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,240,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(AURA_SH, 0, 0, w, h, X, Y, w, h); ctx.restore();
+    if (AURA_P2[id]) auraPart(AURA_P2[id], x, y, hh, seed); return true; }
+  function drawAura(id, x, y, hh, seed) {
+    if (AURA_IMG[id] && drawAuraImg(id, x, y, hh, seed)) return;
+    if (AURA_PX[id]) return drawAuraPx(AURA_PX[id], x, y, hh, seed);
+    const c = AURA_COL[id]; if (!c) return;
+    ctx.save();
+    const gr = ctx.createRadialGradient(x, y - hh * .45, 6, x, y - hh * .45, hh * .62);
+    gr.addColorStop(0, c[0] + '55'); gr.addColorStop(1, c[0] + '00'); ctx.fillStyle = gr; ctx.fillRect(x - hh, y - hh * 1.2, hh * 2, hh * 1.4);
+    for (let k = 0; k < 7; k++) {
+      const p = (tm * (id === 'shadow' ? .45 : .7) + k / 7 + seed) % 1, a = k * 2.4 + seed * 9;
+      const px0 = x + Math.cos(a) * hh * .32 * (1 - p * .3), py0 = y - p * hh * 1.05;
+      ctx.globalAlpha = (1 - p) * .9; ctx.fillStyle = k % 2 ? c[1] : c[0];
+      const s = id === 'frost' ? 7 : 9; ctx.fillRect(Math.round(px0 - s / 2), Math.round(py0 - s / 2), s, s);
+    }
+    ctx.restore();
+  }
+
+    return (c, t, id, x, y, hh, seed) => { ctx = c; tm = t; try { drawAura(id, x, y, hh, seed); } catch (e) { } }; })();
+  function auraSet(el, id, mine, H6, hs, loc) { let c = el.querySelector(':scope > canvas.aura9'); { const od = el.querySelector(':scope > div.aura9'); if (od) od.remove(); } let others = true; try { others = localStorage.getItem('rpgAuraOthers') !== '0'; } catch (e) {}
+    const show = !!(id && (mine || others));
+    if (!show) { if (c) { PET9.list.delete(c); c.remove(); } return; }
+    const H = +H6 || 192, k = 192 * (hs || 1) / (loc === 'dungeon' || loc === 'forest' ? 192 : H), Wg = Math.round(H * 1.7), Ht = Math.round(H * 1.32), Hb = Math.round(H * 0.45), Hg = Ht + Hb;
+    if (!c) { c = document.createElement('canvas'); c.className = 'aura9'; const sh = el.querySelector(':scope > .shadow'); el.insertBefore(c, sh ? sh.nextSibling : el.firstChild); c._seed = Math.random(); }
+    if (c.width !== Wg || c.height !== Hg) { c.width = Wg; c.height = Hg; }
+    c._aura = id; c._H = H; c._ft = Ht;
+    c.style.cssText = `position:absolute;left:0;bottom:${(-Hb * k).toFixed(1)}px;width:${(Wg * k).toFixed(1)}px;height:${(Hg * k).toFixed(1)}px;transform:translateX(-50%);pointer-events:none`;
+    PET9.list.add(c); petLoop9(); }
+  function auraDraw9(c, t) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); AURA9X(g, t, c._aura, c.width / 2, c._ft, c._H, c._seed); }
   { const st9 = document.createElement('style'); st9.textContent = '@keyframes aura9{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.3) saturate(1.25)}}@keyframes au9u{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140%);opacity:0}}@keyframes au9d{0%{transform:translateY(-150%) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(0) rotate(200deg);opacity:0}}@keyframes au9t{0%,100%{opacity:.2}50%{opacity:1}}.aura9 i{position:absolute;display:block;pointer-events:none}'; document.head.appendChild(st9); }
   window.__auraRefresh = () => { document.querySelectorAll('#bsActors .aura9').forEach(d => { d.dataset.id = ''; }); try { if (window.__panel && __panel.render) __panel.render(); } catch (e) {} };
   /* 3.12: питомцы на большом экране — как в OBS: свой спрайт, у питомцев торговца — свечение и анимированные эффекты */
@@ -1291,7 +1363,7 @@
     PET9.list.add(c); petLoop9(); }
   let petRaf9 = 0, petLast9 = 0;
   function petLoop9() { if (petRaf9) return; const step = ts => { petRaf9 = 0; if (!PET9.list.size) return; if (ts - petLast9 >= 33) { petLast9 = ts; const t = ts / 1000;
-      PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { if (c._star) starDraw9(c, t); else petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
+      PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { if (c._aura) auraDraw9(c, t); else if (c._star) starDraw9(c, t); else petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
     petRaf9 = requestAnimationFrame(step); }; petRaf9 = requestAnimationFrame(step); }
   /* облачко под единорожкой: задний слой (fr=0) и передние клубы поверх копыт (fr=1) */
   function uniCloud9(ctx, x, y, t, fr) { const P = fr ? [[-26, 6, 15], [0, 9, 17], [26, 6, 15]] : [[-40, 0, 16], [-18, -6, 20], [8, -8, 22], [32, -3, 18], [46, 3, 13]];
@@ -1523,7 +1595,7 @@
         it.hp = isFinite(hpN) ? hpN : null; it.mhp = isFinite(hpM) ? hpM : null; it.sh = isFinite(shN) ? shN : null;
         moveActor(it, +t[1], +t[2], snapAll, dur);
       }
-      auraSet(it.el, t.length > 19 ? t[19] : '', mine); petSet(it.el, t.length > 21 ? t[21] : '', flip, t[10], hs, l); /* 3.12 */ starSet(it.el, t.length > 27 ? t[27] : 0, t[10], hs, l); /* 10.12 */
+      auraSet(it.el, t.length > 19 ? t[19] : '', mine, t[10], hs, l); petSet(it.el, t.length > 21 ? t[21] : '', flip, t[10], hs, l); /* 3.12 */ starSet(it.el, t.length > 27 ? t[27] : 0, t[10], hs, l); /* 10.12 */
       { const cu = l === 'boss' && st && st.boss && Array.isArray(st.boss.cu) ? st.boss.cu.find(c => c && String(c[0]).toLowerCase() === String(n).toLowerCase()) : null; let cb = it.el.querySelector('.cursb'); // 3.12: Проклятие над героем, как в OBS
         if (cu) { if (!cb) { cb = document.createElement('div'); cb.className = 'cursb'; it.el.appendChild(cb); } cb.textContent = '☠ Проклятие ' + (+cu[1] || 0) + 'с'; } else if (cb) cb.remove(); }
     }
