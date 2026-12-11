@@ -1265,6 +1265,23 @@
     ctx.restore(); return true; }
   /* холст питомца — внутри героя (едет вместе с ним); координаты в единицах игры, 0,0 — ноги героя */
   const PW9 = 420, PT9 = 300, PB9 = 40;
+  function starShape(ctx, x, y, r, rot) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); }
+  function starAura(ctx, n, x, y, hh, t, front) { if (n < 3) return; const gold = n >= 5, k = gold ? 5 : 4, gap = gold ? 0.62 : 0.85, dur = 1.9, P = k * gap; /* 10.12: перерождение — звездопад по одной звезде: 3★ серебро, 5★ золото */
+    ctx.save(); for (let i = 0; i < k; i++) { const u = t - i * gap, cyc = Math.floor(u / P), ph = (u - cyc * P) / dur; if (ph > 1.25) continue; const fr = v => v - Math.floor(v), rx = fr(cyc * 0.618 * k + i * 0.382 + 0.17), ry = fr(cyc * 0.754 + i * 0.29); if ((fr(rx * 7.3) < 0.5) !== front) continue;
+      const sx = x + (rx - 0.62) * hh * 0.95, sy = y - hh * (1.12 + ry * 0.12), ey = y - hh * (0.02 + ry * 0.22), dy = ey - sy, dx = dy * 0.36, e = Math.min(1, ph), q = e * e * 0.35 + e * 0.65, px = sx + dx * q, py = sy + dy * q, sp = 0.65 + e * 0.7;
+      const r = hh * (gold ? 0.03 : 0.027) * (0.85 + ry * 0.3), a = ph < 0.12 ? ph / 0.12 : ph < 0.9 ? 1 : ph < 1 ? (1 - ph) / 0.1 : 0;
+      if (a > 0) { const tl = hh * 0.17 * sp, tx = px - tl * 0.34, ty = py - tl; ctx.globalAlpha = a * 0.5; const g = ctx.createLinearGradient(px, py, tx, ty); g.addColorStop(0, gold ? 'rgba(255,214,90,.95)' : 'rgba(230,238,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = r * 0.75; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.globalAlpha = a * (front ? 1 : 0.85); starShape(ctx, px, py, r, t * 1.6 + i); ctx.fillStyle = gold ? '#ffd54a' : '#e6edf8'; ctx.strokeStyle = gold ? '#5a3a00' : '#283040'; ctx.lineWidth = Math.max(1.2, r * 0.22); ctx.fill(); ctx.stroke(); }
+      if (ph >= 0.9 && ph < 1.25) { const q2 = (ph - 0.9) / 0.35, L = r * (0.8 + q2 * 1.6), lx = sx + dx, ly = ey; ctx.globalAlpha = (1 - q2) * (gold ? 0.95 : 0.7); ctx.strokeStyle = gold ? '#ffe9a0' : '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(lx - L, ly); ctx.lineTo(lx + L, ly); ctx.moveTo(lx, ly - L); ctx.lineTo(lx, ly + L); ctx.stroke(); } }
+    ctx.restore(); }
+  function starSet(el, n, H6, hs, loc) { n = loc === 'lake' ? 0 : Math.min(5, +n || 0); const H = +H6 || 192, k = 192 * hs / (loc === 'dungeon' || loc === 'forest' ? 192 : H);
+    ['b', 'f'].forEach(side => { let c = el.querySelector(':scope > canvas.star9' + side); if (n < 3) { if (c) { PET9.list.delete(c); c.remove(); } return; }
+      const Wg = Math.round(H * 1.3), Hg = Math.round(H * 1.35) + 8;
+      if (!c) { c = document.createElement('canvas'); c.className = 'star9' + side; c.width = Wg; c.height = Hg; if (side === 'b') el.insertBefore(c, el.firstChild); else el.appendChild(c); c._seed = Math.random() * 7; }
+      c._star = 1; c._n = n; c._front = side === 'f'; c._H = H; if (c.width !== Wg) { c.width = Wg; c.height = Hg; }
+      c.style.cssText = `position:absolute;left:0;bottom:${(-4 * k).toFixed(1)}px;width:${(Wg * k).toFixed(1)}px;height:${(Hg * k).toFixed(1)}px;transform:translateX(-50%);pointer-events:none;z-index:${side === 'f' ? 3 : 0}`;
+      PET9.list.add(c); }); petLoop9(); } /* 10.12: звёзды перерождения — как в OBS: задняя половина за героем, передняя перед ним */
+  function starDraw9(c, t) { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); starAura(ctx, c._n, c.width / 2, c.height - 4, c._H, t + c._seed, c._front); }
   function petSet(el, id, flip, H6, hs, loc) {
     let c = el.querySelector(':scope > canvas.pet9'); id = loc === 'boss' ? '' : String(id || '');
     if (!id) { if (c) { PET9.list.delete(c); c.remove(); } return; }
@@ -1274,7 +1291,7 @@
     PET9.list.add(c); petLoop9(); }
   let petRaf9 = 0, petLast9 = 0;
   function petLoop9() { if (petRaf9) return; const step = ts => { petRaf9 = 0; if (!PET9.list.size) return; if (ts - petLast9 >= 33) { petLast9 = ts; const t = ts / 1000;
-      PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
+      PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { if (c._star) starDraw9(c, t); else petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
     petRaf9 = requestAnimationFrame(step); }; petRaf9 = requestAnimationFrame(step); }
   /* облачко под единорожкой: задний слой (fr=0) и передние клубы поверх копыт (fr=1) */
   function uniCloud9(ctx, x, y, t, fr) { const P = fr ? [[-26, 6, 15], [0, 9, 17], [26, 6, 15]] : [[-40, 0, 16], [-18, -6, 20], [8, -8, 22], [32, -3, 18], [46, 3, 13]];
@@ -1462,7 +1479,7 @@
       const nameHtml = (hw9 ? '<b class="hwt">★ Герой недели</b>' : '') + '<i class="gmark" title="' + esc(gtitle ? ('Гильдия: ' + gtitle) : 'без гильдии') + '"></i>'
         + (lgM && lgM[2] === '4' ? '<i class="lgsg" title="Легендарный сет собран" style="background-image:url(img/ic/set_' + lgM[1] + '_t.png?v=1)"></i>' : '')
         + (mine ? '★ ' : '') + '<span class="nick' + (+t[22] ? ' bstn b' + (+t[22]) : '') + '">' + esc(n) + '</span>' + (+t[22] ? '<i class="bstu" title="Бусти">🦄</i>' : '') + (t[23] ? '<i class="relb" style="background-image:url(img/relic/' + String(t[23]).replace('+', '_10').replace(/[^a-z_0-9]/g, '') + '.png)"></i>' : '')
-        + '<small>' + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
+        + '<small>' + (+t[27] > 0 ? '<b class="rbst rb' + (+t[27] >= 5 ? 'g' : +t[27] >= 3 ? 's' : 'b') + '"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.6 5 1.7 7.4L12 18.3 5.4 22l1.7-7.4-5.6-5 7.5-.7z"/></svg>' + Math.min(5, +t[27]) + '</b> ' : '') + esc(cn) + (lv != null && lv !== '' ? ' · ' + esc(lv) : '') + (gtitle && !window.__betaShortName ? ' · ' + esc(gtitle) : '') + '</small>'; // бета: гильдию видно по цвету ника, в подписи не дублируем
       const hpHtml = (showHp ? ('<div class="hhp bar hp' + (hpPct <= 35 ? ' low' : '') + '"><i style="width:' + hpPct + '%"></i></div>') : '')
         + (showSh ? ('<div class="hsh bar sh"><i style="width:' + shPct + '%"></i></div>') : '');
       if (!it) {
@@ -1506,7 +1523,7 @@
         it.hp = isFinite(hpN) ? hpN : null; it.mhp = isFinite(hpM) ? hpM : null; it.sh = isFinite(shN) ? shN : null;
         moveActor(it, +t[1], +t[2], snapAll, dur);
       }
-      auraSet(it.el, t.length > 19 ? t[19] : '', mine); petSet(it.el, t.length > 21 ? t[21] : '', flip, t[10], hs, l); /* 3.12 */
+      auraSet(it.el, t.length > 19 ? t[19] : '', mine); petSet(it.el, t.length > 21 ? t[21] : '', flip, t[10], hs, l); /* 3.12 */ starSet(it.el, t.length > 27 ? t[27] : 0, t[10], hs, l); /* 10.12 */
       { const cu = l === 'boss' && st && st.boss && Array.isArray(st.boss.cu) ? st.boss.cu.find(c => c && String(c[0]).toLowerCase() === String(n).toLowerCase()) : null; let cb = it.el.querySelector('.cursb'); // 3.12: Проклятие над героем, как в OBS
         if (cu) { if (!cb) { cb = document.createElement('div'); cb.className = 'cursb'; it.el.appendChild(cb); } cb.textContent = '☠ Проклятие ' + (+cu[1] || 0) + 'с'; } else if (cb) cb.remove(); }
     }
