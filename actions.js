@@ -771,3 +771,14 @@ try { if (!window.__ntRead) window.__ntRead = new Set(JSON.parse(localStorage.ge
   if (!b) { b = document.createElement('button'); b.id = 'dngLogBtn'; b.type = 'button'; b.onclick = () => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); if (window.__dngLog) window.__dngLog(); }; document.body.appendChild(b); }
   const tx = `🔥 Подкинуть бревно в костёр · у тебя ${wd} · в костре ${lg}/3`; if (b.textContent !== tx) b.textContent = tx;
 } catch (e) { } }, 500); })();
+// 11.12: босс — 🎯 слабое место: пока открыто, над сценой пульсирующая кнопка с отсчётом (бойцам — бить, остальным — подсказка)
+(function () { const DPS = ['mage', 'archer', 'assassin']; let sentAt = 0; setInterval(() => { try {
+  const st = window.__panel && window.__panel.state, me = st && st.me, B = st && st.boss, bk = me && me.bk;
+  const age = st ? (Date.now() - (st._rx || st.t || Date.now())) / 1000 : 0, left = B && B.ph === 'fight' && +B.ws ? Math.ceil(+B.ws - age) : 0;
+  let b = document.getElementById('bossWsBtn');
+  if (!(left > 0 && bk && !+bk.d)) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'bossWsBtn'; b.type = 'button'; b.onclick = () => { if (b.classList.contains('off')) return; sentAt = Date.now(); b.classList.add('off'); const A = window.PanelActions; if (A && A.fire) A.fire('купить', 'цель', '🎯 Слабое место'); }; document.body.appendChild(b); }
+  const dps = DPS.includes(me.cls), hit = +bk.w || Date.now() - sentAt < 3000, off = !dps || hit;
+  const tx = !dps ? `🎯 Слабое место открыто · бьют маг, лучник, убийца · ${left} с` : hit ? `✓ Попал в слабое место · ${left} с` : `🎯 В слабое место! · ${left} с`;
+  if (b.textContent !== tx) b.textContent = tx; b.classList.toggle('off', off); b.classList.toggle('info', !dps);
+} catch (e) { } }, 250); })();
