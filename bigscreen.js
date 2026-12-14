@@ -1172,7 +1172,7 @@
       const out = ((wn && wn.dn) || []).map(x => String(x).toLowerCase()); if (open && +((wn && wn.dc) || 0) > 0) { const me = document.querySelector('#bsActors .hero.me'); if (me && !out.includes(me.dataset.n.toLowerCase())) out.push(me.dataset.n.toLowerCase()); }
       return out; } catch (e) { return []; } }
   function ringPos(i, n) { const a = (performance.now() - RING.t0) / 1000 * 0.32 + i * Math.PI * 2 / n; return { x: RING.x + RING.rx * Math.cos(a), y: RING.y + RING.ry * Math.sin(a), flip: Math.sin(a) < 0 }; }
-  function ringTick() { requestAnimationFrame(ringTick); const L = ringNames(); RING.list = RING.list.filter(n => L.includes(n)); L.forEach(n => { if (!RING.list.includes(n)) RING.list.push(n); });
+  let ringLast9 = 0; function ringTick(ts) { requestAnimationFrame(ringTick); if (document.hidden || ts - ringLast9 < (window.__LITE9 ? 50 : 33)) return; ringLast9 = ts; const L = ringNames(); /* 14.12: хоровод — не чаще 30 к/с */ RING.list = RING.list.filter(n => L.includes(n)); L.forEach(n => { if (!RING.list.includes(n)) RING.list.push(n); });
     const n = Math.max(RING.list.length + 1, 6);
     const trD = document.getElementById('bsTreantD'); window.__danceDog = RING.list.length ? () => { const q = ringPos(RING.list.length, n); q.behind = q.y < 1085; return q; } : trD && trD.style.display !== 'none' ? () => ({ idle: 1, behind: 1 }) : null; // Древень на площади — пёсик за ним
     if (!RING.list.length && !RING.was) return; RING.was = RING.list.length > 0;
@@ -1362,7 +1362,7 @@
     c.style.cssText = `position:absolute;left:0;bottom:${(-PB9 * k).toFixed(1)}px;width:${(PW9 * k).toFixed(1)}px;height:${((PT9 + PB9) * k).toFixed(1)}px;transform:translateX(-50%);pointer-events:none;z-index:2`;
     PET9.list.add(c); petLoop9(); }
   let petRaf9 = 0, petLast9 = 0;
-  function petLoop9() { if (petRaf9) return; const step = ts => { petRaf9 = 0; if (!PET9.list.size) return; if (ts - petLast9 >= 33) { petLast9 = ts; const t = ts / 1000;
+  function petLoop9() { if (petRaf9) return; const step = ts => { petRaf9 = 0; if (!PET9.list.size) return; if (!document.hidden && ts - petLast9 >= (window.__LITE9 ? 50 : 33)) { petLast9 = ts; const t = ts / 1000;
       PET9.list.forEach(c => { if (!c.isConnected) { PET9.list.delete(c); return; } try { if (c._aura) auraDraw9(c, t); else if (c._star) starDraw9(c, t); else petDraw9(c, t + c._seed); } catch (e) { PET9.list.delete(c); } }); }
     petRaf9 = requestAnimationFrame(step); }; petRaf9 = requestAnimationFrame(step); }
   /* облачко под единорожкой: задний слой (fr=0) и передние клубы поверх копыт (fr=1) */
@@ -1445,7 +1445,7 @@
       else if (id === 'song') { py = y - hh * 1.05 + p * hh * 1.0; px = x + Math.sin(ph) * r * 1.2 + Math.sin(t * 2 + i) * 10 * k; ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(t * 2.2 + i) * 0.7); ctx.scale(Math.max(0.6, k), Math.max(0.6, k)); ctx.fillStyle = i % 2 ? '#ffe3f1' : '#ffb8dc'; ctx.shadowColor = C; ctx.shadowBlur = 6; ctx.beginPath(); ctx.ellipse(0, 0, 3.2, 9, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(170,90,130,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 11); ctx.stroke(); ctx.restore(); }
       else if (id === 'moon') { if (i % 2) continue; /* 8.12: без размытых пятен тумана */ else { const cr = lgCres9(Math.max(4, (f ? 7 : 6) * k), 0); ctx.drawImage(cr, px - cr.width / 2, py - cr.height / 2); } } }
     ctx.restore(); }
-  let LGRAF9 = 0; function lgLoop9() { if (LGRAF9) return; const step = () => { LGRAF9 = 0; if (!LGE9.size) return; const t0 = performance.now() / 1000, dpr = Math.min(2, window.devicePixelRatio || 1);
+  let LGRAF9 = 0, LGLAST9 = 0; function lgLoop9() { if (LGRAF9) return; const step = () => { LGRAF9 = 0; if (!LGE9.size) return; const now9 = performance.now(); if (now9 - LGLAST9 < (window.__LITE9 ? 50 : 33)) { LGRAF9 = requestAnimationFrame(step); return; } LGLAST9 = now9; /* 14.12: не чаще 30 к/с (телефон — 20) */ const t0 = now9 / 1000, dpr = Math.min(window.__LITE9 ? 1.5 : 2, window.devicePixelRatio || 1);
       LGE9.forEach(el => { if (!el.isConnected || !(el._lg || el._hw)) { LGE9.delete(el); return; } const img = el.querySelector(':scope > img:not(.deco)'), hh = img && img.offsetHeight || 150, W = Math.round(hh * 1.5), H = Math.round(hh * 1.35), pad = Math.round(hh * 0.12);
         const t = t0 + (el._lg ? el._lg.seed : 0), flip = el.classList.contains('flip');
         [['lgb', lgBack9], ['lgf', lgFront9]].forEach(([cl, fn]) => { const c = el.querySelector(':scope > canvas.' + cl); if (!c) return; if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.marginBottom = -pad + 'px'; }
@@ -2295,17 +2295,18 @@
   function reraster() { const sc = $('#bsScene'); if (!sc || !on) return; const t = sc.style.transform; if (t === camPrev && t !== camDone) { camDone = t; sc.style.willChange = 'transform'; requestAnimationFrame(() => requestAnimationFrame(() => { sc.style.willChange = 'auto'; })); } camPrev = t; }
   setInterval(() => { sharpHeroes(); reraster(); }, 700);
   // v8.6: живой фон (облака, звёзды, вечер/ночь, костёр, флаги…) — тот же модуль, что в игре (live6.js), рисуется в canvas поверх картинки фона
+  const LITE9 = window.__LITE9 = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; } })(); /* 14.12: телефон — лёгкий режим: живой фон и снег в пониженном разрешении, эффекты реже */
   let liveRaf = 0, liveLast = 0, liveEma = 0, liveSlow = 0; // v8.9: живой фон не чаще 30 к/с; на слабых ПК — 15 к/с, совсем слабым — выключается
   function liveKick() { if (!liveRaf) liveRaf = requestAnimationFrame(liveTick); }
   function liveTick(ts) {
     liveRaf = 0;
-    const gap = liveEma > 14 ? 66 : 33; if (ts && ts - liveLast < gap - 4) { liveKick(); return; } liveLast = ts || performance.now();
+    const gap = liveEma > 14 || LITE9 ? 66 : 33; if (ts && ts - liveLast < gap - 4) { liveKick(); return; } liveLast = ts || performance.now();
     if (liveEma > 30 && ++liveSlow > 90) { const cv0 = $('#bsLive'); if (cv0) cv0.hidden = true; const r0 = $('#bs'); if (r0) r0.classList.remove('live-on'); return; } // очень слабый ПК — оставляем статичную картинку
     const __t0 = performance.now();
     const cv = $('#bsLive'), img = $('#bsBg'), root = $('#bs');
     const vw = (root && root.dataset.view) || bsLoc, bm = /\/(boss(?:_[a-z0-9_]+)?)\.jpg/.exec(img ? img.getAttribute('src') || '' : ''), vl = vw === 'boss' && bm ? bm[1] : vw; // v8.7: у логова — свой живой фон
     const ok = on && cv && img && window.LIVE6 && LIVE6.has(vl) && new RegExp('/' + vl + '\\.jpg').test(img.getAttribute('src') || '') && !document.hidden; // v8.6: только для показанной локации
-    const cvT = $('#bsLiveTop');
+    const cvT = $('#bsLiveTop'); if (LITE9) [cv, cvT].forEach(c9 => { if (c9 && c9.width !== 1280) { c9.width = 1280; c9.height = 720; } });
     if (!ok) { if (cv) cv.hidden = true; if (cvT) cvT.hidden = true; if (root) root.classList.remove('live-on'); return; }
     if (!img.complete || !img.naturalWidth) { cv.hidden = true; if (cvT) cvT.hidden = true; root.classList.remove('live-on'); setTimeout(liveKick, 120); return; } // v8.7: пока грузится новая локация — не держим на экране старый живой фон
     const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(img, 0, 0, cv.width, cv.height);
@@ -2367,10 +2368,10 @@
   const WF = /[?&]winter=1/.test(location.search); function on() { const P = window.__panel, st = P && P.state, wn = st && st.ref && st.ref.wn; if ((document.getElementById('bs') || {}).dataset && document.getElementById('bs').dataset.view === 'dungeon') return false; /* 6.12r: в подземелье снега нет */ return WF || !!(wn && wn.on); }
   function ensure() { const sc = document.getElementById('bsScene'); if (!sc) return null; if (!cv || cv.parentNode !== sc) { cv = document.createElement('canvas'); cv.id = 'bsSnow'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5'; sc.appendChild(cv); } return cv; }
   function tick(t) { raf = 0; const c = ensure(); if (!c || !on()) { if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); return; }
-    if (t - last < 40) { raf = requestAnimationFrame(tick); return; } const dt = last ? Math.min(0.1, (t - last) / 1000) : 0.04; last = t;
-    const W = c.clientWidth, H = c.clientHeight; if (!W || !H) { raf = requestAnimationFrame(tick); return; } if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    if (t - last < (window.__LITE9 ? 66 : 40) || document.hidden) { raf = requestAnimationFrame(tick); return; } const dt = last ? Math.min(0.1, (t - last) / 1000) : 0.04; last = t;
+    const q9 = window.__LITE9 ? 0.5 : 1, W = c.clientWidth, H = c.clientHeight; if (!W || !H) { raf = requestAnimationFrame(tick); return; } if (c.width !== Math.round(W * q9) || c.height !== Math.round(H * q9)) { c.width = Math.round(W * q9); c.height = Math.round(H * q9); } /* 14.12: на телефоне снег в половинном разрешении */
     const n = Math.round(W * H / 9000); while (flakes.length < n) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 18 + Math.random() * 40, w: Math.random() * 6.28 }); flakes.length = Math.min(flakes.length, n);
-    const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.85)';
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(q9, 0, 0, q9, 0, 0); g.fillStyle = 'rgba(255,255,255,.85)';
     for (const f of flakes) { f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * 12 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x < -4) f.x = W + 4; if (f.x > W + 4) f.x = -4; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.29); g.fill(); }
     raf = requestAnimationFrame(tick); }
   setInterval(() => { const o = on(); if (o !== wasOn) { wasOn = o; try { const C0 = window.CONFIG = window.CONFIG || {}; const L = C0.live = C0.live || {}; L.off = (L.off || []).filter(k => k !== 'leaves' && k !== 'flags').concat(o ? ['leaves', 'flags'] : []); } catch (e) {} }

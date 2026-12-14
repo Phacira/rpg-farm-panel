@@ -848,3 +848,6 @@ html body #bs#bs #bsMicro button.bst-btn.bst-new .ic{box-shadow:0 0 10px #ffd24a
 /* 11.12: 🌑 пробуждённая реликвия (11 ур.) — тёмно-фиолетовое свечение */
 #bs i.relb.r11{border-radius:50%;animation:rel11 2.4s ease-in-out infinite}
 @keyframes rel11{0%,100%{filter:drop-shadow(0 0 3px #9a4dff) drop-shadow(0 0 7px rgba(110,40,200,.8))}50%{filter:drop-shadow(0 0 6px #c08aff) drop-shadow(0 0 13px rgba(130,60,230,.95))}}
+/* 14.12: телефон — нижние круглые кнопки не залезают под «Действия» (переносятся во второй ряд), в альбомной ориентации кнопки зума не налезают на «Обычный пульт» */
+#bs#bs.phone-p .micro{right:calc(92px + env(safe-area-inset-right,0px)) !important;flex-wrap:wrap !important;row-gap:20px !important;align-content:flex-end !important}
+#bs.phone-l .zoom-ctl{bottom:min(calc(var(--barsH, 64px) + 6px), calc(100% - 190px))}
