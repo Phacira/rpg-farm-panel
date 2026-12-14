@@ -89,12 +89,12 @@
     const frame = t => { const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; const el = (t - T0) / 1000, left = LIM - el; if (done) return;
       if (left <= 0) return finish('Время вышло!'); $('#eT').textContent = fmt(left);
       goalT -= dt; if (goalT <= 0) setGoal();
-      const W = R.width, H = R.height, sp = 1 + el / 30; elfX += elfV * dt * sp; if (elfX < 0.1 || elfX > 0.9) elfV = -elfV; elfLaugh = Math.max(0, elfLaugh - dt);
+      const W = R.width, H = R.height, sp = 1 + el / 30; elfX += elfV * dt * sp; if (elfX < 0.15) { elfX = 0.15; elfV = Math.abs(elfV); } else if (elfX > 0.85) { elfX = 0.85; elfV = -Math.abs(elfV); } /* 14.12: эльф застревал у края и кидал вещи за экран */ elfLaugh = Math.max(0, elfLaugh - dt);
       spawnT -= dt; if (spawnT <= 0) { spawnT = Math.max(0.35, 0.95 - el / 70); const good = Math.random() < 0.45, c = good ? goal : rnd(cats.filter(x => x !== goal));
         F.push({ x: elfX * W, y: 180, vx: (Math.random() - 0.5) * 60, vy: 40, c, s: rnd(CAT[c].i), r: (Math.random() - 0.5) * 2, a: 0 }); }
       const by = H - 70, bw = Math.min(112, W * 0.27), bxx = bw / 2 + bx * (W - bw);
       g.clearRect(0, 0, W, H);
-      for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.vy += 260 * sp * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.r * dt;
+      for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.vy += 260 * sp * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.r * dt; { const m9 = Math.min(112, W * 0.27) / 2; if (f.x < m9) { f.x = m9; f.vx = Math.abs(f.vx); } else if (f.x > W - m9) { f.x = W - m9; f.vx = -Math.abs(f.vx); } } /* 14.12: вещи не улетают туда, куда корзинка не достаёт */
         if (f.y > by - 10 && f.y < by + 20 && Math.abs(f.x - bxx) < bw / 2) { F.splice(i, 1);
           if (f.c === goal) { streak++; const m = 1 + Math.floor(streak / 5) * 0.5; score += 10 * m; P.push({ x: f.x, y: by - 30, t: 0.8, s: '+' + Math.round(10 * m), c: '#9dff8a' }); }
           else { streak = 0; lives--; elfLaugh = 1.2; P.push({ x: f.x, y: by - 30, t: 0.8, s: 'не то!', c: '#ff8a7a' }); $('#eL').textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(3 - Math.max(0, lives)); if (lives <= 0) { draw(); return finish('Корзинка полна чужого добра!'); } }
