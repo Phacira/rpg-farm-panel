@@ -172,14 +172,17 @@
         x.beginPath(); x.arc(px, py - r, r, 0, 7); x.fillStyle = mine ? '#ffd27a' : st === 'sleep' ? '#8a8aa8' : (CLSC[cls] || '#ffffff'); x.fill(); x.lineWidth = 2; x.strokeStyle = '#000'; x.stroke();
         top = py - 2 * r; stat.dot++; if (mine) stat.mine = 1;
       }
-      labels.push({ mine, active, t: (mine ? '★ ' : '') + n + ' · ' + (/^\d+$/.test(String(lv)) ? 'ур.' + lv : lv), x: px, y: top - 4 * u });
+      labels.push({ mine, active, t: (mine ? '★ ' : '') + n + ' · ' + (/^\d+$/.test(String(lv)) ? 'ур.' + lv : lv), x: px, y: top - 4 * u, y0: top - 4 * u });
     }
     // подписи поверх всех героев; свой — всегда, чужие — если не налезают на уже нарисованные
     const fs = Math.round(13 * u), placed = []; x.font = `600 ${fs}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'bottom'; x.lineJoin = 'round';
     labels.sort((a, b) => b.mine - a.mine);
     for (const L of labels) {
-      const tw = x.measureText(L.t).width, r = [L.x - tw / 2 - 3 * u, L.y - fs - 2 * u, L.x + tw / 2 + 3 * u, L.y + 2 * u];
-      if (!L.active) continue;
+      const tw = x.measureText(L.t).width; if (!L.active) continue;
+      let r = [L.x - tw / 2 - 3 * u, L.y - fs - 2 * u, L.x + tw / 2 + 3 * u, L.y + 2 * u];
+      for (let i9 = 0; i9 < 6 && placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]); i9++) { L.y -= fs + 3 * u; r = [r[0], L.y - fs - 2 * u, r[2], L.y + 2 * u]; } /* 14.12: подписи лесенкой — не слипаются, когда герои стоят плотно (подземелье, пати) */
+      if (L.y - fs < 0) continue;
+      if (L.y < L.y0 - 2) { x.save(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = Math.max(1, u); x.beginPath(); x.moveTo(L.x, L.y + 1 * u); x.lineTo(L.x, L.y0 + 2 * u); x.stroke(); x.restore(); } /* ниточка к точке героя */
       placed.push(r); x.lineWidth = 4 * u; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(L.t, L.x, L.y); x.fillStyle = L.mine ? '#ffd27a' : '#fff'; x.fillText(L.t, L.x, L.y); stat.lab++;
     }
     for (const n in POS) if (!seen[n]) delete POS[n];
