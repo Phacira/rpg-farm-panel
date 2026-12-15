@@ -1233,7 +1233,7 @@
     ctx.restore();
   }
   const AURA_IMG = { fire: { f: 'fire', rw: 460, ry: 332, ox: -3 }, frost: { f: 'frost', rw: 474, ry: 354 }, leaf: { f: 'leaf', rw: 503, ry: 448, ox: 4 }, moondust: { f: 'moon', rw: 489, ry: 251 }, gold: { f: 'gold', rw: 496, ry: 249 }, shadow: { f: 'shadow', rw: 454, ry: 195, ox: 7 }, xmas: { f: 'xmas', rw: 529, ry: 196, sq: 0.72 } };
-  const AURA_IM = {}; function auraIm(f) { if (AURA_IM[f]) return AURA_IM[f]; const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = `img/auras/${f}.png?v=6`; return AURA_IM[f] = im; }
+  const AURA_IM = {}; function auraIm(f) { if (AURA_IM[f]) return AURA_IM[f]; const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = `img/auras/${f}.png?v=7`; return AURA_IM[f] = im; }
   // 28.11: частицы-фигурки вместо квадратиков. k: вид; dir: -1 вверх / 1 вниз
   const AURA_P2 = { fire: { k: 'spark', c: ['#ff8a2a', '#ffd04a'], dir: -1, sp: .6, n: 9 }, frost: { k: 'flake', c: ['#cdeeff', '#ffffff'], dir: -1, sp: .25, n: 7 }, leaf: { k: 'leaf', c: ['#d9a441', '#c4652e', '#e8c25a'], dir: 1, sp: .16, n: 6 },
     moondust: { k: 'star', c: ['#d8d0ff', '#ffffff'], n: 7 }, gold: { k: 'coin', c: ['#ffd24a', '#c9961e'], dir: -1, sp: .32, n: 6 }, shadow: { k: 'wisp', c: ['#9a5aff', '#c890ff'], dir: -1, sp: .38, n: 9, low: 1 }, xmas: { k: 'flake', c: ['#ffffff', '#ffe9a0'], dir: 1, sp: .14, n: 8 } };

@@ -140,7 +140,7 @@
         const f = (mine ? 350 : (hh || 120)) * k / 240 / sp.sc, dw = Math.max(1, Math.round(sp.w * f)), dh = Math.max(1, Math.round(sp.h * f)), ax = sp.fx * f, ay = (sp.sit ? sp.sy : sp.fy) * f;
         x.save(); x.globalAlpha = .28; x.fillStyle = '#1a0e06'; x.beginPath(); x.ellipse(px, py + 1, dw * .42, Math.max(2, dh * .06), 0, 0, 7); x.fill(); x.restore();
         if (mine && state.me && state.me.au && state.me.au.on) { const AU9 = { fire: ['fire', 460, 461, 332], frost: ['frost', 474, 451, 354], leaf: ['leaf', 503, 545, 448], moondust: ['moon', 489, 372, 251], gold: ['gold', 496, 355, 249], shadow: ['shadow', 454, 331, 195], xmas: ['xmas', 529, 376, 300] }, A = AU9[state.me.au.on]; // 3.12: своя аура на карте
-          if (A) { const ai = window.__auImgs || (window.__auImgs = {}); if (!ai[A[0]]) { const im9 = new Image(); im9.onload = () => draw(); im9.src = 'img/auras/' + A[0] + '.png'; ai[A[0]] = im9; } const im9 = ai[A[0]];
+          if (A) { const ai = window.__auImgs || (window.__auImgs = {}); if (!ai[A[0]]) { const im9 = new Image(); im9.onload = () => draw(); im9.src = 'img/auras/' + A[0] + '.png?v=7'; ai[A[0]] = im9; } const im9 = ai[A[0]];
             if (im9.complete && im9.naturalWidth) { const kk = dh * 1.2 / A[1], aw = 520 * kk, ah = A[2] * kk, ab = (A[2] - A[3]) * kk; x.save(); x.globalAlpha = .9; x.drawImage(im9, px - aw / 2, py + ab - ah, aw, ah); x.restore(); } } }
         if (mine) { x.save(); x.strokeStyle = '#ffd27a'; x.lineWidth = Math.max(2, 2.5 * u); x.globalAlpha = .9; x.beginPath(); x.ellipse(px, py + 1, dw * .55, Math.max(4, dh * .1), 0, 0, 7); x.stroke(); x.restore(); }
         x.save(); x.translate(px, sp.sit ? py : py); if (fl) x.scale(-1, 1); if (st === 'sleep') x.globalAlpha = .75;
@@ -665,7 +665,7 @@
       : '<span class="uc-tag lab">питомец: нет</span>';
     // 28.11: аура — как питомец (в окне героя)
     const AUF = { fire: 'fire', frost: 'frost', leaf: 'leaf', moondust: 'moon', gold: 'gold', shadow: 'shadow', xmas: 'xmas' }, auM = me.au || null, auNm = auM && auM.on ? (((state.ref && state.ref.au) || []).find(a => a[0] === auM.on) || [])[1] || auM.on : '';
-    const aur = !auM ? '' : auM.on ? `<span class="uc-tag pet">${AUF[auM.on] ? `<img src="img/auras/${AUF[auM.on]}.png?v=5" alt="" style="object-fit:contain">` : '✨'} ${esc(auNm)}</span>` : '<span class="uc-tag lab">аура: нет</span>';
+    const aur = !auM ? '' : auM.on ? `<span class="uc-tag pet">${AUF[auM.on] ? `<img src="img/auras/${AUF[auM.on]}.png?v=7" alt="" style="object-fit:contain">` : '✨'} ${esc(auNm)}</span>` : '<span class="uc-tag lab">аура: нет</span>';
     const bfs = (me.bf || []).slice(); { const M9 = me.mc || {}; /* 8.12: баффы от торговцев — тоже в «баффах» */
       if (M9.pf) bfs.push(['🧺 Питомец сыт', '+10% золота и опыта из походов · ещё ' + M9.pf + ' мин', '']); if (M9.xs) bfs.push(['📜 Свиток озарения', '+25% опыта · ещё ' + M9.xs + ' мин', '']); if (M9.gs) bfs.push(['📜 Свиток удачной сделки', '+25% золота · ещё ' + M9.gs + ' мин', '']); if (M9.tr) bfs.push(['🍀 Мелочь торговца', 'бонус в следующем походе', '']); }
     const wv = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'волна' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'волны' : 'волн');
