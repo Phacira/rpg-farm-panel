@@ -1,7 +1,7 @@
 // v15: фоновая музыка сайта — вкл/выкл, громкость, выбор мелодии; всё запоминается. По умолчанию — тихий эмбиент.
 (function () {
   const TR = [{ id: 'amb', name: 'Зимний эмбиент', f: 'audio/bg_ambient.mp3?v=1' }, { id: 'sil', name: '«Тихая ночь» (Ф. Грубер), фортепиано', f: 'audio/bg_silent2.mp3?v=1', cr: '«Silent Night» — Kevin MacLeod (incompetech.com), CC BY 3.0' }];
-  const K = 'rpgMusic'; let C = { on: 1, vol: 0.25, tr: 'amb' };
+  const K = 'rpgMusic'; let C = { on: 1, vol: 0.2, tr: 'amb' }; /* 15.12: всё по умолчанию на 20% */
   try { Object.assign(C, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(K, JSON.stringify(C)); } catch (e) {} };
   const au = new Audio(); au.loop = true; au.preload = 'none'; let paused = false, started = false;

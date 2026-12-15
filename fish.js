@@ -51,6 +51,7 @@
   function bite(fs) {
     const o = el(); st = 'bite'; tok = fs.tok; fishD = +fs.d || 0.3; zoneH = +fs.z || 0.2; name = fs.nm || 'Рыба'; until = Date.now() + Math.max(3, +fs.left || 20) * 1000;
     o.hidden = false; o.classList.remove('play', 'done'); document.body.classList.add('fishing');
+    try { if (window.__biteSnd) window.__biteSnd(); } catch (e) { } /* 15.12: звук поклёвки */
     $('#foTitle').textContent = 'Клюёт!'; $('#foHint').textContent = 'Жми в любом месте, чтобы подсечь!'; $('#foArea').style.visibility = 'hidden';
     const f = $('#foFish'); fid = fs.f || ''; f.innerHTML = fid && fid !== 'chest' ? `<img src="img/fish/${fid}.png?v=2" alt="" onerror="this.replaceWith('🐟')">` : (ICON[fid] || '🐟'); f.style.filter = fid === 'karp' ? FILT.karp : ''; // 28.11: картинки рыб
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);

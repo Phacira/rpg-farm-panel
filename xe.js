@@ -71,7 +71,7 @@
     try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) {}
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
       const t = AC.currentTime; [[880, 0], [1320, 0.12]].forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.35); o.connect(g).connect(AC.destination); o.start(t + d); o.stop(t + d + 0.4); }); } catch (e) {}
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.37 * (+SND.vol || 0)), t + d + 0.015); /* 15.12: по общему ползунку */ g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.35); o.connect(g).connect(AC.destination); o.start(t + d); o.stop(t + d + 0.4); }); } catch (e) {}
   }
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, { once: true, capture: true }));
   function show(x) {
@@ -83,8 +83,10 @@
   }
   // 27.11: звук в момент старта пати- и гильд-похода (был в очереди → ушёл в поход), чтобы успеть вернуться на вкладку
   // 27.11: настройка сигнала похода — кнопка 🔔 слева внизу: вкл/выкл, громкость, «проверить»; запоминается
-  const SND = { on: 1, vol: 0.6 }; try { Object.assign(SND, JSON.parse(localStorage.getItem('rpgHorn') || '{}')); if (localStorage.getItem('rpgXeSound') === '0') SND.on = 0; } catch (e) {}
+  const SND = { on: 1, vol: 0.2 }; /* 15.12: по умолчанию 20% */ try { Object.assign(SND, JSON.parse(localStorage.getItem('rpgHorn') || '{}')); if (localStorage.getItem('rpgXeSound') === '0') SND.on = 0; } catch (e) {}
   const sndSave = () => { try { localStorage.setItem('rpgHorn', JSON.stringify(SND)); } catch (e) {} };
+  // 15.12: звук поклёвки (мягкая трель) — громкость общая с сигналом похода, выключатель в 🔔
+  window.__biteSnd = function (force) { try { if (!force && localStorage.getItem('rpgBiteSnd') === '0') return; const a = window.__biteAu || (window.__biteAu = new Audio('audio/fish_bite.mp3?v=1')); a.volume = Math.max(0, Math.min(1, +SND.vol || 0)); a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
   (function () {
     const st = document.createElement('style'); st.textContent = `#hornBtn{position:fixed;right:12px;top:12px;z-index:2147483000;width:34px;height:34px;border:0;background:none;box-shadow:none;color:#ffd86b;font:20px system-ui;cursor:pointer;opacity:.85;padding:0;overflow:visible;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}#hornBtn:hover{opacity:1}#musBtn.paired{width:34px!important;height:34px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:20px!important;z-index:2147483000!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}#hornBtn.off{filter:grayscale(1) drop-shadow(0 1px 2px rgba(0,0,0,.8));opacity:.5}
 #hornBtn.new::after{content:'';position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;animation:hornDot 1.2s ease-in-out infinite}@keyframes hornDot{50%{opacity:.25;transform:scale(.8)}}
@@ -93,8 +95,8 @@
     document.head.appendChild(st);
     const b = document.createElement('button'); b.id = 'hornBtn'; b.title = 'Сигнал о начале похода'; b.textContent = '🔔';
     const pp = document.createElement('div'); pp.id = 'hornPop';
-    pp.innerHTML = '<b>Сигнал похода</b><div style="opacity:.75;font-size:12px;margin-top:2px">звучит, когда твой пати- или гильд-поход стартует</div><label><input type="checkbox" data-k="on"> включён</label><div>Громкость</div><input type="range" min="0" max="100" data-k="vol"><button data-k="test">▶ Проверить</button><div style="border-top:1px solid rgba(201,155,74,.4);margin-top:10px;padding-top:6px"><b>Ауры героев</b></div><label><input type="checkbox" data-k="aur"> показывать чужие ауры</label><div style="opacity:.7;font-size:11.5px">твоя аура видна всегда</div>';
-    const sync = () => { try { pp.querySelector('[data-k=aur]').checked = localStorage.getItem('rpgAuraOthers') !== '0'; } catch (e) {} pp.querySelector('[data-k=on]').checked = !!SND.on; pp.querySelector('[data-k=vol]').value = Math.round(SND.vol * 100); b.classList.toggle('off', !SND.on); };
+    pp.innerHTML = '<b>Сигнал похода</b><div style="opacity:.75;font-size:12px;margin-top:2px">звучит, когда твой пати- или гильд-поход стартует</div><label><input type="checkbox" data-k="on"> включён</label><div>Громкость</div><input type="range" min="0" max="100" data-k="vol"><button data-k="test">▶ Проверить</button><div style="border-top:1px solid rgba(201,155,74,.4);margin-top:10px;padding-top:6px"><b>Ауры героев</b></div><label><input type="checkbox" data-k="aur"> показывать чужие ауры</label><div style="opacity:.7;font-size:11.5px">твоя аура видна всегда</div><div style="border-top:1px solid rgba(201,155,74,.4);margin-top:10px;padding-top:6px"><b>Рыбалка</b></div><label><input type="checkbox" data-k="bite"> звук поклёвки</label><button data-k="btest">▶ Послушать</button>';
+    const sync = () => { try { pp.querySelector('[data-k=aur]').checked = localStorage.getItem('rpgAuraOthers') !== '0'; pp.querySelector('[data-k=bite]').checked = localStorage.getItem('rpgBiteSnd') !== '0'; } catch (e) {} pp.querySelector('[data-k=on]').checked = !!SND.on; pp.querySelector('[data-k=vol]').value = Math.round(SND.vol * 100); b.classList.toggle('off', !SND.on); };
     try { if (!localStorage.getItem('rpgHornSeen2')) b.classList.add('new'); } catch (e) {}
     const seen = () => { b.classList.remove('new'); try { localStorage.setItem('rpgHornSeen2', '1'); } catch (er) {} };
     b.onclick = e => { e.stopPropagation(); const on = pp.style.display !== 'block'; pp.style.display = on ? 'block' : 'none'; sync(); if (on) { const r = b.getBoundingClientRect(), w = 256; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, Math.round(r.left))) + 'px'; pp.style.right = 'auto'; if (r.top > innerHeight / 2) { pp.style.top = 'auto'; pp.style.bottom = Math.round(innerHeight - r.top + 6) + 'px'; } else { pp.style.bottom = 'auto'; pp.style.top = Math.round(r.bottom + 6) + 'px'; } } };
@@ -116,8 +118,9 @@
       else { Object.assign(b.style, { position: 'fixed', left: '54px', bottom: '10px', top: 'auto', right: 'auto' }); if (mb) { mb.classList.remove('paired'); mb.style.cssText = ''; } }
     }, 400);
     pp.onclick = e => e.stopPropagation();
-    pp.addEventListener('input', e => { seen(); const k = e.target.dataset.k; if (k === 'aur') { try { localStorage.setItem('rpgAuraOthers', e.target.checked ? '1' : '0'); } catch (er) {} if (window.__auraRefresh) __auraRefresh(); return; } if (k === 'on') SND.on = e.target.checked ? 1 : 0; if (k === 'vol') SND.vol = e.target.value / 100; sndSave(); sync(); });
+    pp.addEventListener('input', e => { seen(); const k = e.target.dataset.k; if (k === 'bite') { try { localStorage.setItem('rpgBiteSnd', e.target.checked ? '1' : '0'); } catch (er) {} return; } if (k === 'aur') { try { localStorage.setItem('rpgAuraOthers', e.target.checked ? '1' : '0'); } catch (er) {} if (window.__auraRefresh) __auraRefresh(); return; } if (k === 'on') SND.on = e.target.checked ? 1 : 0; if (k === 'vol') SND.vol = e.target.value / 100; sndSave(); sync(); });
     pp.querySelector('[data-k=test]').onclick = () => { seen(); const o = SND.on; SND.on = 1; horn(true); SND.on = o; };
+    pp.querySelector('[data-k=btest]').onclick = () => { seen(); window.__biteSnd(true); };
     document.addEventListener('click', () => { pp.style.display = 'none'; });
     const add = () => { document.body.append(b, pp); sync(); }; if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   })();

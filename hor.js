@@ -39,7 +39,7 @@
 #horOv .res{max-width:420px;margin:12vh auto 0;text-align:center;padding:0 14px}#horOv .big{font:800 64px Rubik,system-ui,sans-serif;color:#ffd86b}#horOv .res button{min-height:46px;padding:0 18px;margin:6px;border-radius:10px;border:1px solid #c99b4a;background:linear-gradient(#7a4b22,#5a3416);color:#fff;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const ov = document.createElement('div'); ov.id = 'horOv'; document.body.appendChild(ov);
-  let G = null, raf = 0, VOL = 0.3, hs = 0; try { const v = parseFloat(localStorage.getItem('rpgHorVol')); if (v >= 0 && v <= 1) VOL = v; else if (window.__music && window.__music.getVol) VOL = window.__music.getVol(); } catch (e) {}
+  let G = null, raf = 0, VOL = 0.2, hs = 0; try { const v = parseFloat(localStorage.getItem('rpgHorVol')); if (v >= 0 && v <= 1) VOL = v; else if (window.__music && window.__music.getVol) VOL = window.__music.getVol(); } catch (e) {}
   const volHtml = () => `<label class="vol" title="Громкость">🔊<input type="range" min="0" max="100" value="${Math.round(VOL * 100)}"></label>`;
   const volBind = () => { const r = ov.querySelector('.vol input'); if (r) r.oninput = () => { VOL = r.value / 100; try { localStorage.setItem('rpgHorVol', VOL); } catch (e) {} if (G && G.au) G.au.volume = VOL; try { window.__music && window.__music.setVol && window.__music.setVol(VOL); } catch (e) {} }; };
   // очки в игру (таблица хоровода): тихо, без всплывашек
