@@ -745,7 +745,9 @@
       + `<button type="button" class="mc-man" data-merch="1" title="Поговорить: ${esc(m.w)}" style="left:${mx}px;top:${my}px;z-index:${my}"><i class="mc-sh" style="width:${Math.round((mw || mh * 0.6) * 0.84)}px"></i><img src="img/merch/${esc(m.id)}.png?v=1" alt="" style="height:${mh}px${fl ? ';transform:translateX(-50%) scaleX(-1)' : ''}"><span class="mc-nm" style="bottom:${mh + 6}px">${esc(m.w)}</span><span class="mc-talk${nw ? ' nw' : ''}" style="bottom:${mh + 44}px">💬${nw ? '<b>новое</b>' : ''}</span></button>`; }
   { let md = null; document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-merch]')) md = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
     document.addEventListener('pointerup', e => { const b = e.target.closest && e.target.closest('[data-merch]'), d = md; md = null; if (!b || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || Date.now() - d.t > 800) return; e.preventDefault(); e.stopPropagation();
-      try { const P = window.__panel, st = P && P.state, D = window.PanelActions && PanelActions.defs ? PanelActions.defs({ online: st && st.online, tab: 'town', me: st && st.me, ref: st && st.ref }) : {}, it = (D.town || []).find(x => x && x[1] === 'Торговец'); if (it) PanelActions.activate(it); } catch (x) { console.warn('merch', x); } }, true); }
+      try { const P = window.__panel, st = P && P.state, D = window.PanelActions && PanelActions.defs ? PanelActions.defs({ online: st && st.online, tab: 'town', me: st && st.me, ref: st && st.ref }) : {}, it = (D.town || []).find(x => x && x[1] === 'Торговец'); if (it) { md9 = Date.now(); PanelActions.activate(it); } } catch (x) { console.warn('merch', x); } }, true);
+    /* 16.12: на телефоне после касания торговца браузер досылает «клик» в ту же точку — он попадал в только что открытый список (на монетку) и сразу спрашивал «Купить?». Глотаем этот клик. */
+    let md9 = 0; document.addEventListener('click', e => { if (md9 && Date.now() - md9 < 700) { md9 = 0; e.preventDefault(); e.stopPropagation(); } }, true); }
   function fillWalls(c) {
     const box = $('#bsWalls'); if (!box) return;
     const st = c && c.state;
