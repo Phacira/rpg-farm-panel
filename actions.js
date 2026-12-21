@@ -369,6 +369,12 @@ window.__stSeen = st => { try { if (st && st.nw) localStorage.setItem('rpg_stsee
       L.push({ label: `🗝 Купить ключ — ${d.kg} з + ${d.kt} жет.`, sub: d.bt ? 'у кузнеца · раз в день' : 'сегодня уже покупал(а)', cmd: 'купить', arg: 'подземелье ключ', dis: !d.bt || (me.gold || 0) < d.kg, confirm: `Купить ключ подземелья за ${d.kg} золота и ${d.kt} жетона?` });
       return L; };
     window.__dailyMenu = () => { const b = dailyBtn(); if (b.length) choose(b[0], b[0][3](), '📋 Задания дня'); }; /* 6.12z6: из блока «Задания» */
+    // 21.12: талисманы — все купленные остаются у героя, надет один; сменить — «Мой герой» → «Талисман»
+    const charmMine = () => { const L = (me && me.mc && me.mc.chs) || []; if (!L.length) return [];
+      const on = L.find(x => x[3]); const head = { note: 1, label: '🔸 Талисманы', sub: 'Все купленные талисманы остаются у тебя — надет может быть один, нажми, чтобы сменить. Новые продаёт Старьёвщик Бруно в свой день.' };
+      return [head].concat(L.map(([id, nm, d, isOn]) => ({ label: `🔸 ${nm}`, rows: [isOn ? ['oinf', '✓ надет'] : null, ['oeff', `✨ ${d}`]].filter(Boolean), arg: 'талисман ' + id, cmd: 'купить', dis: !!isOn, confirm: `Надеть «${nm}»? Надет может быть только один талисман.` })))
+        .concat(on ? [{ label: 'Снять талисман', arg: 'талисман снять', cmd: 'купить', confirm: 'Снять талисман?' }] : []); };
+    window.__charmMenu = () => { const o = charmMine(); if (o.length) choose(['🔸', 'Талисман', 'талисман', '', ''], o, '🔸 Талисман'); };
     window.__relMenu = () => { const o = relMine(); if (o.length) choose(['💎', 'Реликвия', 'реликвия', '', ''], o, '💎 Реликвия'); }; // 8.12: из слота на карточке героя
     window.__petMenu = () => { const o = pets(); if (o.length) choose(['🐾', 'Питомец', 'экип', '', ''], o, '🐾 Питомец'); };
     window.__relIc = id => REL_IC[id] || '💎';
