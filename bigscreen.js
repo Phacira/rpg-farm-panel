@@ -415,7 +415,7 @@
   const WINTER_BG = { camp: 1, town: 1, garden: 1, forest: 1, boss: 1, boss_queen: 1, boss_treant: 1 }; // v12: зимние фоны (img/winter/)
   const WFORCE = /[?&]winter=1/.test(location.search); // тест: ?winter=1 — зимний вид без зимы в игре
   let WLAST = (() => { try { return localStorage.getItem('bs_winter') === '1'; } catch (e) { return false; } })(); // 5.12: пока снимок не пришёл — помним, была ли зима (раньше на секунду мелькала осень)
-  function winterOn(st) { const ref = st && st.ref; if (!ref || !('wn' in ref)) return WFORCE || WLAST; const on = !!(ref.wn && ref.wn.on); if (on !== WLAST) { WLAST = on; try { localStorage.setItem('bs_winter', on ? '1' : '0'); } catch (e) { } } return WFORCE || on; }
+  function winterOn(st) { const ref = st && st.ref; if (!ref || (!('wn' in ref) && !('wl' in ref))) return WFORCE || WLAST; const on = !!((ref.wn && ref.wn.on) || ref.wl); /* 22.12: «просто зима» до конца февраля */ if (on !== WLAST) { WLAST = on; try { localStorage.setItem('bs_winter', on ? '1' : '0'); } catch (e) { } } return WFORCE || on; }
   /* 6.12k: в подземелье — только свой отряд: [24] у героя и [5] у моба — номер отряда; без героя в подземелье — отряд, что сейчас в OBS */
   /* 6.12z16: ловушка подземелья — надпись и цветной туман, как в OBS */
   setInterval(() => { try { const bs = document.getElementById('bs'), st = window.__panel && window.__panel.state; if (!bs || !st || (bs.dataset.view || '') !== 'dungeon') return; const T = st.ref && st.ref.dtrap; if (!T) return; const r = dngRunOf(st) || st.drun, k = r && T[r] ? r : Object.keys(T)[0], v = k && T[k]; if (!v || window.__dtrapT === v[3]) return; window.__dtrapT = v[3]; if (Date.now() - v[3] > 6000) return;
